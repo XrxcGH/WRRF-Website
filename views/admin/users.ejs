@@ -1,0 +1,57 @@
+<section class="section">
+  <h1 style="color:var(--primary-purple);">Staff Accounts</h1>
+  <%- include('../partials/admin-nav') %>
+
+  <h2>Add a staff account</h2>
+  <form class="form-card" method="post" action="/staff/users">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="two-col">
+      <div class="form-row"><label for="name">Name <span class="req">*</span></label><input type="text" id="name" name="name" required></div>
+      <div class="form-row"><label for="email">Email <span class="req">*</span></label><input type="email" id="email" name="email" required></div>
+    </div>
+    <div class="form-row">
+      <label for="role">Role</label>
+      <select id="role" name="role">
+        <option value="editor">Editor — manage content, events, people, documents, messages</option>
+        <option value="admin">Administrator — everything, plus staff accounts</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-green">Create account</button>
+    <p class="form-hint" style="margin-top:8px;">A temporary password is generated and shown once. The person changes it at first login.</p>
+  </form>
+
+  <h2 style="margin-top:32px;">Current accounts</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% users.forEach(function(u){ %>
+          <tr>
+            <td><%= u.name %></td>
+            <td><%= u.email %></td>
+            <td>
+              <form method="post" action="/staff/users/<%= u.id %>" class="inline-form" style="gap:6px;align-items:center;">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="name" value="<%= u.name %>">
+                <select name="role">
+                  <option value="editor" <%= u.role === 'editor' ? 'selected' : '' %>>Editor</option>
+                  <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                </select>
+                <label class="form-hint" style="margin:0;"><input type="checkbox" name="active" value="1" <%= u.active ? 'checked' : '' %>> active</label>
+                <button type="submit" class="btn-green btn-sm">Save</button>
+              </form>
+            </td>
+            <td><span class="pill <%= u.active ? 'pill-green' : 'pill-muted' %>"><%= u.active ? 'active' : 'disabled' %></span></td>
+            <td class="form-hint"><%= u.last_login_at ? new Date(u.last_login_at).toLocaleDateString() : 'never' %></td>
+            <td>
+              <form method="post" action="/staff/users/<%= u.id %>/reset" class="inline-form" onsubmit="return confirm('Reset this user\'s password?');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn-green btn-sm">Reset password</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>

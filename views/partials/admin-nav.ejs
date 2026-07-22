@@ -1,0 +1,12 @@
+<nav class="admin-nav" aria-label="Staff sections">
+  <a href="/staff" class="<%= section === 'dashboard' ? 'is-active' : '' %>">Dashboard</a>
+  <a href="/staff/content" class="<%= section === 'content' ? 'is-active' : '' %>">Website Content</a>
+  <a href="/staff/events" class="<%= section === 'events' ? 'is-active' : '' %>">Events</a>
+  <a href="/staff/people" class="<%= section === 'people' ? 'is-active' : '' %>">People</a>
+  <a href="/staff/documents" class="<%= section === 'documents' ? 'is-active' : '' %>">Documents</a>
+  <a href="/staff/messages" class="<%= section === 'messages' ? 'is-active' : '' %>">Messages</a>
+  <% if (user && user.role === 'admin') { %>
+    <a href="/staff/users" class="<%= section === 'users' ? 'is-active' : '' %>">Staff Accounts</a>
+  <% } %>
+  <a href="/staff/account" class="<%= section === 'account' ? 'is-active' : '' %>">My Account</a>
+</nav>

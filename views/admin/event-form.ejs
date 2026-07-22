@@ -1,0 +1,56 @@
+<section class="section">
+  <h1 style="color:var(--primary-purple);"><%= isNew ? 'New Event' : 'Edit Event' %></h1>
+  <%- include('../partials/admin-nav') %>
+
+  <form class="form-card" method="post" action="<%= isNew ? '/staff/events' : '/staff/events/' + event.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="form-row">
+      <label for="title">Title <span class="req">*</span></label>
+      <input type="text" id="title" name="title" required value="<%= event.title || '' %>">
+    </div>
+    <div class="two-col">
+      <div class="form-row">
+        <label for="starts_on">Start date</label>
+        <input type="date" id="starts_on" name="starts_on" value="<%= event.starts_on || '' %>">
+      </div>
+      <div class="form-row">
+        <label for="ends_on">End date</label>
+        <input type="date" id="ends_on" name="ends_on" value="<%= event.ends_on || '' %>">
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="date_label">Date label <span class="form-hint">(shown on the site, e.g. “October 16–18, 2026”. Leave blank to build from the dates.)</span></label>
+      <input type="text" id="date_label" name="date_label" value="<%= event.date_label || '' %>">
+    </div>
+    <div class="form-row">
+      <label for="location">Location</label>
+      <input type="text" id="location" name="location" value="<%= event.location || '' %>">
+    </div>
+    <div class="form-row">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3"><%= event.description || '' %></textarea>
+    </div>
+    <div class="form-row">
+      <label for="url">Link (details page or external URL)</label>
+      <input type="text" id="url" name="url" value="<%= event.url || '' %>">
+    </div>
+    <div class="two-col">
+      <div class="form-row">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="upcoming" <%= event.status !== 'past' ? 'selected' : '' %>>Upcoming</option>
+          <option value="past" <%= event.status === 'past' ? 'selected' : '' %>>Past</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="sort">Sort order</label>
+        <input type="number" id="sort" name="sort" value="<%= event.sort || 0 %>">
+      </div>
+    </div>
+    <div class="form-row">
+      <label><input type="checkbox" name="featured" value="1" <%= event.featured ? 'checked' : '' %>> Feature on the home page</label>
+    </div>
+    <button type="submit" class="btn-green"><%= isNew ? 'Create event' : 'Save changes' %></button>
+    <a href="/staff/events" class="btn-outline" style="color:var(--primary-purple);border-color:var(--primary-purple);">Cancel</a>
+  </form>
+</section>

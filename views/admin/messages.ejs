@@ -1,0 +1,41 @@
+<section class="section">
+  <h1 style="color:var(--primary-purple);">Messages</h1>
+  <%- include('../partials/admin-nav') %>
+
+  <p>
+    <a href="/staff/messages" class="btn-green btn-sm <%= !showArchived ? '' : 'btn-outline' %>">Inbox</a>
+    <a href="/staff/messages?archived=1" class="btn-green btn-sm">Include archived</a>
+  </p>
+
+  <% if (!messages.length) { %>
+    <p class="form-hint">No messages.</p>
+  <% } else { %>
+    <% messages.forEach(function(m){ %>
+      <article class="callout <%= m.is_read ? '' : 'callout-green' %>" style="margin:14px 0;<%= m.is_archived ? 'opacity:.7;' : '' %>">
+        <p style="margin:0 0 6px;">
+          <% if (!m.is_read) { %><span class="pill pill-gold">New</span> <% } %>
+          <% if (m.is_archived) { %><span class="pill pill-muted">Archived</span> <% } %>
+          <strong><%= m.subject || '(no subject)' %></strong>
+          <span class="form-hint">&middot; <%= m.topic || '' %></span>
+        </p>
+        <p style="margin:0 0 6px;">
+          From <strong><%= m.name %></strong>
+          &lt;<a href="mailto:<%= m.email %>"><%= m.email %></a>&gt;
+          <% if (m.team) { %> &middot; <%= m.team %><% } %>
+          <span class="form-hint">&middot; <%= new Date(m.created_at).toLocaleString() %></span>
+        </p>
+        <p style="margin:0 0 10px;white-space:pre-wrap;"><%= m.message %></p>
+        <div class="msg-actions">
+          <a class="btn-green btn-sm" href="mailto:<%= m.email %>?subject=Re: <%= encodeURIComponent(m.subject || '') %>">Reply</a>
+          <% if (!m.is_read) { %>
+          <form method="post" action="/staff/messages/<%= m.id %>/read" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-green btn-sm" type="submit">Mark read</button></form>
+          <% } %>
+          <% if (!m.is_archived) { %>
+          <form method="post" action="/staff/messages/<%= m.id %>/archive" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-green btn-sm" type="submit">Archive</button></form>
+          <% } %>
+          <form method="post" action="/staff/messages/<%= m.id %>/delete" class="inline-form" onsubmit="return confirm('Delete this message?');"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-danger btn-sm" type="submit">Delete</button></form>
+        </div>
+      </article>
+    <% }); %>
+  <% } %>
+</section>
