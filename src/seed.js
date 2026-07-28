@@ -68,7 +68,7 @@ const blocks = [
     '<p>Our goal is to contribute in a meaningful way to the improvement of science, technology, engineering, and mathematics (STEM) education for K&ndash;16 students. We do that by hosting <span class="highlight-purple">off-season robotics competitions</span>, running <span class="highlight-purple">educational conferences and workshops</span>, and connecting teams with the mentors, resources, and corporate partners they need to thrive.</p>' +
     '<p>Though we are based in the San Francisco Bay Area, we support activities across the entire state of California.</p>'],
   ['calgames_announcement', 'CalGames', 'Save-the-date callout', 'html',
-    'The Western Region Robotics Forum and the CalGames 2026 Planning Committee have announced CalGames 2026, presented by Woodside High School. Team and volunteer registration links will be published once the venue contract is finalized. Subscribe to the <a href="https://groups.google.com/group/wrrf-community?hl=en">WRRF mailing list</a> or watch <a href="https://calgames.org">calgames.org</a> for updates.'],
+    'CalGames 2026 is confirmed for <strong>October 16&ndash;18, 2026 at Woodside High School</strong> (199 Churchill Avenue, Woodside, CA 94062). Team registration is opening soon &mdash; the registration link, rules, and schedule are published on the official event site as they are finalized. Watch <a href="https://calgames.org">calgames.org</a> or subscribe to the <a href="https://groups.google.com/group/wrrf-community?hl=en">WRRF mailing list</a> for updates.'],
   ['calgames_about', 'CalGames', 'About CalGames', 'html',
     '<p class="lead">CalGames is an annual <em>FIRST</em> Robotics Competition off-season event in the San Francisco Bay Area, presented by the Western Region Robotics Forum.</p>' +
     '<p>Off-season events extend the robotics season well past the four-month build-and-compete window. That extra engagement time solidifies what students learned during the official season, and gives new members a low-pressure first look at competitive robotics right at the start of the school year.</p>'],
@@ -81,7 +81,7 @@ const blocks = [
   ['contact_address', 'Global', 'Mailing address', 'html',
     'Western Region Robotics Forum, Inc.<br>2530 Berryessa Road, #134<br>San Jose, CA 95132'],
   ['tax_id', 'Global', 'Tax ID (EIN)', 'text', '57-1167186'],
-  ['store_url', 'Store', 'Merch store URL', 'text', 'http://www.cafepress.com/wrrf'],
+  ['store_url', 'Store', 'Merch store URL', 'text', 'https://www.cafepress.com/shop/wrrf'],
   ['footer_tagline', 'Global', 'Footer tagline', 'text', 'Empowering Robotics Communities'],
 ];
 const upsertBlock = db.prepare(
@@ -152,8 +152,8 @@ if (get('SELECT COUNT(*) c FROM events').c === 0) {
      VALUES (?,?,?,?,?,?,?,?,?,?)`
   );
   ins.run('CalGames 2026', '2026-10-16', '2026-10-18', 'October 16–18, 2026',
-    'Woodside High School, Woodside, CA',
-    'Our flagship FRC off-season competition, presented by Woodside High School. Friday is load-in and afternoon practice matches; qualification and elimination play run Saturday and Sunday.',
+    'Woodside High School, 199 Churchill Ave, Woodside, CA',
+    'Our flagship FIRST Robotics Competition off-season event, presented by the Western Region Robotics Forum. Friday is load-in and afternoon practice matches; qualification and elimination play run Saturday and Sunday. Team registration opening soon.',
     '/calgames', 'upcoming', 1, 0);
   ins.run('WRRF Conference 2026', null, null, 'Fall 2026 (dates TBA)',
     'Venue to be announced',

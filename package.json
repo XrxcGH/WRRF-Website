@@ -26,5 +26,8 @@
     "multer": "^2.0.1",
     "nodemailer": "^9.0.3",
     "sanitize-html": "^2.13.0"
+  },
+  "overrides": {
+    "brace-expansion": ">=5.0.8"
   }
 }

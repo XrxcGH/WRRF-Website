@@ -79,7 +79,22 @@ data/                  SQLite DB + uploaded files  (git-ignored; created at runt
 Security: passwords hashed with bcrypt; sessions are httpOnly cookies; every form
 is CSRF-protected; login and contact endpoints are rate-limited; staff-supplied HTML
 is sanitized; helmet sets a content-security policy; staff-only documents are served
-through an access-checked route (never a public static path).
+through an access-checked route (never a public static path). `npm audit` is clean;
+`package.json` includes an `overrides` entry pinning `brace-expansion` to a patched
+version (a transitive dependency of ejs) — leave it in place.
+
+## Content
+
+Public copy is drawn from the organization's live sites — [wrrf.org](https://wrrf.org),
+[calgames.org](https://www.calgames.org), and the [WRRF Conference minisite](https://wrrf.org/conference).
+CalGames is now run from calgames.org, so the CalGames page links out there for the
+registration link, official rules, and schedule (published closer to the event), and to
+[The Blue Alliance](https://www.thebluealliance.com/event/2026cacg) for teams and results.
+
+Some copy lives in the database (events, the CalGames announcement, contact details, the
+store URL) and is seeded by `src/seed.js`. Editing `seed.js` only affects a fresh seed — to
+apply seed changes to an existing database, run `npm run reset-db` or edit the values live
+under **Staff → Website Content / Events**. Static page text updates take effect on restart.
 
 ## Configuration (.env)
 
@@ -129,14 +144,15 @@ nothing else needs to change.
 
 ## Still to finish before launch
 
-Most content is now editable in the staff area, so these are the real remaining items:
+Public copy is current as of the latest pass over the live sites. Remaining items are
+mostly assets and details that aren't public yet:
 
 - **Create individual staff accounts** under Staff → Staff Accounts rather than sharing one.
 - **Set SMTP** in `.env` if you want contact messages emailed (they're saved either way).
-- **Confirm the board roster** (carried from the legacy site — verify current officers)
-  and add real intern details, or hide the interns you don't need (uncheck "show on
-  public page").
-- **Add real documents, sponsor logos, and event photos.** Sponsor logos and the
-  home-page photo gallery are still markup placeholders in the templates.
-- **Confirm the 2026 Conference dates** and CalGames 2025 results when known — both are
-  editable under Events / Website Content.
+- **Confirm the board roster** and add real intern details, or hide the interns you don't
+  need (uncheck "show on public page").
+- **Add real sponsor logos and event photos.** Sponsor logos and the home-page/CalGames
+  photo galleries are still markup placeholders in the templates.
+- **Publish CalGames 2026 registration, rules, and schedule** and the **2026 Conference
+  dates** once announced — the pages currently link out to calgames.org / the mailing list
+  for these, and the dates are editable under Events / Website Content.
