@@ -1,0 +1,70 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{#- Context from auth.account / auth.change_password: problems (list of str), user (current_user). -#}
+{% block heading %}My Account{% endblock %}
+{% block caption %}<p class="caption">Signed in as <strong>{{ user.name }}</strong> ({{ user.email }}), {{ 'administrator' if user.role == 'admin' else 'editor' }}.</p>{% endblock %}
+{% block actions %}
+  <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn--outline-purple">{{ icon('logout') }} Sign out</button>
+  </form>
+{% endblock %}
+{% block admin %}
+{% if user.must_change_password %}
+<div class="callout callout--gold" role="status">
+  <h2 class="callout-title">Choose your own password to continue</h2>
+  <p>You signed in with a temporary password. The rest of the staff area opens once you set a new one.</p>
+</div>
+{% endif %}
+<div class="admin-grid">
+  <section class="admin-panel">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Change your password</h2></header>
+    <form class="form" method="post" action="{{ url_for('auth.change_password') }}" data-validate novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="text" name="username" value="{{ user.email }}" autocomplete="username" class="visually-hidden" tabindex="-1" aria-hidden="true" readonly>
+      <div class="admin-panel-body">
+        {% if problems %}
+        <div class="error-summary" role="alert" tabindex="-1">
+          <p class="error-summary-title"><strong>Your password was not changed:</strong></p>
+          <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        <div class="field">
+          <label for="pw-current">Current {{ 'temporary ' if user.must_change_password }}password</label>
+          <input id="pw-current" name="current_password" type="password" required autocomplete="current-password" maxlength="1000" data-password-toggle>
+        </div>
+        <div class="field">
+          <label for="pw-new">New password</label>
+          <input id="pw-new" name="new_password" type="password" required minlength="10" maxlength="72" autocomplete="new-password" data-password-toggle data-password-rules="#pw-rules" aria-describedby="pw-rules">
+          <ul class="password-rules" id="pw-rules">
+            <li data-rule="length:10">At least 10 characters</li>
+            <li data-rule="distinct:4">Not one repeated character or an easy pattern</li>
+            <li>Not your name, your email, or a common password</li>
+          </ul>
+          <p class="field-hint">A short phrase of three or four unrelated words is strong and easy to remember.</p>
+        </div>
+        <div class="field">
+          <label for="pw-confirm">Type the new password again</label>
+          <input id="pw-confirm" name="confirm_password" type="password" required maxlength="72" autocomplete="new-password" data-password-toggle data-match="#pw-new">
+        </div>
+      </div>
+      <footer class="admin-panel-foot admin-panel-foot--start">
+        <button type="submit" class="btn btn--green">{{ icon('lock') }} Change password</button>
+        <p class="caption">Changing it signs you out on every other device.</p>
+      </footer>
+    </form>
+  </section>
+
+  <section class="admin-panel">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">About Your Account</h2></header>
+    <div class="admin-panel-body">
+      <dl class="facts">
+        <div><dt>Name</dt><dd>{{ user.name }}</dd></div>
+        <div><dt>Sign-In Email</dt><dd>{{ user.email }}</dd></div>
+        <div><dt>Role</dt><dd>{{ chip('Administrator' if user.role == 'admin' else 'Editor', 'staff' if user.role == 'admin' else 'info') }}</dd></div>
+      </dl>
+      <p class="caption">To change your name or email, ask an administrator. Sessions end after 12 hours; sign out on shared computers.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

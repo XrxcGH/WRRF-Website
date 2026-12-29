@@ -1,0 +1,104 @@
+{% extends "layout.html" %}
+{#- Public Records (/records), hidden until 'financials_open' is on (visitors get a 404; signed-in staff see a noindex
+    preview). Copy: app/content/financials.py (records_* keys, group About). A shelf row without a link says it is
+    available on request; public files in the folder named by 'records_category' are listed under it. Requests use the
+    contact form topic "Records request", which appears only while this page is published. -#}
+{% from "partials/ui.html" import icon, icon_tile, media with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/trust.css') }}">{% endblock %}
+{% block content %}
+{% include "partials/preview-notice.html" %}
+{%- set request_url = '/contact?topic=records#message' %}
+{%- set docs = folder_documents(blocks.records_category) %}
+
+{#- 1. Page head with the custodian and response time -#}
+<section class="page-head band--art band--art-grid band--art-end trust-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {%- with crumbs = [(blocks.records_crumb_home, '/'), (blocks.records_crumb_about, '/about'), (blocks.records_title, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks.records_eyebrow %}<p class="eyebrow">{{ blocks.records_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.records_title }}</h1>
+      {%- if blocks.records_summary %}<p class="page-head-summary">{{ blocks.records_summary }}</p>{% endif %}
+      {%- if blocks.records_request_button %}<div class="btn-row"><a class="btn btn--gold btn--arrow" href="#request">{{ blocks.records_request_button }}</a></div>{% endif %}
+    </div>
+    {%- if blocks.records_custodian or blocks.records_response %}
+    <div class="page-head-aside trust-head-aside">
+      <dl class="facts facts--card trust-head-facts">
+        {%- if blocks.records_custodian %}<div><dt>{{ blocks.records_custodian_label }}</dt><dd>{{ blocks.records_custodian }}</dd></div>{% endif %}
+        {%- if blocks.records_response %}<div><dt>{{ blocks.records_response_label }}</dt><dd>{{ blocks.records_response }}</dd></div>{% endif %}
+      </dl>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+
+{#- 2. The shelf, then the files in the document library folder -#}
+{%- if lists.records_shelf or docs %}
+<section class="band band--white" id="shelf">
+  <div class="container">
+    <header class="section-head section-head--center"><h2>{{ blocks.records_shelf_title }}</h2></header>
+    {%- if lists.records_shelf %}
+    <ul class="grid trust-shelf">
+      {%- for r in lists.records_shelf if r.title %}
+      {%- set link = r.url|url_ok %}
+      <li class="card card--accent-{{ ['gold', 'green', 'purple'][loop.index0 % 3] }}">
+        {{ icon_tile(r.icon or 'document', 'gold-tint') }}
+        <h3 class="card-title">{{ r.title }}</h3>
+        {%- if r.text %}<p>{{ r.text|hold }}</p>{% endif %}
+        {%- if r.as_of %}<p class="card-meta">{{ r.as_of }}</p>{% endif %}
+        {%- if link %}<a class="card-link link-arrow" href="{{ link }}">{{ r.title }}</a>
+        {%- elif blocks.records_on_request %}<p><span class="chip chip--info">{{ blocks.records_on_request }}</span></p>{% endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+    {%- if docs %}
+    <div class="trust-docs">
+      <h3 class="trust-docs-title">{{ blocks.records_library_title }}</h3>
+      <ul class="doc-list">
+        {%- for d in docs %}{% include "pages/_trust_doc.html" %}{% endfor %}
+      </ul>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{%- endif %}
+
+{#- 3. Check our status with each agency's own lookup -#}
+{%- set checks = [] %}
+{%- for v in lists.records_verify if v.agency and v.url|url_ok %}{% set _ = checks.append(v) %}{% endfor %}
+{%- if checks %}
+<section class="band band--purple band--art band--art-network band--art-sides band--art-soft" id="status">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <h2>{{ blocks.records_verify_title }}</h2>
+      {%- if blocks.records_verify_text %}<p class="lead">{{ blocks.records_verify_text }}</p>{% endif %}
+    </header>
+    <ul class="grid trust-verify">
+      {%- for v in checks %}
+      <li class="card card--glass">
+        <p>{{ icon_tile('check-circle', 'gold', 'sm') }}{% if v.status %} <span class="chip chip--open">{{ v.status }}</span>{% endif %}</p>
+        <h3 class="card-title">{{ v.agency }}</h3>
+        {%- if v.text %}<p>{{ v.text|hold }}</p>{% endif %}
+        <a class="card-link link-arrow" href="{{ v.url|url_ok }}" rel="noopener">{{ blocks.records_verify_link }}<span class="visually-hidden">: {{ v.agency }}</span></a>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- if blocks.records_verify_asof %}<p class="caption trust-center trust-asof">{{ blocks.about_verify_checked_label }}: {{ blocks.records_verify_asof }}</p>{% endif %}
+  </div>
+</section>
+{%- endif %}
+
+{#- 4. Ask for a copy -#}
+<section class="band band--fog" id="request">
+  <div class="container">
+    <div class="split split--7-5 split--center trust-split">
+      <div>
+        <h2 class="rule">{{ blocks.records_request_title }}</h2>
+        {%- if blocks.records_request_text %}<p>{{ blocks.records_request_text|hold }}</p>{% endif %}
+        {%- if blocks.records_request_button %}<div class="btn-row"><a class="btn btn--purple btn--arrow" href="{{ request_url }}">{{ blocks.records_request_button }}</a></div>{% endif %}
+      </div>
+      {{ media('records_image', 'card-4', frame='4x3 plate') }}
+    </div>
+  </div>
+</section>
+{% endblock %}

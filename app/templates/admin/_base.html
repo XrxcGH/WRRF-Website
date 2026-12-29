@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon %}
+{#- Staff shell: sidebar navigation (a scrolling strip below 1024px) plus a page head.
+    Child templates fill: heading (defaults to page_title), caption, actions, admin. Styles: styles.css section 12
+    plus public/assets/css/pages/staff.css. -#}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/staff.css') }}">{% endblock %}
+{% block content %}
+<section class="band band--fog band--tight admin-band">
+  <div class="container container--wide">
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <nav class="admin-nav" aria-label="Staff sections">
+          {% set ns = namespace(group=None) %}
+          {% for item in staff_nav() %}
+            {% if item.group and item.group != ns.group %}<p class="admin-nav-label">{{ item.group }}</p>{% set ns.group = item.group %}{% endif %}
+            <a href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ icon(item.icon) }} <span>{{ item.label }}</span>{% if item.badge %} <span class="admin-badge">{{ item.badge }}<span class="visually-hidden"> unread</span></span>{% endif %}</a>
+          {% endfor %}
+        </nav>
+      </aside>
+      <div class="admin-main">
+        <header class="admin-head">
+          <div class="admin-head-main">
+            {% block crumbs %}{% endblock %}
+            <p class="eyebrow">{% block eyebrow %}Staff area{% endblock %}</p>
+            <h1>{% block heading %}{{ page_title }}{% endblock %}</h1>
+            {% block caption %}{% endblock %}
+          </div>
+          <div class="admin-head-actions">{% block actions %}{% endblock %}</div>
+        </header>
+        {% block admin %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

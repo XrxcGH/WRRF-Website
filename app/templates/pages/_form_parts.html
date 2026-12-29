@@ -1,0 +1,61 @@
+{#- Shared pieces of the Contact and Volunteer forms (owner: Volunteer, Calendar, Contact, Search agent).
+    {% from "pages/_form_parts.html" import form_sent, form_errors_box, field_error, field_attrs with context %}
+    Styles: css/pages/contact.css (.form-sent, .form-errors). -#}
+{% from "partials/ui.html" import icon with context %}
+
+{#- The centred, animated success state. `caller()` (optional) is the form again, tucked into a disclosure so the page
+    still works with JavaScript off and a visitor can send a second message. Each sentence of the message sits in
+    its own span (a hook for tests and styles); the message wraps like any text, at the edge of its box. -#}
+{% macro form_sent(title, message, again_label='') -%}
+<div class="form-sent" role="group" aria-labelledby="form-sent-title" tabindex="-1" id="form-sent" data-focus-on-load data-covers-flash>
+  <span class="form-sent-mark" aria-hidden="true">
+    <svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path class="form-sent-tick" d="M13 25.5l8 8L35.5 16"/></svg>
+  </span>
+  <h3 class="form-sent-title" id="form-sent-title">{{ title }}</h3>
+  <p class="form-sent-text">
+    {%- set sentences = (message|string).split('. ') %}
+    {%- for s in sentences %}<span class="form-sent-sentence">{{ s }}{% if not loop.last %}.{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor -%}
+  </p>
+  {%- if caller and again_label %}
+  <details class="form-sent-again">
+    <summary class="btn btn--outline-purple btn--sm">{{ again_label }}</summary>
+    {{ caller() }}
+  </details>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#- Server-side validation errors. The server returns a list of sentences; each one that belongs to a field carries its
+    name (`.field`, see FieldError in app/routes/contact.py). `ids` maps a field name to the id of its input and
+    `labels` to its visible label, so each item is a link to its field and reads exactly like the list main.js builds
+    before a send ("Name: Enter your name."). The box takes focus when the page loads, which also scrolls it into view
+    below the sticky header (html has scroll-padding-top). -#}
+{% macro form_errors_box(title, errors, ids={}, labels={}) -%}
+{%- if errors %}
+<div class="error-summary form-errors" role="alert" tabindex="-1" id="form-errors" data-focus-on-load>
+  <p class="error-summary-title">{{ title }}</p>
+  <ul>
+    {%- for e in errors %}
+    {%- set name = e.field if e.field is defined else '' %}
+    <li>{% if name and ids.get(name) %}<a href="#{{ ids[name] }}">{% if labels.get(name) %}{{ labels[name] }}: {% endif %}{{ e }}</a>{% else %}{{ e }}{% endif %}</li>
+    {%- endfor %}
+  </ul>
+</div>
+{%- endif %}
+{%- endmacro %}
+
+{#- Attributes for one input: the editable sentences main.js shows instead of the browser's own wording (blocks
+    contact_error_name, _email, _topic and _message, shared by both forms), plus aria-invalid when the server
+    rejected this field. Prints inside the tag: <input ...{{ field_attrs(form_errors, 'name') }}>
+    `own` is a form's own sentence for this field (the Volunteer availability box); blank means the shared one. -#}
+{% macro field_attrs(errors, name, own='') -%}
+{%- set text = own or blocks['contact_error_' ~ name] -%}
+{%- if text %} data-error-required="{{ text }}"{% if name == 'email' %} data-error-format="{{ text }}"{% endif %}{% endif -%}
+{%- for e in errors or [] if e.field is defined and e.field == name %}{% if loop.first %} aria-invalid="true"{% endif %}{% endfor -%}
+{%- endmacro %}
+
+{#- The server's sentence for one field, printed under its input (main.js ties it to the input and takes it over) -#}
+{% macro field_error(errors, name) -%}
+{%- for e in errors or [] if e.field is defined and e.field == name %}{% if loop.first %}
+<p class="field-error">{{ e }}</p>{% endif %}{% endfor -%}
+{%- endmacro %}

@@ -1,0 +1,51 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import csrf, delete_button, move_buttons %}
+{% block caption %}<p class="caption">Board members, event and program leads, and interns. People without a photo get initials in brand colors.</p>{% endblock %}
+{% block actions %}<a class="btn btn--purple" href="{{ url_for('admin_people.new') }}">{{ icon('plus') }} Add a person</a>{% endblock %}
+{% block admin %}
+{% for g in groups %}
+<section class="admin-panel admin-panel--flush" id="group-{{ g.kind }}">
+  <header class="admin-panel-head">
+    <h2 class="admin-panel-title">{{ g.label }} <span class="admin-badge">{{ g.people|length }}</span></h2>
+    <div class="admin-panel-tools">
+      {% if g.url %}<a class="link-arrow" href="{{ g.url }}" target="_blank" rel="noopener" data-prefetch="off">View on the site<span class="visually-hidden">: the {{ g.label }} page (opens in a new tab)</span></a>{% endif %}
+      <a class="btn btn--outline-purple btn--sm" href="{{ url_for('admin_people.new', kind=g.kind) }}">{{ icon('plus') }} Add<span class="visually-hidden"> to {{ g.label }}</span></a>
+    </div>
+  </header>
+  <div class="admin-panel-body">
+    {% if g.people %}
+    {#- One list table (staff.css section 8): the groups share their column widths from 1440px; two-line rows from
+        640px; cards on phones. -#}
+    <div class="table-wrap">
+      <table class="table admin-table admin-table--list admin-table--people" data-stack>
+        <caption class="visually-hidden">{{ g.label }}</caption>
+        <thead><tr><th scope="col">Person</th><th scope="col" class="admin-col-role">Role</th><th scope="col" class="admin-col-site">On the Site</th><th scope="col" class="admin-col-order">Order</th><th scope="col" class="admin-col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+        {% for p in g.people %}
+          <tr id="person-{{ p.id }}">
+            <td data-label="Person" class="admin-cell-main">
+              <span class="admin-person">
+                {% if p.photo and p.photo|media_ok %}<img class="admin-avatar" src="{{ p.photo }}" alt="" width="40" height="40" loading="lazy">{% else %}<span class="admin-avatar is-placeholder" aria-hidden="true">{{ p.name|initials }}</span>{% endif %}
+                <a href="{{ url_for('admin_people.edit', person_id=p.id) }}"><strong>{{ p.name }}</strong><span class="visually-hidden">, edit</span></a>
+              </span>
+            </td>
+            <td data-label="Role">{% if p.role or p.is_lead %}<span class="admin-chips">{% if p.role %}<span>{{ p.role }}</span>{% endif %}{% if p.is_lead %}{{ chip('Lead', 'staff') }}{% endif %}</span>{% endif %}</td>
+            <td data-label="On the Site">{% if p.active %}{{ chip('Shown', 'open') }}{% else %}{{ chip('Hidden', 'past') }}{% endif %}</td>
+            <td data-label="Order" class="admin-cell-order">{{ move_buttons(url_for('admin_people.move', person_id=p.id), p.name, loop.first, loop.last) }}</td>
+            <td class="admin-row-actions">
+              <a class="btn btn--outline-purple btn--sm" href="{{ url_for('admin_people.edit', person_id=p.id) }}">{{ icon('edit') }} Edit<span class="visually-hidden"> {{ p.name }}</span></a>
+              {{ delete_button(url_for('admin_people.delete', person_id=p.id), p.name, 'Remove', note='They come off the public page.') }}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty empty--compact admin-empty"><p class="empty-title">Nobody listed yet.</p><p>The public page leaves this group out until you add someone.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

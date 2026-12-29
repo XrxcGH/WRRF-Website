@@ -1,0 +1,46 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon %}
+{% from "admin/_macros.html" import csrf, version, error_summary, input, textarea, select, check, savebar, delete_button %}
+{% block crumbs %}<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('admin_events.index') }}">Events</a></li><li aria-current="page">{{ 'New Event' if is_new else event.title }}</li></ol></nav>{% endblock %}
+{% block caption %}<p class="caption">Fields marked <span class="req" aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required. Leave the dates empty while they are not decided: the site then says "to be announced".</p>{% endblock %}
+{% block actions %}{% if not is_new %}{{ delete_button(url_for('admin_events.delete', event_id=event.id), '"' ~ event.title ~ '"', 'Delete event', False, note='It comes off the calendar and every page that lists it.') }}{% endif %}{% endblock %}
+
+{% block admin %}
+{#- The browser check and the server speak the same words: the title texts match the server's summary, and each
+    required field carries the server's sentence (tests/test_staff_lists_and_forms.py holds the two together). -#}
+<form class="form admin-panel" method="post" action="{{ url_for('admin_events.create') if is_new else url_for('admin_events.update', event_id=event.id) }}" data-unsaved-guard data-validate data-error-title="Please fix {count} fields (nothing was saved):" data-error-title-one="Please fix this field (nothing was saved):" data-date-preview="#date-preview" data-date-order="The end date is before the start date." novalidate>
+  {{ csrf() }}
+  {% if not is_new %}{{ version('events', event.id) }}{% endif %}
+  <div class="admin-panel-body">
+    {{ error_summary(errors, focus=True) }}
+    <div class="admin-split">
+      {#- two columns at every desktop width, so Kind sits beside Status and the Start date beside the End date -#}
+      <div class="admin-field-grid admin-field-grid--2">
+        {{ input('title', 'Title', event.title, errors=errors, required=True, maxlength=200, full=True, hint='Put the year after the name: "CalGames 2027".', required_msg='Give the event a title.') }}
+        {{ select('kind', 'Kind', kinds, event.kind or 'other', errors=errors, hint='Sets which pages list the event.') }}
+        {{ select('status', 'Status', {'upcoming': 'Upcoming', 'past': 'Past'}, event.status or 'upcoming', errors=errors) }}
+        {{ input('starts_on', 'Start date', event.starts_on, type='date', errors=errors) }}
+        {{ input('ends_on', 'End date', event.ends_on, type='date', errors=errors, hint='Leave empty for one day.', attrs={'data-error-plain': ''}) }}
+        {{ input('date_label', 'Date text shown on the site', event.date_label, errors=errors, maxlength=120, full=True, placeholder='From the dates', hint='Leave empty to build it from the dates (for example "October 16 to 18, 2026"), or write "2027 dates to be announced".') }}
+        {{ input('location', 'Venue', event.location, errors=errors, maxlength=200, full=True, placeholder='Venue to be announced') }}
+        {{ textarea('description', 'Short description', event.description, errors=errors, maxlength=2000, rows=3, hint='One or two sentences. Say the specific thing.') }}
+        {{ input('url', 'Link for "Details"', event.url, errors=errors, maxlength=2048, full=True, inputmode='url', placeholder='/calgames or https://...', hint='A page on this site (starts with /) or a full address that starts with https://. A mailto: or tel: link works too.') }}
+      </div>
+      {#- The aside stays beside the fields while you scroll (staff.css) and holds the listing settings. -#}
+      <div class="admin-aside">
+        <aside class="admin-preview" aria-label="Preview">
+          <p class="label">Preview</p>
+          <p class="h4" id="date-preview" aria-live="polite">{{ event|date_label if event.starts_on or event.date_label else 'Date to be announced' }}</p>
+          <p class="caption">The date text updates as you change the dates. Visitors see it on the calendar and event cards.</p>
+        </aside>
+        <div class="admin-aside-settings" role="group" aria-labelledby="ev-listing">
+          <p class="label" id="ev-listing">Listing</p>
+          {{ check('featured', 'Feature on the home page', event.featured in (1, '1', 'on', True), hint='Featured upcoming events are listed first on the home page.') }}
+          {{ input('sort', 'Order when dates match', event.sort or 0, type='number', errors=errors, hint='Lower numbers show first.') }}
+        </div>
+      </div>
+    </div>
+  </div>
+  {{ savebar('Add event' if is_new else 'Save event', 'Changes go live when you save.', url_for('admin_events.index')) }}
+</form>
+{% endblock %}

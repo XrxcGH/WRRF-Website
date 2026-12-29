@@ -1,158 +1,195 @@
-# WRRF Website — dynamic app
+# WRRF Website
 
-A full Node.js web application for the Western Region Robotics Forum: the public
-site plus working **contact forms**, a **site-wide search**, and a password-protected
-**staff area** for editing website content, managing events and people, and running a
-**document library** (upload / download / replace / delete, public or staff-only).
+The website of the Western Region Robotics Forum (WRRF): one site for WRRF, CalGames, and the WRRF Conference, with
+working contact and volunteer forms, site-wide search, and a password-protected staff area where staff edit every
+piece of visitor-facing content, plus events, people, photos, sponsors, custom pages, and a document library
+(public or staff-only).
 
-No build step and **no native dependencies** — it uses Node's built-in SQLite, so
-there's nothing to compile.
+Python (Flask, Jinja2, and the standard library's sqlite3). No Node, npm, build step, or CDN. The browser gets
+server-rendered HTML, one small vanilla script (`public/assets/js/main.js`), and CSS; everything works with
+JavaScript off.
+
+All rights reserved, Western Region Robotics Forum. This is a private repository: there is no open-source license,
+and the WRRF, CalGames, and Conference logos, marks, and any photographs of students are never licensed for reuse.
+
+Deploying or restoring the live site: see [DEPLOYMENT.md](DEPLOYMENT.md). Reporting a security problem: see
+[SECURITY.md](SECURITY.md).
 
 ## Requirements
 
-- **Node.js 22.5 or newer** (the app uses Node's built-in `node:sqlite`). Check with
-  `node --version`. Node 18/20 will not work.
+- **Python 3.12 or newer** (developed on 3.14). Check with `python --version`.
+- `requirements.txt` pins the runtime packages (Flask, bcrypt, nh3, Markdown, Pillow, segno, waitress). segno
+  is the newest addition: it draws the QR codes on the printable flyers as inline SVG, in pure Python.
+  `requirements-dev.txt` adds pytest, plus fontTools and Brotli for the share-card command only.
+  `requirements-optional.txt` (google-auth and requests) is needed only for the automated mailing-list sign-up;
+  the site runs without it. See [Mailing Lists](DEPLOYMENT.md#mailing-lists) in DEPLOYMENT.md.
+- About 1 GB of persistent disk for the data folder (database, uploaded documents, media, logs, backups).
 
-## Quick start
+## First Run (Your Own Computer)
 
 ```bash
-npm install
-
-# create your config from the template, then open .env and fill it in
-#   Windows (CMD):          copy .env.example .env
-#   macOS/Linux/PowerShell: cp .env.example .env
-
-npm run seed        # creates the database + your admin account (reads .env)
-npm start           # http://localhost:3000
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt       # macOS/Linux: .venv/bin/python
+.venv/Scripts/python -m pip install -r requirements-dev.txt   # tests and development tools (optional)
+copy .env.example .env                                         # macOS/Linux: cp .env.example .env
+.venv/Scripts/python -m app seed                               # tables, content, starting data, first admin
+.venv/Scripts/python -m app run                                # http://localhost:3000
 ```
 
-Then open http://localhost:3000 and sign in with the **Staff Login** button in the
-top-right, using the `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your `.env`.
+Open http://localhost:3000. The staff area is at `/staff/login` (the **Staff Sign-In** link in the footer).
 
-Other scripts: `npm run dev` (auto-restart on file changes), `npm run reset-db`
-(wipe the database and re-seed from scratch — handy while setting up).
+## Accounts
 
-> `.env` is read by both `npm run seed` and `npm start`. If you change your admin
-> email or password in `.env` after the first seed, run `npm run reset-db` to apply it.
+Staff accounts are rows in the database, never files in this repository: no staff email address or password
+belongs in source code, tests, or documentation.
 
-## What's dynamic
+- **First admin:** set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before `python -m app seed`, or create one
+  any time with `python -m app add-user <email> <password> --role admin` (or `add-admin`, which also resets and
+  reactivates an existing admin). In development a blank `ADMIN_PASSWORD` makes `seed` print a temporary
+  password that must be changed at first sign-in.
+- **Everyone else:** an admin creates and removes accounts in **Staff > Staff Accounts** (`/staff/users`):
+  one account per person, never a shared login. Two roles: **editor** (editing content, events, people, photos,
+  sponsors, documents, and messages) and **admin** (everything, including accounts, document folders, and the
+  Google connection check). Deactivating an account, resetting its password, or changing its role
+  signs that person out everywhere at once.
+- When a maintainer leaves: deactivate their account, and rotate the SMTP app password they may hold in a local
+  `.env` (see DEPLOYMENT.md, Handover).
 
-| Feature | Where | Notes |
-|---|---|---|
-| Contact form | `/contact`, `/volunteer` | Stored in the DB **and** emailed (if SMTP configured). Honeypot + rate-limited + CSRF-protected. |
-| Search | `/search` | Searches page text, events, people, and documents (staff-only files only show to staff). |
-| Staff login | `/staff/login` (button top-right) | Email + bcrypt-hashed password, sessions in SQLite. New accounts are forced to change their password on first login. |
-| Website content (CMS) | `/staff/content` | Edit headings, announcements, mission text, contact details — changes go live instantly. |
-| Events | `/staff/events` | Create/edit/delete; drive the calendar and home-page cards. |
-| People | `/staff/people` | Board + interns with photo upload; drive `/board` and `/interns`. |
-| Document library | `/staff/documents` | Upload/replace/delete files into folders, mark **public** or **staff-only**. Public ones appear at `/documents`. |
-| Messages | `/staff/messages` | Read/reply/archive/delete contact submissions. |
-| Staff accounts | `/staff/users` | Admins add editors/admins, reset passwords, deactivate. |
+## Commands
 
-Two roles: **editor** (everything except managing accounts) and **admin** (everything).
+Every command is `python -m app <command>` (use the virtual environment's Python).
 
-## Navigation
+| Command | What it does |
+|---|---|
+| `run [--port N] [--host H] [--debug]` | Serve the site with waitress (`--debug`: Flask's auto-reloader, development only). |
+| `seed` | Create tables, content blocks, the first admin, and starting data. Safe to repeat. |
+| `check` | Configuration and database checks, deployment warnings, and the age of the newest backup. Exit 1 on problems. |
+| `routes` | List every URL. |
+| `add-admin <email> <password> [--name N]` | Create an admin, or reset and reactivate one. |
+| `add-user <email> <password> [--role admin\|editor] [--name N] [--temporary]` | Create or update any staff account. |
+| `backup [--dest DIR] [--keep N]` | Consistent online copy of the database, uploads, and media with a verified `manifest.json`; keeps the newest 12 in `DATA_DIR/backups/`. Refuses (exit 2) a `--dest` under `public/`, the static folder, or `DATA_DIR/media`, which the web server can serve. |
+| `verify-backup <folder>` | Re-check a backup: checksum, integrity, row counts, files, an active admin. Prints a log line. |
+| `smoke <base_url> [--staging] [-v]` | Read-only check of a running site after a deploy, including the no-cookie promise. |
+| `mail-test [--send ADDRESS]` | Show the SMTP settings (password masked), sign in to the mail server, and optionally send one test. |
+| `retention [--apply --by NAME]` | Count (or, with `--apply`, delete) form messages and audit rows past their retention period. |
+| `check-links [--external]` | Crawl the public site for broken links, missing `#targets`, empty sections, and placeholder text. |
+| `card <section> --headline TEXT [--kicker TEXT]` | Render a 1200 x 630 share card into `public/assets/img/og/` (development packages needed). |
+| `reset-db [--yes]` | Delete the database and uploads, then seed. Refused in production. |
 
-Top-bar order: **Home · CalGames▾ · Conference▾ · Calendar · Volunteer · Resources▾
-· About▾ · Merch · Contact**. Documents live under the **Resources** dropdown; the
-board and interns live under **About**. Search and the **Staff Login** button sit at
-the far right. On narrower screens (below ~1300px) the nav collapses into a hamburger
-menu so it never wraps.
+## Tests
 
-## How it's built
-
-```
-server.js              Express app: security headers, sessions, routes, error handling
-src/db.js              node:sqlite wrapper + schema (better-sqlite3-style API)
-src/seed.js            Creates tables + seeds current content and the admin user (reads .env)
-src/session-store.js   SQLite-backed express-session store
-src/middleware.js      Auth guards, CSRF, per-request locals
-src/helpers.js         Content-block cache, sanitizing, date/format helpers
-src/search.js          Search index over pages + DB records
-src/mailer.js          nodemailer (falls back to console log if no SMTP)
-src/routes/            public.js · auth.js · admin.js
-views/                 layout.ejs · pages/*.ejs · admin/*.ejs · partials/*.ejs
-public/assets/         css / js / images  (served at /assets)
-data/                  SQLite DB + uploaded files  (git-ignored; created at runtime)
+```bash
+.venv/Scripts/python -m pytest -q                     # whole suite (a few minutes); each test uses its own temp data folder
+.venv/Scripts/python -m pytest -q tests/test_cli_smoke.py   # one file
 ```
 
-Security: passwords hashed with bcrypt; sessions are httpOnly cookies; every form
-is CSRF-protected; login and contact endpoints are rate-limited; staff-supplied HTML
-is sanitized; helmet sets a content-security policy; staff-only documents are served
-through an access-checked route (never a public static path). `npm audit` is clean;
-`package.json` includes an `overrides` entry pinning `brace-expansion` to a patched
-version (a transitive dependency of ejs) — leave it in place.
+Before the first commit of a clone, turn on the repository's pre-commit hook. It runs
+`tests/test_repo_hygiene.py`, which refuses a commit that would add a `.env`, a database, a backup, an export,
+a key, or anything that looks like a credential:
 
-## Content
+```bash
+git config core.hooksPath .githooks
+```
 
-Public copy is drawn from the organization's live sites — [wrrf.org](https://wrrf.org),
-[calgames.org](https://www.calgames.org), and the [WRRF Conference minisite](https://wrrf.org/conference).
-CalGames is now run from calgames.org, so the CalGames page links out there for the
-registration link, official rules, and schedule (published closer to the event), and to
-[The Blue Alliance](https://www.thebluealliance.com/event/2026cacg) for teams and results.
+On Windows, mark the hook executable when it is first committed: `git add --chmod=+x .githooks/pre-commit`.
 
-Some copy lives in the database (events, the CalGames announcement, contact details, the
-store URL) and is seeded by `src/seed.js`. Editing `seed.js` only affects a fresh seed — to
-apply seed changes to an existing database, run `npm run reset-db` or edit the values live
-under **Staff → Website Content / Events**. Static page text updates take effect on restart.
+## Project Layout
 
-## Configuration (.env)
+```
+app/__init__.py      create_app(): settings, security, logging, error pages, routes, migrations, /healthz
+app/__main__.py      python -m app; app/cli.py holds the commands
+app/config.py        settings from the environment and .env
+app/db.py            sqlite3 wrapper (dict rows, WAL, busy timeout, transactions, audit log)
+app/migrations/      run at every boot: schema, new columns, content sync, one-time data fixes
+app/content/         every editable block, one module per page group (defaults, labels, hints)
+app/content_store.py read side of the content (cached); app/cms_store.py write side (validation, saves)
+app/groups.py        Google Groups provider for the optional automated mailing-list sign-up (app/routes/lists.py)
+app/features.py      hidden-until-ready features (toggle blocks, the gated() route decorator)
+app/security.py      CSRF, security headers and CSP, rate limits, passwords, sessions, lockout, guards
+app/routes/          one Blueprint per page group, the staff area (admin*.py), auth.py, wellknown.py
+app/templates/       Jinja2: layout, partials, pages, admin, auth, errors
+app/verify.py        verified backups; app/retention.py, app/smoke.py, app/linkcheck.py, app/cards.py: ops commands
+public/assets/       CSS, main.js, fonts, images, share cards (served at /assets)
+ops/costs.yml        running-costs ledger (empty template until the Board approves a host)
+tests/               pytest suite; .githooks/ the pre-commit hook
+wsgi.py              `app` for any WSGI server
+DATA_DIR (data/)     wrrf.db (+ -wal, -shm), uploads/, media/, logs/, backups/  (never committed)
+```
 
-Copy `.env.example` to `.env` and fill it in. Key values:
+## Content Editing Model
 
-- `SESSION_SECRET` — a long random string that signs session cookies. Generate one with
-  `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-- `ADMIN_EMAIL` / `ADMIN_PASSWORD` — your first admin account, created by `npm run seed`.
-  If you leave `ADMIN_PASSWORD` blank, a temporary password is printed and you'll be
-  asked to change it at first login.
-- `CONTACT_TO` and the `SMTP_*` values — where contact-form messages are emailed. Without
-  SMTP, submissions are still saved and visible under Staff → Messages.
+No visitor-facing sentence, heading, label, link, list item, image, or statistic lives only in a template.
 
-## Deploying
+- **Blocks.** Each page group has a module in `app/content/` that declares its blocks: key, staff group, label,
+  type, default value, and a hint. Types: `text`, `textarea`, `html` (sanitized), `url` (validated), `image`
+  (with an `_alt` partner), `list` (rows with a schema, for cards, FAQs, steps, and schedules), and `toggle`.
+  Staff edit them in **Staff > Website Content**; changes go live at once.
+- **Defaults and edits.** The boot migration inserts new blocks and moves never-edited ones to the current
+  default. Anything staff edited is never overwritten.
+- **Collections.** Events, people, documents and folders, photos, sponsors and partners, custom pages (`/p/<slug>`),
+  messages, and accounts have their own staff screens.
+- **Single source.** Each fact lives in one block (dates, addresses, links) and other pages reuse it. Email
+  addresses are proposals until WRRF's Google Workspace is live and are edited only in the Global group.
 
-Runs anywhere Node 22.5+ is available — Render, Railway, Fly.io, or a plain VPS.
+## Hidden-Until-Ready Features
 
-1. Set env vars (`NODE_ENV=production`, a strong `SESSION_SECRET`, admin + SMTP).
-2. `npm install --omit=dev`, then `npm run seed` (first deploy only).
-3. Start with `npm start` behind a process manager (pm2/systemd) or the platform runner.
-4. Put it behind HTTPS (a reverse proxy or the platform's TLS). `trust proxy` is on so
-   secure cookies and real client IPs work behind a proxy.
-5. **Back up the `data/` folder** — it holds the database and every uploaded file.
+Some pages and features are built ahead of real content or a Board decision (for example donations, the
+financials shelf, the FAQ, the newsletter sign-up, sponsor levels, and the automated mailing-list sign-up). Each is switched by a `toggle` block that defaults to
+**off** and is labelled in Staff > Website Content (most start with "Publish ..."). While it is off:
 
-Because the database is a single file and there's no compile step, you can also just
-copy the folder (minus `node_modules`) to a server and run `npm install && npm start`.
+- visitors get a 404, and the page is absent from the sitemap, search, menus, the footer, and every link on other
+  pages (templates link to it only inside `{% if feature_on('key') %}`);
+- signed-in staff can open it as a preview, sent with `noindex` and a preview notice.
 
-### If you'd rather use better-sqlite3 in production
-`src/db.js` deliberately exposes a better-sqlite3-style API. To switch, `npm i
-better-sqlite3` and change the two `require`/`new` lines at the top of `src/db.js`;
-nothing else needs to change.
+Routes use `@gated('key')` from `app/features.py`; templates use `feature_on('key')`; a gated page includes
+`partials/preview-notice.html`. Policies shown on the site are drafts for Board adoption and say so until a toggle
+records adoption.
 
-## Troubleshooting
+## Privacy and Security Posture
 
-- **`Cannot find module './node.js'` or any missing-module error on `npm start`** — the
-  `node_modules` folder is in a bad state. Delete it and reinstall:
-  `rmdir /s /q node_modules && del package-lock.json && npm install` (Windows CMD), or
-  `rm -rf node_modules package-lock.json && npm install` (macOS/Linux). This does not
-  touch your database.
-- **Seed used the wrong email / asked to change password** — that means `.env` wasn't
-  read. Confirm `.env` exists in the project root with `ADMIN_EMAIL`/`ADMIN_PASSWORD`
-  filled in, then run `npm run reset-db`.
-- **`node --version` is below 22.5** — install a newer Node; the built-in SQLite isn't
-  available on older versions.
-- Don't commit `node_modules` or `data/` — both are git-ignored. `node_modules` is
-  machine-specific and should be rebuilt with `npm install` on each machine.
+- **Readers get no cookie.** Only pages with a form (Contact, Volunteer, the mailing-list sign-up and confirmation
+  pages once the automated mode is on) and the staff sign-in set one small signed cookie, `wrrf_session` (HttpOnly, SameSite=Lax, Secure in production). Confirmation tokens are signed and travel
+  in URLs, never in cookies. `python -m app smoke` checks this against the live site, where a host or CDN could
+  add one.
+- bcrypt passwords; sessions expire 12 hours after sign-in and are revoked on sign-out, password change, admin
+  reset, or deactivation; signed, expiring CSRF tokens and an Origin check on every form; a strict Content Security
+  Policy with no inline script; sign-in rate limits and lockout; staff HTML sanitized with nh3; uploaded images
+  decoded and re-encoded; documents served only through an access-checked route.
+- Form messages are always stored (Staff > Messages) and emailed only when SMTP is configured.
+- Retention: contact and volunteer messages and the audit log are kept 3 years (`python -m app retention`).
+- `/.well-known/security.txt` is published only once the **Security contact email** block holds a group address.
+- Nothing secret is committed: `.env`, databases, backups, exports, and keys are ignored and the hygiene test
+  enforces it.
 
-## Still to finish before launch
+## Configuration
 
-Public copy is current as of the latest pass over the live sites. Remaining items are
-mostly assets and details that aren't public yet:
+Copy `.env.example` to `.env`; every variable is documented there, and real environment variables win over the
+file. For a live site set at least `WRRF_ENV=production`, `SESSION_SECRET`, `SITE_URL`, `TRUSTED_PROXIES`,
+`DATA_DIR`, and the `SMTP_*` values. DEPLOYMENT.md explains each, including the two optional
+`GOOGLE_GROUPS_*` values for the mailing-list sign-up.
 
-- **Create individual staff accounts** under Staff → Staff Accounts rather than sharing one.
-- **Set SMTP** in `.env` if you want contact messages emailed (they're saved either way).
-- **Confirm the board roster** and add real intern details, or hide the interns you don't
-  need (uncheck "show on public page").
-- **Add real sponsor logos and event photos.** Sponsor logos and the home-page/CalGames
-  photo galleries are still markup placeholders in the templates.
-- **Publish CalGames 2026 registration, rules, and schedule** and the **2026 Conference
-  dates** once announced — the pages currently link out to calgames.org / the mailing list
-  for these, and the dates are editable under Events / Website Content.
+## Brand
+
+The site follows the WRRF Brand and Document Standards (`05 Branding / 01 Standards and Procedures`): the palette
+tokens at the top of `public/assets/css/styles.css`, Barlow self-hosted from `public/assets/fonts/` (SIL Open Font
+License), the official logos in `public/assets/img/` (never redrawn or recolored), no letter-spacing, no en or em
+dashes in copy, and *FIRST* always in italics. CalGames and the WRRF Conference are sub-brands of this one site,
+not separate websites.
+
+Navigation order everywhere: Home, About, CalGames, Conference, Resources, Volunteer, Calendar, Merch, Contact,
+with sub-pages in dropdowns. The footer is one slim band that repeats nothing from the menu.
+
+Old addresses keep working through permanent (301) redirects in `app/redirects.py`: calgames.org and
+www.calgames.org (by Host header), the old WordPress year pages, the old conference minisite, and `/store` to
+`/merch`.
+
+## Still to Finish Before Launch
+
+- Choose the host and name the website owner and a backup (Board decision; see DEPLOYMENT.md).
+- Create individual staff accounts and retire any shared login.
+- Set SMTP and run `python -m app mail-test --send <your address>`.
+- Create the security group address, then fill in the Security contact email block.
+- Create the Google Groups for the mailing lists and fill in each list row's group address; switch on the
+  automated sign-up only after the setup in [DEPLOYMENT.md](DEPLOYMENT.md#mailing-lists).
+- Upload the public documents to the document library, confirm the Board roster and intern details, and add photos.
+- Redirect calgames.org only after this site is live at wrrf.org, and keep the domain registered.

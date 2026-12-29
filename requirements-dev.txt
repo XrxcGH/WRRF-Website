@@ -1,0 +1,9 @@
+# Development and test tools. Install: python -m pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==9.2.0         # test runner
+iniconfig==2.3.1
+packaging==26.3
+pluggy==1.7.0
+Pygments==2.21.0
+fonttools==4.68.0     # `python -m app card`: reads Barlow from the site's own woff2 files (never imported by the site)
+Brotli==1.2.1         # woff2 decompression for fontTools (same command only)

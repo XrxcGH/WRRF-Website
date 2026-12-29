@@ -1,0 +1,99 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import csrf, error_summary, input, select, check, stamp %}
+{% block caption %}<p class="caption">Who can sign in to the staff area. Editors change content and collections; administrators also manage accounts, folders, and the activity log.</p>
+<p class="admin-note" id="first-sign-in">Every new account and every password reset gets a temporary password. The first sign-in with it forces a password change before anything else in the staff area opens. Accounts live only here, never in the site's code.</p>{% endblock %}
+{% block actions %}<a class="btn btn--purple" href="#new-user">{{ icon('plus') }} New account</a>{% endblock %}
+{% block admin %}
+{% if issued %}
+<section class="admin-panel callout callout--gold" role="status" aria-labelledby="issued-title">
+  <h2 class="callout-title" id="issued-title">{{ 'Account created' if issued.kind == 'created' else 'Temporary password issued' }}: {{ issued.name }}</h2>
+  <p>Give {{ issued.name }} this temporary password in person or by phone, not by email. It is shown only once. They must choose their own password when they first sign in{% if issued.kind == 'reset' %}, and every session they had open was signed out{% endif %}.</p>
+  <div class="input-group admin-secret">
+    <label for="temp-pw" class="visually-hidden">Temporary password</label>
+    <input id="temp-pw" type="text" value="{{ issued.password }}" readonly autocomplete="off" spellcheck="false">
+    <button type="button" class="btn btn--purple" data-copy="{{ issued.password }}" data-copy-label="Temporary password copied">{{ icon('copy') }} Copy</button>
+  </div>
+  <p class="caption">Sign-in address: {{ issued.email }}</p>
+  <p><a class="btn btn--ghost btn--sm" href="{{ url_for('admin_users.index') }}">Done</a></p>
+</section>
+{% endif %}
+
+<section class="admin-panel admin-panel--flush">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">Accounts <span class="admin-badge">{{ users|length }}</span></h2></header>
+  <div class="admin-panel-body">
+    <ul class="admin-user-list">
+      {% for u in users %}
+      {#- One row: who, then one action cluster (Edit first, the destructive action last), then the edit form, which
+          opens under the row without moving the buttons. `edit_values` holds what was typed when a save failed. -#}
+      {% set own = me and u.id == me.id %}
+      {% set editing = edit_id == u.id %}
+      {% set row = edit_values if editing and edit_values else u %}
+      <li class="admin-user{% if not u.active %} is-hidden{% endif %}" id="user-{{ u.id }}">
+        <div class="admin-user-main">
+          <span class="admin-avatar is-placeholder" aria-hidden="true">{{ u.name|initials }}</span>
+          <div>
+            <p><strong>{{ u.name }}</strong>{% if own %} {{ chip('You', 'staff') }}{% endif %}</p>
+            <p class="caption">{{ u.email }}</p>
+            <p>
+              {{ chip(roles.get(u.role, u.role), 'staff' if u.role == 'admin' else 'info') }}
+              {% if not u.active %}{{ chip('Deactivated', 'past') }}{% endif %}
+              {% if u.must_change_password %}{{ chip('Temporary password', 'soon') }}{% endif %}
+              {% if u.locked_until %}{{ chip('Sign-in paused', 'closed') }}{% endif %}
+            </p>
+            <p class="caption">{% if u.last_login_at %}Last signed in {{ stamp(u.last_login_at) }}{% else %}Has not signed in yet{% endif %}</p>
+          </div>
+        </div>
+        <div class="admin-row-actions">
+          <a class="btn btn--outline-purple btn--sm" href="#edit-user-{{ u.id }}" data-reveal="#edit-user-{{ u.id }}">{{ icon('edit', 16) }} Edit<span class="visually-hidden"> {{ u.name }}</span></a>
+          {% if not own %}
+          <form method="post" action="{{ url_for('admin_users.reset', user_id=u.id) }}" class="inline-form" data-confirm="Issue a new temporary password for {{ u.name }}? Their current password stops working and they are signed out everywhere." data-confirm-title="Reset password?" data-confirm-ok="Reset password">
+            {{ csrf() }}<button type="submit" class="btn btn--ghost btn--sm">{{ icon('lock', 16) }} Reset password</button>
+          </form>
+          {% endif %}
+          {% if u.locked_until %}
+          <form method="post" action="{{ url_for('admin_users.unlock', user_id=u.id) }}" class="inline-form">{{ csrf() }}<button type="submit" class="btn btn--ghost btn--sm">Allow sign-in now</button></form>
+          {% endif %}
+          {% if not own %}
+          <form method="post" action="{{ url_for('admin_users.delete', user_id=u.id) }}" class="inline-form" data-confirm="Delete the account for {{ u.name }} ({{ u.email }})? This cannot be undone. Their edits stay in the activity log." data-confirm-title="Delete account?" data-confirm-ok="Delete account" data-confirm-kind="danger">
+            {{ csrf() }}<button type="submit" class="btn btn--danger btn--sm">{{ icon('trash', 16) }} Delete<span class="visually-hidden"> {{ u.name }}</span></button>
+          </form>
+          {% endif %}
+        </div>
+        <form id="edit-user-{{ u.id }}" class="form admin-inline-form" method="post" action="{{ url_for('admin_users.update', user_id=u.id) }}" data-unsaved-guard novalidate{% if not editing %} hidden{% endif %}>
+          {{ csrf() }}
+          {{ error_summary(errors, u.id ~ '.', focus=True) }}
+          <div class="admin-field-grid">
+            {{ input('name', 'Name', row.name, errors=errors, key=u.id ~ '.name', required=True, maxlength=120, autocomplete='off') }}
+            {{ input('email', 'Email', row.email, type='email', errors=errors, key=u.id ~ '.email', required=True, maxlength=254, autocomplete='off') }}
+            {{ select('role', 'Role', roles, row.role, key=u.id ~ '.role') }}
+            {{ check('active', 'Can sign in', row.active, key=u.id ~ '.active', hint='Turning this off signs them out everywhere at once.') }}
+          </div>
+          {% if own %}<p class="admin-note">You cannot remove your own administrator access or deactivate yourself.</p>{% endif %}
+          <div class="btn-row"><button type="submit" class="btn btn--green btn--sm">Save account</button></div>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="admin-panel" id="new-user">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">New Account</h2></header>
+  <form class="form" method="post" action="{{ url_for('admin_users.create') }}" data-validate novalidate data-error-title="Please fix {count} fields (nothing was saved):" data-error-title-one="Please fix this field (nothing was saved):">
+    {{ csrf() }}
+    <div class="admin-panel-body">
+      {{ error_summary(errors, 'new.', focus=True) }}
+      <div class="admin-field-grid admin-field-grid--3">
+        {#- required_msg / format_msg: the browser check says the server's own sentences (admin_users._clean_identity,
+            cms_store.clean_email), so the same mistake reads the same whichever of the two catches it -#}
+        {{ input('name', 'Name', values.name, errors=errors, key='new.name', required=True, maxlength=120, autocomplete='off', required_msg="Enter the person's name.") }}
+        {{ input('email', 'Email', values.email, type='email', errors=errors, key='new.email', required=True, maxlength=254, autocomplete='off', hint='The address they sign in with.', required_msg='Email is required.', format_msg='Enter a full email address, like name@example.org.') }}
+        {{ select('role', 'Role', roles, values.role or 'editor', key='new.role', hint='Give administrator only to people who manage accounts.') }}
+      </div>
+      <p class="caption">The site makes a temporary password and shows it once. They choose their own at first sign-in.</p>
+    </div>
+    <footer class="admin-panel-foot"><button type="submit" class="btn btn--green">{{ icon('plus') }} Create account</button></footer>
+  </form>
+</section>
+{% endblock %}

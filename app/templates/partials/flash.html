@@ -1,0 +1,12 @@
+{#- Server messages: flash(message, 'success' | 'error' | 'info'). Readable without JavaScript; main.js turns
+    each one into a toast. Text is escaped. -#}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-wrap" data-flash-wrap>
+  {% for category, message in messages %}
+  {%- set kind = category if category in ('success', 'error', 'info') else ('error' if category in ('danger', 'warning') else 'info') -%}
+  <div class="flash flash-{{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}" data-toast="{{ kind }}"><span>{{ message }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}

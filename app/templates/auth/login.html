@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon, icon_tile %}
+{#- Staff sign-in. Context from auth.login: email, next, error (the failed sign-in or the rate-limit message).
+    chrome='bare' (set by the route): logo header only, no staff bar, footer, legal row or search (the page shows
+    no program trademarks, so it needs no notice). One screen: the faceted node art covers the whole viewport behind the
+    header and the content, and the stage centres the headline block and the form card in the space left under
+    the header (public/assets/css/pages/auth.css). Every visible string is a block in the Staff Sign-In group. -#}
+{% set body_class = 'page-auth' %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/auth.css') }}">{% endblock %}
+{% block content %}
+<div class="auth-art" aria-hidden="true"></div>
+<section class="auth-stage on-dark" aria-labelledby="auth-title">
+  <div class="container auth-layout">
+    <div class="auth-intro">
+      <p class="eyebrow eyebrow--rule">{{ blocks.staff_login_eyebrow }}</p>
+      <h1 id="auth-title" class="auth-title">{{ blocks.staff_login_title }}</h1>
+      <p class="lead auth-lead">{{ blocks.staff_login_text }}</p>
+      {% set points = (lists.staff_login_points or [])|selectattr('text')|list %}
+      {% if points %}
+      <ul class="auth-points">
+        {% for p in points %}<li>{{ icon_tile(['edit', 'calendar', 'mail', 'users', 'document'][loop.index0 % 5], size='sm') }}<span>{{ p.text }}</span></li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    <div class="card auth-card">
+      <h2 class="card-title auth-card-title">{{ icon('lock', 22) }}<span>{{ blocks.staff_login_form_title }}</span></h2>
+      {% if error %}
+      <div class="error-summary auth-alert" role="alert" id="login-error"><p>{{ error }}</p></div>
+      {% endif %}
+      <form class="form auth-form" method="post" action="{{ url_for('auth.login') }}" data-validate novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="field">
+          <label for="login-email">{{ blocks.staff_login_email_label }}</label>
+          <input id="login-email" name="email" type="email" value="{{ email }}" required autocomplete="username" maxlength="254" autocapitalize="none" spellcheck="false"{% if error %} aria-invalid="true" aria-describedby="login-error"{% endif %}{% if not email %} autofocus{% endif %}>
+        </div>
+        <div class="field">
+          <label for="login-password">{{ blocks.staff_login_password_label }}</label>
+          <input id="login-password" name="password" type="password" required autocomplete="current-password" maxlength="1000" data-password-toggle{% if error %} aria-invalid="true" aria-describedby="login-error"{% endif %}{% if email %} autofocus{% endif %}>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--purple btn--block btn--arrow">{{ blocks.staff_login_button }}</button>
+        </div>
+      </form>
+      <div class="auth-card-foot">
+        {% if blocks.staff_login_help %}<p class="caption auth-help">{{ blocks.staff_login_help }}</p>{% endif %}
+        <p class="auth-back"><a href="{{ url_for('home.index') }}">{{ icon('home', 18) }}<span>{{ blocks.staff_login_back }}</span></a></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

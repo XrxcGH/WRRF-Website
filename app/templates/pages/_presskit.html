@@ -1,0 +1,46 @@
+{#- Media kit inside the Contact press card (included by pages/contact.html while feature_state('presskit_open') is
+    'on', or 'preview' for signed-in staff). Copy: app/content/presskit.py. Logo files are the delivered brand files;
+    the kit holds no photographs. Expects `kit` ('on' or 'preview') in context. -#}
+{% from "partials/ui.html" import icon, icon_tile, preview_note with context %}
+<div class="trust-kit" id="media-kit">
+  {%- if kit == 'preview' and blocks.staff_preview_note %}
+  {{ preview_note('presskit_open') }}
+  {%- endif %}
+  {%- set logos = [] %}
+  {%- for l in lists.presskit_logos if l.label and l.file|url_ok %}{% set _ = logos.append(l) %}{% endfor %}
+  {%- if logos %}
+  <h3 class="trust-kit-title">{{ blocks.presskit_logos_title }}</h3>
+  <ul class="grid grid--center trust-logos">
+    {%- for l in logos %}
+    <li class="trust-logo">
+      <span class="trust-logo-preview{% if l.dark == 'on' %} trust-logo-preview--dark{% endif %}"><img src="{{ l.file|url_ok }}" alt="{{ l.label }}" loading="lazy" decoding="async" width="200" height="80"></span>
+      <span class="trust-logo-body">
+        <strong class="trust-logo-name">{{ l.label }}</strong>
+        {%- if l.note %}<span class="caption">{{ l.note }}</span>{% endif %}
+      </span>
+      <a class="btn btn--outline-purple btn--sm" href="{{ l.file|url_ok }}" download data-prefetch="off">{{ icon('download', 16) }}{{ blocks.presskit_download }}<span class="visually-hidden">: {{ l.label }}</span></a>
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+  <div class="split split--even trust-kit-split">
+    {%- if lists.presskit_rules %}
+    <div>
+      <h3 class="trust-kit-title">{{ blocks.presskit_usage_title }}</h3>
+      <ul class="trust-checks">
+        {%- for r in lists.presskit_rules if r.text %}<li>{{ icon('check-circle', 18) }}<span>{{ r.text|rich }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    {%- endif %}
+    {%- if blocks.presskit_boilerplate %}
+    <div class="card card--flat card--tint trust-boilerplate">
+      <h3 class="trust-kit-title">{{ blocks.presskit_boilerplate_title }}</h3>
+      <p>{{ blocks.presskit_boilerplate }}</p>
+      <div class="btn-row">
+        <button class="btn btn--ghost btn--sm" type="button" data-copy="{{ blocks.presskit_boilerplate }}">{{ icon('copy', 16) }}{{ blocks.presskit_copy }}</button>
+      </div>
+      {%- if blocks.presskit_photos_note %}<p class="caption">{{ blocks.presskit_photos_note }}</p>{% endif %}
+    </div>
+    {%- endif %}
+  </div>
+</div>

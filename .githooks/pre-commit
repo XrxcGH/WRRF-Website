@@ -1,0 +1,24 @@
+#!/bin/sh
+# WRRF pre-commit hook: refuses a commit that would add a secret, a database, a backup or an export.
+# Enable once per clone:  git config core.hooksPath .githooks
+# It runs tests/test_repo_hygiene.py (a few seconds). Bypassing it with --no-verify is not allowed by the
+# project rules; fix the file or the .gitignore instead.
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root" || exit 1
+if [ -x ".venv/Scripts/python.exe" ]; then
+  py=".venv/Scripts/python.exe"
+elif [ -x ".venv/bin/python" ]; then
+  py=".venv/bin/python"
+else
+  py=$(command -v python3 || command -v python)
+fi
+if [ -z "$py" ]; then
+  echo "pre-commit: no Python found; create the .venv first (see README)." >&2
+  exit 1
+fi
+"$py" -m pytest -q -p no:cacheprovider tests/test_repo_hygiene.py
+status=$?
+if [ $status -ne 0 ]; then
+  echo "pre-commit: repository hygiene check failed; nothing was committed." >&2
+fi
+exit $status

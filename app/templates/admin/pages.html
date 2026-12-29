@@ -1,0 +1,42 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import delete_button, move_buttons %}
+{% block caption %}<p class="caption">Extra pages you build yourself, such as a sponsor thank-you or a one-off announcement. Each lives at /p/its-address and can be linked from the footer.</p>{% endblock %}
+{% block actions %}<a class="btn btn--purple" href="{{ url_for('admin_pages.new') }}">{{ icon('plus') }} New page</a>{% endblock %}
+{% block admin %}
+<section class="admin-panel admin-panel--flush">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">Pages <span class="admin-badge">{{ pages|length }}</span></h2></header>
+  <div class="admin-panel-body">
+  {% if pages %}
+    {#- One list table (staff.css section 8). The address sits under the title it belongs to, so a long title and a
+        long address each get the whole first column instead of half of it. -#}
+    <div class="table-wrap">
+      <table class="table admin-table admin-table--list admin-table--pages" data-stack>
+        <caption class="visually-hidden">Custom Pages</caption>
+        <thead><tr><th scope="col">Page</th><th scope="col" class="admin-col-status">Status</th><th scope="col" class="admin-col-order">Order</th><th scope="col" class="admin-col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+        {% for p in pages %}
+          <tr id="page-{{ p.id }}">
+            <td data-label="Page" class="admin-cell-main">
+              <a href="{{ url_for('admin_pages.edit', page_id=p.id) }}"><strong>{{ p.title }}</strong><span class="visually-hidden">, edit the page</span></a>
+              <span class="admin-cell-sub"><a class="admin-page-address" href="/p/{{ p.slug }}" target="_blank" rel="noopener" data-prefetch="off">/p/{{ p.slug }}<span class="visually-hidden"> (opens in a new tab)</span></a></span>
+              {% if p.updated_at %}<span class="admin-cell-sub caption">Edited <time class="admin-stamp" datetime="{{ p.updated_at }}"><span>{{ p.updated_at|staff_date }}</span></time>{% if p.updated_by_name %} by {{ p.updated_by_name }}{% endif %}</span>{% endif %}
+            </td>
+            <td data-label="Status"><span class="admin-chips">{% if p.published %}{{ chip('Published', 'open') }}{% else %}{{ chip('Draft', 'past') }}{% endif %}{% if p.show_in_footer %}{{ chip('In Footer', 'info') }}{% endif %}</span></td>
+            <td data-label="Order" class="admin-cell-order">{{ move_buttons(url_for('admin_pages.move', page_id=p.id), p.title, loop.first, loop.last) }}</td>
+            <td class="admin-row-actions">
+              <a class="btn btn--outline-purple btn--sm" href="{{ url_for('admin_pages.edit', page_id=p.id) }}">{{ icon('edit') }} Edit<span class="visually-hidden"> {{ p.title }}</span></a>
+              {{ delete_button(url_for('admin_pages.delete', page_id=p.id), '"' ~ p.title ~ '"', note='Its address then shows "page not found".') }}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {#- compact, like every other empty state that sits inside a panel (Events, People, Photos, Documents) -#}
+    <div class="empty empty--compact admin-empty"><p class="empty-title">No custom pages yet.</p><p>Most text lives under Website Content. Build a page here only for something that has no home on the main pages.</p><a class="btn btn--outline-purple btn--sm" href="{{ url_for('admin_pages.new') }}">Create a page</a></div>
+  {% endif %}
+  </div>
+</section>
+{% endblock %}

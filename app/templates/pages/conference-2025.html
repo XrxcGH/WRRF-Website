@@ -1,0 +1,140 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon, icon_tile, chip, media with context %}
+{% from "pages/_conference_sessions.html" import session_list with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/conference.css') }}">{% endblock %}
+{% block content %}
+{%- set crumbs = [(blocks.conference_crumb_home, '/'), (blocks.conference_crumb_conference, '/conference'), (blocks.conference_2025_crumb, None)] -%}
+{#- Sessions come from routes/conference.session_groups: chunked by schedule block, with the shared topic filters.
+    The planning committee shows each member's team or role only: names stay in a staff-only field. -#}
+{%- set schedule = lists.conference_2025_schedule -%}
+{%- set committee = lists.conference_2025_committee|selectattr('detail')|list -%}
+{%- set photos = get_gallery(section='conference', limit=8) -%}
+
+<section class="page-head page-head--night conference-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {% include "partials/breadcrumb.html" %}
+      <p class="eyebrow">{{ blocks.conference_2025_eyebrow }}</p>
+      <h1>{{ blocks.conference_2025_title }}</h1>
+      <p class="page-head-summary">{{ blocks.conference_2025_summary }}</p>
+    </div>
+    {% if lists.conference_2025_facts %}
+    <div class="page-head-aside">
+      <dl class="facts facts--card conference-facts">
+        {% for f in lists.conference_2025_facts if f.detail %}<div><dt>{{ f.term }}</dt><dd>{{ f.detail }}</dd></div>{% endfor %}
+      </dl>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="band band--white" id="schedule" aria-labelledby="conference-2025-day-title">
+  <div class="container">
+    <div class="split split--7-5">
+      <div>
+        <header class="section-head">
+          <p class="eyebrow">{{ blocks.conference_2025_day_eyebrow }}</p>
+          <h2 class="rule" id="conference-2025-day-title">{{ blocks.conference_2025_day_title }}</h2>
+        </header>
+        {% if schedule %}
+        <ul class="schedule conference-schedule">
+          {% for r in schedule %}
+          <li class="schedule-row"><span class="schedule-time">{{ r.time }}</span><span class="schedule-title">{{ r.title }}</span>{% if r.meta %}<span class="schedule-meta">{{ r.meta }}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      <div class="conference-day-side">
+        {{ media('conference_2025_image', 'card-3', 'conference-side-img', frame='4x3 plate') }}
+        {% if lists.conference_2025_stats %}
+        <div class="grid grid--min-sm stats conference-mini-stats">
+          {% for s in lists.conference_2025_stats %}
+          {%- set shown = (s.number or '')|replace('{sessions}', session_count|string) -%}
+          {%- set n = shown|replace(',', '')|trim -%}
+          <div class="stat stat--bare">
+            <span class="stat-number"{% if n.isdigit() %} data-count-to="{{ n }}"{% endif %}>{{ shown }}</span>
+            <span class="stat-label">{{ s.label }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if blocks.conference_2025_partner_text %}
+        <div class="callout callout--green conference-partner-note">
+          <h3 class="callout-title">{{ blocks.conference_2025_partner_title }}</h3>
+          {{ blocks.conference_2025_partner_text|rich }}
+          {% if blocks.conference_2025_partner_url|url_ok and blocks.conference_2025_partner_label %}<p><a class="link-arrow" href="{{ blocks.conference_2025_partner_url|url_ok }}" rel="noopener">{{ blocks.conference_2025_partner_label }}</a></p>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band--fog" id="sessions" aria-labelledby="conference-2025-sessions-title">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <p class="eyebrow">{{ blocks.conference_2025_sessions_eyebrow }}</p>
+      <h2 class="rule" id="conference-2025-sessions-title">{{ blocks.conference_2025_sessions_title }}</h2>
+      <p class="lead">{{ blocks.conference_2025_sessions_lead|replace('{sessions}', session_count|string) }}</p>
+    </header>
+    {% if groups %}{{ session_list('conference-sessions', groups, topics) }}{% endif %}
+  </div>
+</section>
+
+{% if photos %}
+<section class="band band--white" id="photos" aria-labelledby="conference-2025-photos-title">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <h2 class="rule" id="conference-2025-photos-title">{{ blocks.conference_2025_gallery_title }}</h2>
+    </header>
+    <div class="gallery">
+      {% for p in photos %}
+      <a class="gallery-item" href="{{ p.image }}" data-lightbox="conference"{% if p.caption %} data-caption="{{ p.caption }}"{% endif %}><img src="{{ p.image }}" alt="{{ p.alt }}" width="640" height="480" loading="lazy">{% if p.caption %}<span class="gallery-caption">{{ p.caption }}</span>{% endif %}</a>
+      {% endfor %}
+    </div>
+    {% include "partials/gallery-removal.html" %}
+  </div>
+</section>
+{% endif %}
+
+{% if committee %}
+{%- set cgroups = committee|map(attribute='group')|unique|list -%}
+<section class="band band--lavender" id="committee" aria-labelledby="conference-2025-committee-title">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <p class="eyebrow">{{ blocks.conference_2025_committee_eyebrow }}</p>
+      <h2 class="rule" id="conference-2025-committee-title">{{ blocks.conference_2025_committee_title }}</h2>
+    </header>
+    {% for g in cgroups %}
+    <div class="conference-roster-group" data-reveal-on-scroll>
+      {% if g %}<h3 class="conference-roster-title">{{ g }}</h3>{% endif %}
+      <ul class="conference-roster">
+        {% for p in committee if p.group == g %}<li class="conference-member">{{ icon('user', 18) }}<span>{{ p.detail }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+    {% if blocks.conference_2025_thanks %}<p class="caption conference-thanks">{{ blocks.conference_2025_thanks }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- Once the whole Workshop Series is over the band stops inviting people to sign up and points to the archive. -#}
+{% set next_links = ([{'label': blocks.conference_over_cta_label, 'url': blocks.conference_over_cta_url}] if series_over else lists.conference_2025_next_links)|selectattr('url')|list %}
+{% if next_links %}
+<section class="band band--purple band--tight conference-next-band" aria-labelledby="conference-2025-next-title">
+  <div class="container">
+    <div class="conference-next" data-stagger>
+      {{ icon_tile('presentation', 'gold', 'lg', 'icon-tile--round') }}
+      <h2 id="conference-2025-next-title">{{ (blocks.conference_2025_next_over_title if series_over and blocks.conference_2025_next_over_title else blocks.conference_2025_next_title) }}</h2>
+      <div class="btn-row conference-next-actions">
+        {% for l in next_links if l.url|url_ok and l.label %}
+        {%- set swap = call_closed and not series_over and l.url[-8:] == '#present' and blocks.conference_head_cta2_closed_label and blocks.conference_head_cta2_closed_url|url_ok -%}
+        {%- set to = ((l.url[:-8] if blocks.conference_head_cta2_closed_url[:1] == '#' else '') ~ blocks.conference_head_cta2_closed_url) if swap else l.url -%}
+        <a class="btn {{ 'btn--gold' if loop.first else 'btn--outline' }}" href="{{ to|url_ok }}">{{ blocks.conference_head_cta2_closed_label if swap else l.label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

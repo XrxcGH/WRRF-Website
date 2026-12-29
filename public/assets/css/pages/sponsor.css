@@ -1,0 +1,108 @@
+/* Sponsor WRRF (/contact/sponsor). Only what the design system cannot do; every class is prefixed sponsor-. Tokens only. */
+
+/* ---------------------------------------------------------------- page head: the tax ID card on the end side */
+.sponsor-head .page-head-inner { align-items: center; }
+.sponsor-head-aside { display: flex; justify-content: flex-end; }
+/* the card's width follows the type (ch), so its note and its link have the same room at every font size */
+.sponsor-taxcard { display: grid; justify-items: center; gap: var(--space-2); width: 100%; max-width: 44ch; padding: clamp(20px, 2.4vw, 36px); text-align: center; }
+.sponsor-taxcard > p { margin: 0; }
+.sponsor-taxcard .icon-tile { margin-block-end: var(--space-1); }
+.sponsor-taxcard-label { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; color: var(--gold); }
+.sponsor-taxcard-number { font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); font-weight: 800; line-height: 1.05; color: var(--white); font-variant-numeric: tabular-nums; }
+.sponsor-taxcard-note { font-size: var(--fs-sm); color: var(--fg-muted); }
+.sponsor-taxcard-link { margin-block-start: var(--space-2); }
+/* stacked page head: the card spans the column, like the information cards on Safety, Accessibility, and Records */
+@media (max-width: 899.98px) {
+  .sponsor-head-aside { justify-content: stretch; }
+  .sponsor-taxcard { max-width: none; }
+}
+
+/* ---------------------------------------------------------------- staff preview note above a hidden section */
+.sponsor-preview { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: fit-content; max-width: 100%; margin: 0 auto var(--space-5); font-style: normal; }
+.sponsor-preview .icon { flex: none; }
+
+/* ---------------------------------------------------------------- where a gift goes: artwork beside three labels */
+/* The picture and the list are one centered pair: side by side wherever the row holds the picture and the list's
+   longest label on one line, the picture above the list where it does not (a phone, browser zoom, a large base
+   font). The row decides by its own width, with no breakpoint; the picture follows the type and the window. */
+.sponsor-uses-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-5) clamp(28px, 5vw, 96px); }
+.sponsor-uses-art { flex: none; width: clamp(168px, 24vw, 340px); }
+.sponsor-uses-body { flex: 0 1 auto; min-width: 0; }
+.sponsor-uses-body > :first-child { margin-top: 0; }
+/* ul.icon-row is named with its second class so the list keeps its own gap and top margin after the heading */
+.icon-row.sponsor-uses { gap: var(--space-4); margin-block-start: var(--space-5); }
+.sponsor-uses strong { font-size: var(--fs-lg); line-height: 1.25; color: var(--heading); }
+
+/* ---------------------------------------------------------------- what a gift funds */
+/* the figures are short words or ranges, clear of the label beneath (descenders in "Yearly" and "Every event"). They
+   size from their own tile (cqi: the shared stat tile is a size container), so "$150 to $500" stays inside a tile of
+   any width, with three tiles or four; a value still too long wraps on balanced lines (shared rule), never spills */
+.sponsor-funds-grid .stat-number { margin-block-end: var(--space-2); font-size: clamp(1.5rem, 16cqi, 3.5rem); line-height: 1.05; }
+/* a cost tile promises a text column of 20ch (its label and note are short sentences, and "$150 to $500" keeps its
+   line), so the row drops to one tile per row by the room it has (a phone), not by a breakpoint */
+.sponsor-funds-grid { --tile-text: 20ch; }
+/* the cost tiles answer the pointer like every other tile on the page */
+.sponsor-funds-grid > .stat { transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+.sponsor-funds-grid > .stat:hover { box-shadow: var(--shadow-2), inset 0 0 0 1px var(--line-strong); }
+@media (prefers-reduced-motion: no-preference) { .sponsor-funds-grid > .stat:hover { transform: translateY(-3px); } }
+.sponsor-funds-note { margin: var(--space-5) auto 0; max-width: 60ch; text-align: center; }
+
+/* ---------------------------------------------------------------- ways to give */
+/* three across at most; a card promises a text column of 32ch, so a short description keeps one line and a longer one
+   fills each line to the card's edge */
+.sponsor-ways-grid { --tile-text: 32ch; --tile-max-cols: 3; }
+.sponsor-way > p { margin-block-end: 0; }
+/* One card per row (a phone, browser zoom, a large base font): each way is a compact row, its icon beside the title
+   and the line, instead of six tall centered cards. The row of cards is a query container, and the query repeats the
+   engine's own sum for two columns: two cards of --tile-text (32ch) with their padding (--pad-card each side) and
+   one gap (--grid-gap). No viewport breakpoint. */
+.sponsor-ways-grid { container: sponsor-ways / inline-size; }
+@container sponsor-ways (width < calc(64ch + 4 * clamp(18px, 1.7vw, 30px) + clamp(14px, 1.6vw, 28px))) {
+  .sponsor-way { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: var(--space-4); row-gap: var(--space-1); padding: calc(var(--space-4) + 5px) var(--space-4) var(--space-4); text-align: start; }
+  .sponsor-way > .icon-tile { grid-row: 1 / span 2; margin: 0; }
+  .sponsor-way > .card-title, .sponsor-way > p { grid-column: 2; margin: 0; }
+  .sponsor-way > .card-title:last-child { grid-row: 1 / span 2; }
+}
+/* the status chip under a section heading keeps clear of the heading */
+.sponsor-levels .section-head > p { margin-block-start: var(--space-3); }
+
+/* ---------------------------------------------------------------- what sponsors get and never get */
+.sponsor-promise-art { display: grid; place-items: center; }
+.sponsor-promise-art > .media-frame { width: min(100%, 420px); }
+@media (max-width: 899.98px) { .sponsor-promise-art > .media-frame { width: min(100%, 240px); } }
+/* the two lists sit side by side only where the column beside the picture holds two of them with a typical item on
+   one line (the chrome is the card padding plus the round mark and its gap) */
+.sponsor-promise-grid { --tile-text: 28ch; --tile-chrome: calc(2 * var(--pad-card) + 28px + var(--space-3)); }
+.sponsor-list .card-title { margin-block-end: var(--space-3); }
+.sponsor-checks { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.sponsor-checks li { display: flex; align-items: flex-start; gap: var(--space-3); margin: 0; padding: 0; }
+.sponsor-checks li::before { content: none; }
+.sponsor-checks .icon { flex: none; width: 28px; height: 28px; padding: 4px; border-radius: 50%; }
+.sponsor-check-icon { background: var(--green-tint); color: var(--green); }
+.sponsor-never-icon { background: var(--lavender); color: var(--purple); }
+.sponsor-checks span { padding-block-start: 2px; }
+
+/* ---------------------------------------------------------------- proposed levels */
+.sponsor-levels-table th[scope="row"] { font-weight: 700; color: var(--purple); white-space: nowrap; }
+.sponsor-levels-amount { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end; }
+@media (max-width: 639.98px) {
+  .sponsor-levels-table th[scope="row"], .sponsor-levels-amount { white-space: normal; text-align: start; }
+}
+
+/* ---------------------------------------------------------------- why robotics: a centred statement */
+.sponsor-why-inner { display: grid; justify-items: center; text-align: center; }
+.sponsor-why-quote { margin: 0; padding: 0; border: 0; }
+.sponsor-why-quote::before { content: ""; display: block; width: 72px; height: 6px; margin: 0 auto var(--space-5); background: var(--gold); }
+.sponsor-why-source { margin: var(--space-3) 0 var(--space-4); max-width: 80ch; text-wrap: balance; }
+/* FIRST is always italic: in a source line that is italic already it is set heavier (as on Resources), so the name
+   still stands out */
+.sponsor-why-source em { font-weight: 700; }
+
+/* ---------------------------------------------------------------- closing call to action */
+.sponsor-cta-inner { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+.sponsor-cta-inner > h2, .sponsor-cta-inner > .lead { margin: 0; }
+.sponsor-cta-inner > .lead { max-width: 70ch; text-wrap: balance; }
+.sponsor-cta-actions { justify-content: center; margin-block-start: var(--space-2); }
+
+/* ---------------------------------------------------------------- thank-you row */
+.sponsor-thanks .sponsor-grid { justify-content: center; }

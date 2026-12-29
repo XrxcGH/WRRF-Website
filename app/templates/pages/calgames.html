@@ -1,0 +1,368 @@
+{% extends "layout.html" %}
+{#- CalGames overview (sub-brand section of the WRRF site). Copy: app/content/calgames.py (staff group CalGames).
+    Next edition and countdown: events collection (next_event, countdown): while the next CalGames has no date the card
+    says what just happened, once it has a date the card counts down and the registration status follows it.
+    Recap cards: the archive list. The three archive figures live on the archive page only.
+    Owner facts (2026-11-11): spectator costs and the live stream live ONCE, in Coming to watch (#watch); the 2026
+    documents are linked on calgames.org, never hosted or restated; 2027 formats are "expected" or "to be confirmed"
+    (#expect); results links come from the archive rows on the recap pages. The hosting band is hidden until
+    calgames_host_show is on (staff see a preview). -#}
+{% from "partials/ui.html" import icon, icon_tile, chip, stat, media, art with context %}
+{% from "partials/faq.html" import faq_band with context %}
+{% from "partials/join-lists.html" import join_link with context %}
+{% import "pages/_calgames_parts.html" as cg with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/calgames.css') }}">{% endblock %}
+{% block content %}
+{%- set actions = lists.calgames_head_actions -%}
+{%- set reg_open = blocks.calgames_registration_open == 'on' -%}
+
+<section class="page-head calgames-head">
+  <div class="container page-head-inner calgames-head-inner">
+    <div class="page-head-main">
+      {% with crumbs = [(blocks.calgames_crumb_home, '/'), (blocks.calgames_crumb, None)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      <p class="eyebrow">{{ blocks.calgames_eyebrow }}</p>
+      <h1>{{ blocks.calgames_title }}</h1>
+      <div class="page-head-summary">{{ blocks.calgames_summary|rich }}</div>
+      {% if actions %}
+      <div class="btn-row">
+        {% for a in actions if a.label and a.url|url_ok %}
+        <a class="btn {{ ('btn--gold ' ~ cg.arrow(a.url|url_ok)) if loop.first else 'btn--outline' }}" href="{{ a.url|url_ok }}" rel="noopener">{{ a.label }}{{ cg.ext_mark(a.url|url_ok) }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="page-head-aside calgames-head-aside">
+      {#- media--float: the picture drifts a few pixels, slowly, like the Home and About heads (styles.css; off under
+          reduced motion). The status card under it stays still. -#}
+      <div class="calgames-head-art media--float">{{ media('calgames_hero_image', 'hero-calgames', eager=true) }}</div>
+      <article class="card card--glass calgames-status" aria-labelledby="cg-status-title">
+        <p class="eyebrow">{{ blocks.calgames_status_eyebrow }}</p>
+        {% if next_event %}
+        <h2 class="calgames-status-title" id="cg-status-title">{{ next_event.title }}</h2>
+        {% if countdown %}
+        <p class="countdown" data-countdown="{{ countdown.start }}" data-countdown-end="{{ countdown.end }}" data-countdown-live="{{ blocks.calgames_status_live }}" data-countdown-done="{{ blocks.calgames_status_done }}">{{ next_event|date_label }}</p>
+        <p class="calgames-status-meta">{{ next_event|date_label }}{% if next_event.location %}<span class="calgames-status-sep" aria-hidden="true">, </span>{{ next_event.location }}{% endif %}</p>
+        {% else %}
+        <p class="calgames-status-chip">{{ chip(next_event|date_label, 'soon', dot=true) }}</p>
+        {% endif %}
+        {% else %}
+        <h2 class="calgames-status-title" id="cg-status-title">{{ blocks.calgames_status_none }}</h2>
+        {% endif %}
+        {% if not countdown %}<div class="calgames-status-text">{{ blocks.calgames_announcement|rich }}</div>{% endif %}
+        {% if blocks.calgames_results_url|url_ok %}
+        <div class="btn-row calgames-status-live">
+          <a class="btn btn--outline btn--sm" href="{{ blocks.calgames_results_url|url_ok }}" rel="noopener">{{ icon('trophy') }} {{ blocks.calgames_results_label }}{{ cg.ext_mark(blocks.calgames_results_url|url_ok) }}</a>
+        </div>
+        {% endif %}
+        {% if not countdown and blocks.calgames_status_link_label and blocks.calgames_status_link_url|url_ok %}
+        <a class="{{ cg.arrow(blocks.calgames_status_link_url|url_ok, 'link-arrow') }} calgames-status-link" href="{{ blocks.calgames_status_link_url|url_ok }}" rel="noopener">{{ blocks.calgames_status_link_label }}{{ cg.ext_mark(blocks.calgames_status_link_url|url_ok) }}</a>
+        {% endif %}
+      </article>
+    </div>
+  </div>
+</section>
+
+{#- What it is: text left, picture right, vertically centred -#}
+<section class="band band--white calgames-about" id="about">
+  <div class="container">
+    <div class="split split--7-5 split--center">
+      <div>
+        <header class="section-head">
+          <p class="eyebrow">{{ blocks.calgames_about_eyebrow }}</p>
+          <h2 class="rule">{{ blocks.calgames_about_title }}</h2>
+        </header>
+        <div class="calgames-about-text measure">{{ blocks.calgames_about|rich }}</div>
+        {% set points = lists.calgames_about_points %}
+        {% if points %}
+        <ul class="calgames-points" role="list">
+          {% for p in points if p.text %}
+          <li>{{ icon_tile(p.icon or 'check', 'green-tint', 'sm') }}<span>{{ p.text }}</span></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      <div class="calgames-about-media">{{ media('calgames_about_image', 'card-2', frame='4x3 plate') }}</div>
+    </div>
+  </div>
+</section>
+
+{#- At a glance: centred number tiles on Night Purple -#}
+{% set glance = lists.calgames_glance %}
+{% if blocks.calgames_show_glance == 'on' and glance %}
+<section class="band band--night band--art band--art-field band--art-sides band--art-soft calgames-glance" id="info">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.calgames_glance_eyebrow %}<p class="eyebrow">{{ blocks.calgames_glance_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.calgames_glance_title }}</h2>
+    </header>
+    <div class="grid grid--min-sm stats stats--band calgames-glance-grid">
+      {% for s in glance if s.number %}{{ stat(s.number, s.label, s.note) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- How it works: four-step strip -#}
+{% set steps = lists.calgames_steps %}
+{% if blocks.calgames_show_how == 'on' and steps %}
+<section class="band band--fog calgames-how" id="how">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <p class="eyebrow">{{ blocks.calgames_how_eyebrow }}</p>
+      <h2>{{ blocks.calgames_how_title }}</h2>
+    </header>
+    <ol class="calgames-steps grid" role="list">
+      {% for s in steps if s.title %}
+      <li class="calgames-step">
+        <span class="calgames-step-head" aria-hidden="true"><span class="calgames-step-num">{{ loop.index }}</span><span class="calgames-step-icon">{{ icon(s.icon or 'flag', 28) }}</span></span>
+        <h3 class="calgames-step-title">{{ s.title }}</h3>
+        {% if s.text %}<p>{{ s.text }}</p>{% endif %}
+        {% if s.link_label and s.url|url_ok %}<a class="link-arrow calgames-step-link" href="{{ s.url|url_ok }}">{{ s.link_label }}</a>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{#- What to expect in 2027: four format cards, each marked expected or to be confirmed (never promised) -#}
+{% set expect = lists.calgames_expect_items %}
+{% if blocks.calgames_show_expect == 'on' and expect %}
+<section class="band band--white calgames-expect" id="expect">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.calgames_expect_eyebrow %}<p class="eyebrow">{{ blocks.calgames_expect_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.calgames_expect_title }}</h2>
+      {% if blocks.calgames_expect_lead %}<p class="lead">{{ blocks.calgames_expect_lead }}</p>{% endif %}
+    </header>
+    <div class="grid calgames-expect-grid">
+      {% for x in expect if x.title %}
+      {%- set expected = (x.status or '')|trim|lower == 'expected' %}
+      <article class="card icon-card calgames-expect-card {{ 'card--accent-green' if expected else 'card--accent-gold' }}">
+        {{ icon_tile(x.icon or 'star', 'green-tint' if expected else 'gold-tint', 'lg') }}
+        <p class="calgames-expect-status">{{ chip(blocks.calgames_expect_chip_expected, 'open') if expected else chip(blocks.calgames_expect_chip_tbc, 'soon') }}</p>
+        <h3 class="card-title">{{ x.title }}</h3>
+        {% if x.text %}<p>{{ x.text }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- Registration and rules: two panels side by side, each the target of a sub-brand bar link -#}
+<section class="band band--fog calgames-teams">
+  <div class="container">
+    <div class="grid grid--max-2 calgames-teams-split">
+      <article class="calgames-panel" id="registration" aria-labelledby="cg-reg-title">
+        {#- the head is a media row: the heading, the status chip, and the status line beside a small brand picture.
+            While registration is off the chip says what comes next (the gold "soon" chip), never a "closed" mark. -#}
+        <div class="calgames-panel-head">
+          <div class="calgames-panel-heading">
+            {% if blocks.calgames_registration_eyebrow %}<p class="eyebrow">{{ blocks.calgames_registration_eyebrow }}</p>{% endif %}
+            <h2 id="cg-reg-title">{{ blocks.calgames_registration_title }}</h2>
+            {% if reg_open %}{{ chip(blocks.calgames_registration_chip_open, 'live') }}{% elif blocks.calgames_registration_chip_closed %}{{ chip(blocks.calgames_registration_chip_closed, 'soon', dot=true) }}{% endif %}
+            {% if not reg_open %}<p class="calgames-reg-status">{{ blocks.calgames_registration_dated if countdown else blocks.calgames_registration_wait }}</p>{% endif %}
+          </div>
+          <div class="calgames-panel-art">{{ media('calgames_registration_image', 'card-6', frame='1x1 plate') }}</div>
+        </div>
+        {% if blocks.calgames_registration %}<div class="calgames-panel-text">{{ blocks.calgames_registration|rich }}</div>{% endif %}
+        {#- The mailing list line: its link is the first row of "Mailing lists (Google Groups)" (Global group) whose
+            "Show on" includes calgames. No list, no line: nothing about a group is printed. -#}
+        {% set cg_list = (maillists('calgames') if maillists is defined else [])|first %}
+        {% if cg_list and not reg_open and blocks.calgames_registration_list_text %}
+        <p class="calgames-reg-join">{{ blocks.calgames_registration_list_text }} {{ join_link(cg_list, 'calgames-reg-join-link') }}</p>
+        {% endif %}
+        {% set facts = lists.calgames_registration_facts %}
+        {% if facts %}
+        <h3 class="calgames-needs-title">{{ blocks.calgames_registration_facts_title }}</h3>
+        <dl class="calgames-reg-facts">
+          {% for f in facts if f.text %}
+          <div class="calgames-reg-fact"><dt>{{ icon('check-circle', 20) }}<span>{{ f.term }}</span></dt><dd>{{ f.text }}</dd></div>
+          {% endfor %}
+        </dl>
+        {% if blocks.calgames_registration_facts_note %}<p class="caption calgames-reg-note">{{ blocks.calgames_registration_facts_note }}</p>{% endif %}
+        {% endif %}
+        <div class="btn-row">
+          {% if reg_open and blocks.calgames_registration_url|url_ok %}<a class="btn btn--purple {{ cg.arrow(blocks.calgames_registration_url|url_ok) }}" href="{{ blocks.calgames_registration_url|url_ok }}" rel="noopener">{{ blocks.calgames_registration_button }}{{ cg.ext_mark(blocks.calgames_registration_url|url_ok) }}</a>{% endif %}
+          {% if blocks.calgames_registration_ask and blocks.calgames_registration_ask_url|url_ok %}<a class="btn btn--outline-purple" href="{{ blocks.calgames_registration_ask_url|url_ok }}">{{ icon('mail') }} {{ blocks.calgames_registration_ask }}</a>{% endif %}
+        </div>
+      </article>
+
+      <article class="calgames-panel calgames-panel--tint" id="rules" aria-labelledby="cg-rules-title">
+        {% set packet = lists.calgames_packet %}
+        <div class="calgames-panel-head">
+          <div class="calgames-panel-heading">
+            {% if blocks.calgames_rules_eyebrow %}<p class="eyebrow">{{ blocks.calgames_rules_eyebrow }}</p>{% endif %}
+            <h2 id="cg-rules-title">{{ blocks.calgames_rules_title }}</h2>
+            <div class="calgames-panel-text">{{ blocks.calgames_rules|rich }}</div>
+          </div>
+          <div class="calgames-panel-art">{{ media('calgames_rules_image', 'card-4', frame='1x1 plate') }}</div>
+        </div>
+        {% if packet %}
+        <ul class="calgames-docs" role="list">
+          {% for d in packet if d.title %}
+          {#- a row with its own link is a tile with an Open button; a row without one is a plain line (icon and name),
+              because the documents are reached through the calgames.org button below -#}
+          <li class="calgames-doc{% if d.url|url_ok %} is-posted{% endif %}">
+            {{ icon_tile(d.icon or 'document', 'white', 'sm') }}
+            <span class="calgames-doc-body"><span class="calgames-doc-title">{{ d.title }}</span>{% if d.note %}<span class="calgames-doc-note">{{ d.note }}</span>{% endif %}</span>
+            {%- if d.url|url_ok %}
+            <span class="calgames-doc-action"><a class="btn btn--outline-purple btn--sm" href="{{ d.url|url_ok }}" rel="noopener">{{ blocks.calgames_packet_open }}<span class="visually-hidden">: {{ d.title }}</span>{{ cg.ext_mark(d.url|url_ok) }}</a></span>
+            {%- endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if blocks.calgames_docs_label and blocks.calgames_docs_url|url_ok %}
+        <div class="btn-row"><a class="btn btn--purple {{ cg.arrow(blocks.calgames_docs_url|url_ok) }}" href="{{ blocks.calgames_docs_url|url_ok }}" rel="noopener">{{ blocks.calgames_docs_label }}{{ cg.ext_mark(blocks.calgames_docs_url|url_ok, 20) }}</a></div>
+        {% endif %}
+      </article>
+    </div>
+  </div>
+</section>
+
+{#- Coming to watch: the one place for spectator costs and the live stream; centred on a quiet network motif.
+    data-stagger on the container: the heading, the chips, the sentence, and the two items arrive one after another
+    as the band scrolls into view (main.js, reveal). -#}
+<section class="band band--white band--art band--art-network band--art-sides calgames-watch" id="watch">
+  <div class="container" data-stagger>
+    <header class="section-head section-head--center">
+      {% if blocks.calgames_watch_eyebrow %}<p class="eyebrow">{{ blocks.calgames_watch_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.calgames_watch_title }}</h2>
+    </header>
+    {% if blocks.calgames_watch_chip_in_person or blocks.calgames_watch_chip_online %}
+    <p class="calgames-watch-chips">{% if blocks.calgames_watch_chip_in_person %}{{ chip(blocks.calgames_watch_chip_in_person, 'open', dot=true) }}{% endif %} {% if blocks.calgames_watch_chip_online %}{{ chip(blocks.calgames_watch_chip_online, 'open', dot=true) }}{% endif %}</p>
+    {% endif %}
+    {% if blocks.calgames_watch_text %}<p class="lead calgames-watch-text">{{ blocks.calgames_watch_text }}</p>{% endif %}
+    <ul class="calgames-watch-row grid" role="list">
+      <li class="calgames-watch-item">{{ icon_tile('video', 'gold') }}
+        {%- if blocks.calgames_livestream_url|url_ok %}<a class="btn btn--purple {{ cg.arrow(blocks.calgames_livestream_url|url_ok) }}" href="{{ blocks.calgames_livestream_url|url_ok }}" rel="noopener">{{ blocks.calgames_livestream_label }}{{ cg.ext_mark(blocks.calgames_livestream_url|url_ok) }}</a>
+        {%- else %}<p>{{ blocks.calgames_livestream_none }}</p>{% endif %}</li>
+      {% if blocks.calgames_watch_safety %}<li class="calgames-watch-item">{{ icon_tile('shield', 'purple') }}<p>{{ blocks.calgames_watch_safety }}</p></li>{% endif %}
+    </ul>
+  </div>
+</section>
+
+{#- Volunteering: picture left, text right (zig-zag), lavender band -#}
+<section class="band band--lavender calgames-volunteer" id="volunteering">
+  <div class="container">
+    <div class="split split--5-7 split--center split--reverse">
+      <div>
+        <header class="section-head">
+          {% if blocks.calgames_volunteer_eyebrow %}<p class="eyebrow">{{ blocks.calgames_volunteer_eyebrow }}</p>{% endif %}
+          <h2 class="rule">{{ blocks.calgames_volunteer_title }}</h2>
+        </header>
+        <p class="measure">{{ blocks.calgames_volunteer_text|nl2br }}</p>
+        {% if blocks.calgames_volunteer_cta and blocks.calgames_volunteer_url|url_ok %}
+        <div class="btn-row"><a class="btn btn--purple btn--arrow" href="{{ blocks.calgames_volunteer_url|url_ok }}">{{ blocks.calgames_volunteer_cta }}</a></div>
+        {% endif %}
+      </div>
+      <div class="calgames-volunteer-media">{{ media('calgames_volunteer_image', 'card-12', frame='4x3 plate') }}</div>
+    </div>
+  </div>
+</section>
+
+{#- Good to know: Code of Conduct and the off-season notice, one compact strip -#}
+<section class="band band--white band--tight calgames-notes">
+  <div class="container">
+    <div class="calgames-notes-strip" data-reveal-on-scroll>
+      <article class="calgames-note">
+        {{ icon_tile('shield', 'purple', 'lg') }}
+        <div class="calgames-note-body">
+          <h3 class="calgames-note-title">{{ blocks.calgames_conduct_title }}</h3>
+          <p>{{ blocks.calgames_conduct_text }}</p>
+          {% if blocks.calgames_conduct_url|url_ok %}<a class="link-arrow calgames-note-link" href="{{ blocks.calgames_conduct_url|url_ok }}">{{ blocks.calgames_conduct_label }}</a>{% endif %}
+          {% if blocks.safety_link_label %}<a class="link-arrow calgames-note-link" href="/safety">{{ blocks.safety_link_label }}</a>{% endif %}
+        </div>
+      </article>
+      <article class="calgames-note" id="first-notice">
+        {{ icon_tile('flag-checkered', 'gold', 'lg') }}
+        <div class="calgames-note-body">
+          <h3 class="calgames-note-title">{{ blocks.calgames_notice_title }}</h3>
+          {#- the compound never breaks at its hyphen (no copy change: the block text is untouched) -#}
+          <div class="calgames-note-text">{{ blocks.calgames_notice_text|rich|replace('Off-Season', '<span class="nowrap">Off-Season</span>'|safe) }}</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+{#- Host CalGames at your school: hidden until calgames_host_show is on; signed-in staff see a preview -#}
+{% set host_live = feature_on('calgames_host_show') %}
+{% if host_live or current_user %}
+<section class="band band--gold-tint calgames-host" id="host">
+  <div class="container">
+    {% if not host_live %}<p class="staff-hint">{{ blocks.calgames_host_preview }}</p>{% endif %}
+    {#- one centered column: the heading and its sentence, the two lists as a fluid tile row (side by side once each
+        holds its lines unbroken, never as a narrow pair squeezed into half of a split), then the button -#}
+    <header class="section-head section-head--center">
+      <h2>{{ blocks.calgames_host_title }}</h2>
+      {% if blocks.calgames_host_text %}<p class="lead">{{ blocks.calgames_host_text }}</p>{% endif %}
+    </header>
+    {% if lists.calgames_host_provides or lists.calgames_host_wrrf %}
+    <div class="grid grid--max-2 calgames-host-lists">
+      {% for title, rows, ic in [(blocks.calgames_host_provides_title, lists.calgames_host_provides, 'school'), (blocks.calgames_host_wrrf_title, lists.calgames_host_wrrf, 'handshake')] if rows %}
+      <article class="card card--flat calgames-host-card">
+        <h3 class="calgames-host-card-title">{{ icon_tile(ic, 'purple', 'sm') }}<span>{{ title }}</span></h3>
+        <ul class="calgames-checklist" role="list">
+          {% for r in rows if r.text %}<li>{{ icon('check-circle', 20) }}<span>{{ r.text }}</span></li>{% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if blocks.calgames_host_cta and blocks.calgames_host_url|url_ok %}<div class="btn-row calgames-host-actions"><a class="btn btn--purple btn--arrow" href="{{ blocks.calgames_host_url|url_ok }}">{{ blocks.calgames_host_cta }}</a></div>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- History teaser: the recap pages and the archive as equal link cards (the archive page has the figures) -#}
+{% if blocks.calgames_show_history == 'on' and history %}
+<section class="band band--fog calgames-history" id="history">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.calgames_history_eyebrow %}<p class="eyebrow">{{ blocks.calgames_history_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.calgames_history_title }}</h2>
+    </header>
+    <div class="grid grid--center calgames-recaps">
+      {% for r in recaps %}
+      <article class="card card--compact calgames-recap">
+        <div class="calgames-recap-art">{{ art(['card-9', 'card-1'][loop.index0 % 2]) }}</div>
+        <div class="calgames-recap-body">
+          <h3 class="card-title">{{ blocks.calgames_title }} {{ r.year }}</h3>
+          <a class="card-link link-arrow" href="{{ r.page|url_ok }}">{{ blocks.calgames_recap_link }}<span class="visually-hidden">: {{ blocks.calgames_title }} {{ r.year }}</span></a>
+        </div>
+      </article>
+      {% endfor %}
+      <article class="card card--compact calgames-recap">
+        <div class="calgames-recap-art">{{ art('card-7') }}</div>
+        <div class="calgames-recap-body">
+          <h3 class="card-title">{{ blocks.calgames_archive_title }}</h3>
+          <a class="card-link link-arrow" href="{{ url_for('calgames.archive') }}">{{ blocks.calgames_history_cta }}</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- Sponsors: only when the collection has CalGames (or general) sponsors -#}
+{% set sponsors = get_sponsors(section='calgames') if get_sponsors is defined else [] %}
+{% if sponsors %}
+<section class="band band--white band--tight calgames-sponsors">
+  <div class="container">
+    <header class="section-head section-head--center"><h2>{{ blocks.calgames_sponsors_title }}</h2></header>
+    <ul class="sponsor-grid calgames-sponsor-grid">
+      {% for s in sponsors %}
+      <li>{% if s.url %}<a class="sponsor-logo" href="{{ s.url|url_ok }}" rel="noopener">{% else %}<span class="sponsor-logo">{% endif %}
+        {% if s.logo %}<img src="{{ s.logo|media_ok }}" alt="{{ s.logo_alt or s.name }}" loading="lazy" decoding="async">{% else %}<span class="calgames-sponsor-name">{{ s.name }}</span>{% endif %}
+      {% if s.url %}</a>{% else %}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+{{ faq_band('calgames') }}
+{% include "partials/language-help.html" %}
+{% endblock %}

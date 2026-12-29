@@ -1,0 +1,12 @@
+{#- WRRF's own social accounts (from `social`, set under Website content, Social media) followed by the
+    staff-editable community links (list layout_footer_community). -#}
+{%- set _accounts = social if social is defined and social else [] -%}
+{%- set _community = (lists.get('layout_footer_community') if lists is defined and lists else none) or [] -%}
+<ul class="social-links">
+  {% for a in _accounts if a.url %}
+  <li><a href="{{ a.url }}" rel="noopener"><span class="social-icon">{% with k = a.key %}{% include "partials/social-icon.html" %}{% endwith %}</span>{{ a.name }}</a></li>
+  {% endfor %}
+  {% for c in _community if c.label and c.url %}
+  <li><a href="{{ c.url }}" rel="noopener"><span class="social-icon">{% with k = c.icon or 'forum' %}{% include "partials/social-icon.html" %}{% endwith %}</span>{{ c.label }}</a></li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,11 @@
+{#- Shown at the top of a hidden-until-ready page for signed-in staff. Include inside {% block content %} first:
+    {% include "partials/preview-notice.html" %} -#}
+{#- The link opens the page's own switch (feature_switch_url, app/views.py), not the top of Website Content. A hidden
+    section inside a published page uses preview_note() from partials/ui.html: same icon, same words, same link. -#}
+{% from "partials/ui.html" import icon %}
+{% if preview_of %}
+<div class="callout callout--gold preview-notice" role="note">
+  <p>{{ icon('eye-off', 18) }} <strong>Preview, not published.</strong> Visitors cannot see this page yet.
+    <a href="{{ feature_switch_url(preview_of) if feature_switch_url is defined else '/staff/content' }}">Open its switch</a> in Website Content when the text is final.</p>
+</div>
+{% endif %}

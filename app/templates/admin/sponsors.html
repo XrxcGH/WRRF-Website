@@ -1,0 +1,76 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import csrf, version, error_summary, input, select, check, dropzone, delete_button, move_buttons %}
+{% block caption %}<p class="caption">Recognition only: a name, a logo, and a website. No slogans, comparisons, prices, or calls to action. Use logos from the approved sponsor folder, within the permission on file.</p>{% endblock %}
+{% block actions %}<a class="btn btn--purple" href="#add-sponsor">{{ icon('plus') }} Add a sponsor or partner</a>{% endblock %}
+
+{% macro sponsor_fields(prefix, s, errors, is_new) -%}
+<div class="admin-field-grid">
+  {{ input('name', 'Name', s.name, errors=errors, key=prefix ~ 'name', required=True, maxlength=120) }}
+  {{ select('kind', 'Type', kinds, s.kind or 'sponsor', errors=errors, key=prefix ~ 'kind') }}
+  {{ input('url', 'Website', s.url, errors=errors, key=prefix ~ 'url', maxlength=2048, inputmode='url', placeholder='https://...') }}
+  {{ input('tier', 'Label (optional)', s.tier, errors=errors, key=prefix ~ 'tier', maxlength=60, placeholder='Venue partner') }}
+  {{ select('section', 'Where it shows', sections, s.section or 'general', errors=errors, key=prefix ~ 'section', hint='CalGames or Conference sponsors also appear on that section\'s pages.') }}
+  {{ input('logo_alt', 'Logo description (alt text)', s.logo_alt, errors=errors, key=prefix ~ 'logo_alt', maxlength=200, placeholder='Name logo') }}
+  {{ dropzone('logo_file', 'Logo' if is_new else 'Replace the logo', 'image/png,image/webp,image/jpeg,image/gif', 'PNG or WebP with a transparent background works best. Up to ' ~ limits.image_mb ~ ' MB. SVG is not accepted.', errors=errors, key=prefix ~ 'logo_file') }}
+  {% if not is_new and s.logo %}{{ check('remove_logo', 'Remove the logo and show the name only', False, key=prefix ~ 'remove_logo') }}{% endif %}
+  {{ check('active', 'Show on the site', s.active in (1, '1', 'on', True), key=prefix ~ 'active') }}
+</div>
+{%- endmacro %}
+
+{% block admin %}
+{#- The two lists first, the Add form last (the same order as Staff Accounts): the page-head button jumps to it.
+    One row: logo and name, then one action cluster (Edit first, the destructive action last), then the edit form,
+    which opens under the row without moving the buttons. `open_values` holds what was typed when a save failed. -#}
+{% for g in groups %}
+<section class="admin-panel admin-panel--flush" id="sponsors-{{ g.kind }}">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">{{ g.label }} <span class="admin-badge">{{ g.rows|length }}</span></h2></header>
+  <div class="admin-panel-body">
+    {% if g.rows %}
+    <ul class="admin-sponsor-list">
+      {% for s in g.rows %}
+      {% set editing = open_id == s.id %}
+      {% set row = open_values if editing and open_values else s %}
+      <li class="admin-sponsor{% if not s.active %} is-hidden{% endif %}" id="sponsor-{{ s.id }}">
+        <div class="admin-sponsor-main">
+          {% if s.logo %}<img class="admin-logo" src="{{ s.logo }}" alt="{{ s.logo_alt }}" loading="lazy">{% else %}<span class="admin-logo is-placeholder"><span>{{ s.name }}</span></span>{% endif %}
+          <div>
+            <p><strong>{{ s.name }}</strong></p>
+            <p class="caption">{{ sections.get(s.section, 'General') }}{% if s.url %}, <a href="{{ s.url|url_ok }}" target="_blank" rel="noopener" data-prefetch="off">{{ s.url|truncate(50) }}<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}</p>
+            <p>{% if s.active %}{{ chip('Shown', 'open') }}{% else %}{{ chip('Hidden', 'past') }}{% endif %}{% if s.tier %} {{ chip(s.tier, 'info') }}{% endif %}</p>
+          </div>
+        </div>
+        <div class="admin-row-actions">
+          <a class="btn btn--outline-purple btn--sm" href="#edit-sponsor-{{ s.id }}" data-reveal="#edit-sponsor-{{ s.id }}">{{ icon('edit', 16) }} Edit<span class="visually-hidden"> {{ s.name }}</span></a>
+          {{ move_buttons(url_for('admin_sponsors.move', sponsor_id=s.id), s.name, loop.first, loop.last) }}
+          {{ delete_button(url_for('admin_sponsors.delete', sponsor_id=s.id), s.name, 'Remove') }}
+        </div>
+        <form id="edit-sponsor-{{ s.id }}" class="form admin-inline-form" method="post" enctype="multipart/form-data" action="{{ url_for('admin_sponsors.update', sponsor_id=s.id) }}" data-unsaved-guard novalidate{% if not editing %} hidden{% endif %}>
+          {{ csrf() }}{{ version('sponsors', s.id) }}
+          {{ error_summary(errors, s.id ~ '.', focus=True) }}
+          {{ sponsor_fields(s.id ~ '.', row, errors, False) }}
+          <input type="hidden" name="sort" value="{{ s.sort }}">
+          <div class="btn-row"><button class="btn btn--green btn--sm" type="submit">Save</button></div>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty empty--compact admin-empty"><p class="empty-title">None yet.</p><p>The public pages leave the {{ 'partner' if g.kind == 'partner' else 'sponsor' }} row out until there is one.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+
+<section class="admin-panel" id="add-sponsor">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">Add a sponsor or partner</h2></header>
+  <form class="form" method="post" enctype="multipart/form-data" action="{{ url_for('admin_sponsors.create') }}" data-unsaved-guard novalidate>
+    {{ csrf() }}
+    <div class="admin-panel-body">
+      {{ error_summary(errors, 'new.', focus=True) }}
+      {{ sponsor_fields('new.', values, errors, True) }}
+    </div>
+    <footer class="admin-panel-foot"><button class="btn btn--green" type="submit">{{ icon('plus') }} Add</button></footer>
+  </form>
+</section>
+{% endblock %}

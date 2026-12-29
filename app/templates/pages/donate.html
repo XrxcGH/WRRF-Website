@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+{#- Donate (/donate), hidden until 'donate_open' is on (visitors get a 404; signed-in staff see a noindex preview).
+    Copy: app/content/donate.py (group Contact). The give buttons are plain links to the processor's hosted page:
+    no script, form or frame. The EIN is the Global 'tax_id' block ({ein}); the receipt line is the Sponsor page block
+    'sponsor_receipt_note', so neither fact is typed twice. -#}
+{% from "partials/ui.html" import icon, icon_tile, media, art with context %}
+{% from "pages/_hold.html" import hold %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/trust.css') }}">{% endblock %}
+{% block content %}
+{% include "partials/preview-notice.html" %}
+{%- set give = blocks.donate_url|url_ok %}
+{%- set monthly = blocks.donate_monthly_url|url_ok %}
+{#- No hosted give link yet: the page still needs one way to give, so one button opens the contact form with the
+    sponsorship topic picked (giving_form_url(), app/routes/trust.py). It never shows beside a real give button. -#}
+{%- set ask = giving_form_url() if not (give or monthly) and blocks.donate_ask_button else '' %}
+
+{#- 1. Page head with the give buttons -#}
+<section class="page-head band--art band--art-facets band--art-end trust-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {%- with crumbs = [(blocks.donate_crumb_home, '/'), (blocks.donate_title, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks.donate_eyebrow %}<p class="eyebrow">{{ blocks.donate_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.donate_title }}</h1>
+      {%- if blocks.donate_summary %}<p class="page-head-summary">{{ blocks.donate_summary }}</p>{% endif %}
+      {%- if give or monthly %}
+      <div class="btn-row">
+        {%- if give and blocks.donate_button %}<a class="btn btn--gold btn--lg btn--arrow" href="{{ give }}" rel="noopener">{{ blocks.donate_button }}</a>{% endif %}
+        {%- if monthly and blocks.donate_monthly_button %}<a class="btn btn--outline btn--lg" href="{{ monthly }}" rel="noopener">{{ blocks.donate_monthly_button }}</a>{% endif %}
+      </div>
+      {%- elif ask %}
+      <div class="btn-row"><a class="btn btn--gold btn--lg btn--arrow" href="{{ ask }}">{{ blocks.donate_ask_button }}</a></div>
+      {%- if blocks.donate_ask_note %}<p class="caption trust-ask-note">{{ blocks.donate_ask_note }}</p>{% endif %}
+      {%- endif %}
+      {#- staff checklist: the first line of the block is its heading and every further line is one step (a single
+          line stays a plain note). Short lines of their own never wrap into a ragged paragraph in the head. -#}
+      {%- set checklist = (blocks.staff_donate_checklist or '').splitlines()|map('trim')|select|list %}
+      {%- if preview_of and checklist|length > 1 %}
+      <div class="staff-hint trust-checklist">
+        <p class="trust-checklist-title">{{ checklist[0] }}</p>
+        <ul>{% for line in checklist[1:] %}<li>{{ icon('check-circle', 16) }}<span>{{ line }}</span></li>{% endfor %}</ul>
+      </div>
+      {%- elif preview_of and checklist %}<p class="staff-hint">{{ checklist[0] }}</p>{% endif %}
+    </div>
+    <div class="page-head-aside trust-head-aside">
+      {{ media('donate_image', 'card-7', cls='trust-head-art', eager=true, frame='1x1 plate') }}
+    </div>
+  </div>
+</section>
+
+{#- 2. Suggested amounts and what each one does -#}
+{%- if lists.donate_tiers %}
+<section class="band band--white" id="amounts">
+  <div class="container">
+    <header class="section-head section-head--center"><h2>{{ blocks.donate_tiers_title }}</h2></header>
+    <ul class="grid grid--center trust-tiers">
+      {%- for t in lists.donate_tiers if t.amount and t.title %}
+      <li class="card card--accent-gold icon-card trust-tier">
+        {{ icon_tile(t.icon or 'heart', 'gold-tint', 'lg') }}
+        <p class="trust-tier-amount">{{ t.amount }}</p>
+        <h3 class="card-title">{{ t.title }}</h3>
+        {%- if t.text %}<p>{{ t.text|hold }}</p>{% endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- if give and blocks.donate_button %}
+    <div class="btn-row trust-center"><a class="btn btn--purple btn--arrow" href="{{ give }}" rel="noopener">{{ blocks.donate_button }}</a></div>
+    {%- elif ask %}
+    <div class="btn-row trust-center"><a class="btn btn--purple btn--arrow" href="{{ ask }}">{{ blocks.donate_ask_button }}</a></div>
+    {%- endif %}
+  </div>
+</section>
+{%- endif %}
+
+{#- 3. Tax and receipts, the Registry line (only once staff confirmed it), and giving through an employer -#}
+<section class="band band--fog" id="tax">
+  <div class="container">
+    <div class="split split--7-5 split--center trust-split">
+      <div>
+        <h2 class="rule">{{ blocks.donate_tax_title }}</h2>
+        {%- if lists.donate_tax_facts %}
+        <dl class="facts facts--card trust-facts">
+          {%- for f in lists.donate_tax_facts if f.term and f.text %}<div><dt>{{ f.term }}</dt><dd>{{ f.text|replace('{ein}', ('<span class="nowrap">'|safe) ~ blocks.tax_id ~ ('</span>'|safe)) }}</dd></div>{% endfor %}
+        </dl>
+        {%- endif %}
+        {%- if blocks.sponsor_receipt_note %}<p>{{ blocks.sponsor_receipt_note }}</p>{% endif %}
+        {%- if blocks.donate_tax_text %}<p>{{ hold(blocks.donate_tax_text) }}</p>{% endif %}
+        {%- if feature_on('donate_registry_confirmed') and blocks.donate_registry_text %}
+        {#- the Registry lookup is the Attorney General row of the shared agency lookups (records_verify): one address -#}
+        {%- set registry = [] %}
+        {%- for v in lists.records_verify if 'Attorney General' in (v.agency or '') and v.url|url_ok %}{% set _ = registry.append(v.url|url_ok) %}{% endfor %}
+        <p class="trust-status trust-status--light">{{ icon('check-circle', 18) }}<span>{{ blocks.donate_registry_text }}{% if registry and blocks.donate_registry_link %} <a href="{{ registry[0] }}" rel="noopener">{{ blocks.donate_registry_link }}</a>{% endif %}</span></p>
+        {%- endif %}
+        {%- if blocks.donate_other_text and blocks.donate_other_url|url_ok %}
+        <p class="trust-other">{{ blocks.donate_other_text }} <a class="link-arrow" href="{{ blocks.donate_other_url|url_ok }}">{{ blocks.donate_other_link }}</a></p>
+        {%- endif %}
+      </div>
+      {#- the badge: the stacked documents (card-4) belong to Public Records, so each page keeps its own picture -#}
+      {{ art('card-12', frame='4x3 plate') }}
+    </div>
+  </div>
+</section>
+{% endblock %}

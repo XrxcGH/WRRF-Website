@@ -1,0 +1,3 @@
+{% extends "errors/error.html" %}
+{#- 500: keep it simple; nothing here may depend on the database beyond what the layout needs. -#}
+{% block eyebrow %}{{ (blocks.error_eyebrow if blocks is defined else '') or 'Error' }} 500{% endblock %}

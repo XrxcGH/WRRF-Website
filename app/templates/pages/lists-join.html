@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{#- Mailing list sign-up (/lists/join), automated mode only (toggle maillists_api_enabled; app/routes/lists.py).
+    Context: rows (every configured list, with its button target), form_rows (lists that can be joined from this form;
+    empty until the automated mode is fully set up), ready, sent, form {email, list}, form_errors.
+    Every string is a block in app/content/lists.py. -#}
+{% from "partials/ui.html" import icon, icon_tile, art with context %}
+{% from "pages/_form_parts.html" import form_sent, form_errors_box with context %}
+{% from "partials/join-lists.html" import join_lists with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/contact.css') }}">
+<link rel="stylesheet" href="{{ asset('css/pages/collateral.css') }}">{% endblock %}
+
+{% macro signup_form() -%}
+<form class="form form-card lists-form" method="post" action="{{ url_for('maillists.join_post') }}" data-validate novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h2 class="h3 lists-form-title">{{ blocks.maillists_form_title }}</h2>
+  {{ form_errors_box(blocks.maillists_form_error_title, form_errors) }}
+  {%- if form_rows|length > 1 %}
+  <fieldset class="fieldset">
+    <legend>{{ blocks.maillists_form_list_label }}</legend>
+    {%- for r in form_rows %}
+    <label class="check"><input type="radio" name="list" value="{{ r.id }}" required{% if form.list == r.id or (not form.list and loop.first) %} checked{% endif %}> <span>{{ r.label }}</span></label>
+    {%- endfor %}
+  </fieldset>
+  {%- elif form_rows %}
+  <input type="hidden" name="list" value="{{ form_rows[0].id }}">
+  <p class="lists-form-one">{{ icon_tile('megaphone', 'gold-tint', 'sm') }} <strong>{{ form_rows[0].label }}</strong></p>
+  {%- endif %}
+  <div class="field">
+    <label for="l-email">{{ blocks.maillists_form_email_label }} <span class="req" aria-hidden="true">*</span></label>
+    <input id="l-email" name="email" type="email" required autocomplete="email" maxlength="254" value="{{ form.email }}"{% if form_errors %} aria-invalid="true"{% endif %}>
+  </div>
+  <div class="hp" inert><label for="l-hp">Leave this field blank</label><input id="l-hp" name="leave_blank" type="text" tabindex="-1" autocomplete="off"></div>
+  <div class="form-actions">
+    <button class="btn btn--green btn--arrow" type="submit">{{ blocks.maillists_form_submit }}</button>
+    <p class="caption">{{ blocks.maillists_note_api }}</p>
+  </div>
+</form>
+{%- endmacro %}
+
+{% block content %}
+{% include "partials/preview-notice.html" %}
+<section class="page-head lists-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {%- with crumbs = [(blocks.contact_crumb_home, '/'), (blocks.contact_crumb, '/contact'), (blocks.maillists_page_title, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks.maillists_page_eyebrow %}<p class="eyebrow">{{ blocks.maillists_page_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.maillists_page_title }}</h1>
+      {#- the summary promises only what the page offers: the form (pick, enter, confirm) once the automated mode is
+          fully set up, otherwise the join links that open Google Groups -#}
+      {%- set summary = blocks.maillists_page_summary if form_rows else (blocks.maillists_page_summary_links if rows else '') %}
+      {%- if summary %}<p class="page-head-summary">{{ summary }}</p>{% endif %}
+    </div>
+    <div class="page-head-aside lists-head-aside">{{ art('card-8', 'lists-head-art', frame='1x1 plate', eager=true) }}</div>
+  </div>
+</section>
+
+<section class="band band--white lists-signup" id="signup">
+  <div class="container">
+    {%- if form_rows %}
+    <div class="split split--7-5 split--center">
+      <div>
+        {%- if sent %}
+        {% call form_sent(blocks.maillists_sent_title, blocks.maillists_sent_text, blocks.maillists_back_label) %}{{ signup_form() }}{% endcall %}
+        {%- else %}
+        {{ signup_form() }}
+        {%- endif %}
+      </div>
+      <div class="lists-aside">
+        <ul class="icon-row icon-row--stack lists-points">
+          {%- for r in form_rows %}
+          <li>{{ icon_tile('megaphone', 'gold-tint') }}<div><strong>{{ r.label }}</strong>{% if r.description %}<p>{{ r.description }}</p>{% endif %}{% if r.audience %}<p class="caption"><span class="visually-hidden">{{ blocks.maillists_audience_label }} </span>{{ r.audience }}</p>{% endif %}</div></li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </div>
+    {%- else %}
+    {%- if sent %}{{ form_sent(blocks.maillists_sent_title, blocks.maillists_sent_text) }}{% endif %}
+    {%- if rows %}
+    <div class="lists-links">{{ join_lists(none, 'cards') }}</div>
+    {%- else %}
+    <div class="empty lists-empty">
+      <p class="empty-title">{{ blocks.maillists_none_text }}</p>
+      <a class="btn btn--outline-purple btn--sm btn--arrow" href="/contact">{{ blocks.maillists_none_link }}</a>
+    </div>
+    {%- endif %}
+    {%- endif %}
+  </div>
+</section>
+{% endblock %}

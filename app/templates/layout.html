@@ -1,0 +1,103 @@
+{#- Site frame (frontend-core). Every page: {% extends "layout.html" %} and fills {% block content %}.
+    Reads (all optional): page_title, meta_description, canonical_url, og_image, nav_section, noindex, body_class,
+    hide_subbrand, chrome ('minimal' = no primary navigation and a slim footer; 'bare' = logo header only: no
+    staff bar, footer or search overlay, for the one-screen staff sign-in pages in auth/).
+    Every visible string comes from app/content/layout.py (blocks.layout_*, lists.layout_*). -#}
+{%- set site_name = site.name if site is defined and site else 'Western Region Robotics Forum' -%}
+{%- set section = nav_section if nav_section is defined else none -%}
+{%- set bare = (chrome is defined and chrome == 'bare') -%}
+{%- set minimal = bare or (chrome is defined and chrome == 'minimal') -%}
+{%- set subbrand_on = section in ('calgames', 'conference') and not (hide_subbrand is defined and hide_subbrand) and not minimal -%}
+{%- set here = (request.path.rstrip('/') or '/') if request is defined and request else '/' -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page_title is defined and page_title and page_title != site_name %}{{ page_title }} | {% endif %}{{ site_name }}</title>
+{% if meta_description is defined and meta_description %}
+<meta name="description" content="{{ meta_description }}">
+{% endif %}
+{% if noindex is defined and noindex %}
+<meta name="robots" content="noindex">
+{% endif %}
+{% if canonical_url is defined and canonical_url %}
+<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:url" content="{{ canonical_url }}">
+{% endif %}
+<meta property="og:site_name" content="{{ site_name }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ page_title if page_title is defined and page_title else site_name }}">
+{% if meta_description is defined and meta_description %}
+<meta property="og:description" content="{{ meta_description }}">
+{% endif %}
+{% if og_image is defined and og_image %}
+<meta property="og:image" content="{{ og_image }}">
+{% if og_image_width is defined and og_image_width and og_image_height %}
+<meta property="og:image:width" content="{{ og_image_width }}">
+<meta property="og:image:height" content="{{ og_image_height }}">
+{% endif %}
+{% if og_image_alt is defined and og_image_alt %}
+<meta property="og:image:alt" content="{{ og_image_alt }}">
+<meta name="twitter:image:alt" content="{{ og_image_alt }}">
+{% endif %}
+{% endif %}
+<meta name="twitter:card" content="{{ twitter_card if twitter_card is defined and twitter_card else 'summary' }}">
+<meta name="theme-color" content="#2A0B3B">
+<link rel="icon" href="{{ asset('img/favicon.ico') }}" sizes="any">
+<link rel="apple-touch-icon" href="{{ asset('img/apple-touch-icon.png') }}">
+<link rel="preload" href="/assets/fonts/Barlow-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Barlow-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Barlow-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Barlow-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ asset('css/styles.css') }}">
+<link rel="stylesheet" href="{{ asset('css/pages/shell.css') }}">
+{#- Without JavaScript the menu below 1100px (68.75em, the header breakpoint) is shown in the page instead of a drawer, and nothing waits to be revealed. #}
+<noscript><style>
+@media (max-width: 68.7488em) {
+  .header-inner { height: auto; flex-wrap: wrap; padding-block: 6px; }
+  .nav-toggle { display: none; }
+  .nav-wrap { position: static; order: 3; flex: 1 0 100%; height: auto; margin: 0; overflow: visible; visibility: visible; }
+  .site-nav { position: static; width: 100%; transform: none; padding: 0 0 12px; box-shadow: none; overflow: visible; }
+  .nav-menu { grid-template-rows: 1fr; }
+  .nav-menu > ul { visibility: visible; }
+  .site-header, .subbrand { position: static; }
+}
+.feed-load, .header-search kbd { display: none; }
+</style></noscript>
+<script src="{{ asset('js/main.js') }}" defer></script>
+{% block head_extra %}{% endblock %}
+</head>
+{%- set ui = {
+  'close': blocks.layout_ui_close, 'confirmTitle': blocks.layout_ui_confirm_title, 'confirmOk': blocks.layout_ui_confirm_ok,
+  'confirmCancel': blocks.layout_ui_confirm_cancel, 'backToTop': blocks.layout_back_to_top,
+  'formErrorTitle': blocks.layout_ui_form_error_title, 'charsLeft': blocks.layout_ui_chars_left,
+  'fieldRequired': blocks.layout_ui_field_required, 'fieldChoice': blocks.layout_ui_field_choice,
+  'fieldEmail': blocks.layout_ui_field_email, 'fieldUrl': blocks.layout_ui_field_url,
+  'passwordShow': blocks.layout_ui_password_show, 'passwordHide': blocks.layout_ui_password_hide,
+  'matchOk': blocks.layout_ui_match_ok, 'matchNo': blocks.layout_ui_match_no, 'unsaved': blocks.layout_ui_unsaved,
+  'fileTooBig': blocks.layout_ui_file_too_big, 'fileRemove': blocks.layout_ui_file_remove,
+  'filterCount': blocks.layout_ui_filter_count, 'sorted': blocks.layout_ui_sorted, 'ascending': blocks.layout_ui_ascending,
+  'descending': blocks.layout_ui_descending, 'countdownUnits': blocks.layout_ui_countdown_units, 'countdownUnitsOne': blocks.layout_ui_countdown_units_one,
+  'previous': blocks.layout_ui_previous, 'next': blocks.layout_ui_next, 'photoViewer': blocks.layout_ui_photo_viewer,
+  'copied': blocks.layout_ui_copied, 'listCount': blocks.layout_ui_list_count, 'rowRemoved': blocks.layout_ui_row_removed,
+  'undo': blocks.layout_ui_undo, 'dateEmpty': blocks.layout_ui_date_empty, 'rangeWord': blocks.layout_event_range_word,
+} -%}
+<body class="{% if subbrand_on %}has-subbrand section-{{ section }} {% endif %}{% if bare %}chrome-bare {% elif minimal %}chrome-minimal {% endif %}{{ body_class if body_class is defined and body_class else '' }}" data-back-to-top-label="{{ blocks.layout_back_to_top }}" data-ui='{{ ui|tojson }}'>
+<a class="skip-link" href="#main">{{ blocks.layout_skip_link }}</a>
+{% if not bare %}{% include "partials/staffbar.html" %}{% endif %}
+{% include "partials/header.html" %}
+{% if subbrand_on %}
+{% include "partials/subbrand.html" %}
+{% endif %}
+<main id="main" tabindex="-1">
+{% include "partials/flash.html" %}
+{% block content %}{% block body %}{% endblock %}{% endblock %}
+</main>
+{% block after_main %}{% endblock %}
+{% if not bare %}{% include "partials/footer.html" %}{% endif %}
+{% if not minimal %}
+{% include "partials/search-overlay.html" %}
+{% endif %}
+</body>
+</html>

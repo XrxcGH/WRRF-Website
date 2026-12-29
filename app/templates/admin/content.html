@@ -1,0 +1,319 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import csrf, error_summary, savebar, stamp %}
+
+{#- One field of one list row. idx is the row position ('__INDEX__' in the template row), rowid its stable id. -#}
+{% macro list_field(key, f, value, idx, rowid, errors) -%}
+{% set fname = 'l.' ~ key ~ '.' ~ f.name %}
+{% set ekey = 'l.' ~ key ~ '.' ~ idx ~ '.' ~ f.name %}
+{% set fid = 'f-' ~ ekey|replace('.', '-') %}
+{% set err = errors.get(ekey) if errors else None %}
+{% set ftype = f.type or 'text' %}
+<div class="field{% if f.full or ftype in ('textarea', 'html', 'image') %} field--full{% endif %}">
+  {% if ftype == 'image' %}
+    {% set upid = 'f-' ~ (fname ~ '.file.' ~ rowid)|replace('.', '-') %}
+    <span class="label-text">{{ f.short or f.label }}</span>
+    <div class="admin-image-row">
+      {% if value %}<img class="admin-image-preview" src="{{ value }}" alt="" loading="lazy">{% else %}<span class="admin-image-empty caption">No image yet: brand artwork shows instead.</span>{% endif %}
+      <input type="hidden" name="{{ fname }}" value="{{ value or '' }}">
+      <div class="dropzone dropzone--compact" data-dropzone>
+        <input type="file" id="{{ upid }}" name="{{ fname }}.file.{{ rowid }}" accept="image/jpeg,image/png,image/webp,image/gif">
+        <label for="{{ upid }}" class="dropzone-prompt"><strong>{{ 'Replace image' if value else 'Choose an image' }}</strong> <span class="caption">{{ limits.image_types }}, up to {{ limits.image_mb }} MB</span></label>
+      </div>
+      {% if value and idx != '__INDEX__' %}<button type="submit" class="btn btn--ghost btn--sm" name="_action" value="clearrow:{{ key }}:{{ idx }}:{{ f.name }}">Remove image</button>{% endif %}
+    </div>
+    {% set uerr = errors.get('l.' ~ key ~ '.' ~ f.name ~ '.file.' ~ rowid) if errors else None %}
+    {% if uerr %}<p class="field-error">{{ uerr }}</p>{% endif %}
+  {% else %}
+    {#- the short label names the field; the guidance that used to sit in the label ("optional date", "staff only")
+        is the hint under the box, and the box points at it so a screen reader still reads it with the field -#}
+    {% set described = [('e-' ~ fid) if err else '', ('h-' ~ fid) if f.hint else '']|select|join(' ') %}
+    <label for="{{ fid }}">{{ f.short or f.label }}</label>
+    {% if ftype == 'textarea' or ftype == 'html' %}
+      <textarea id="{{ fid }}" name="{{ fname }}" rows="{{ 4 if ftype == 'html' else 3 }}" data-autogrow{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>{{ value or '' }}</textarea>
+      {% if ftype == 'html' %}<p class="field-hint">Formatted text: keep tags such as &lt;strong&gt;bold&lt;/strong&gt; and &lt;a href="/page"&gt;links&lt;/a&gt; as they are.</p>{% endif %}
+    {% elif ftype == 'toggle' %}
+      <select id="{{ fid }}" name="{{ fname }}"{% if described %} aria-describedby="{{ described }}"{% endif %}>
+        <option value="on"{% if value == 'on' %} selected{% endif %}>On</option>
+        <option value="off"{% if value != 'on' %} selected{% endif %}>Off</option>
+      </select>
+    {% elif f.grow and idx != '__INDEX__' %}
+      {#- a column that holds a sentence: one line that wraps and grows, so the whole value can be read -#}
+      <textarea id="{{ fid }}" name="{{ fname }}" rows="1" class="admin-oneline" data-autogrow{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>{{ value or '' }}</textarea>
+    {% else %}
+      <input id="{{ fid }}" name="{{ fname }}" type="text" value="{{ value or '' }}"{% if ftype == 'url' or f.name.endswith('url') or f.name == 'href' %} inputmode="url" placeholder="https://... or /page"{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>
+    {% endif %}
+    {% if f.hint %}<p class="field-hint" id="h-{{ fid }}">{{ f.hint }}</p>{% endif %}
+    {% if err %}<p class="field-error" id="e-{{ fid }}">{{ err }}</p>{% endif %}
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{#- Row controls name the row ("Move Field reset up, item 2 of 5"). The {n} and {total} in data-aria-template are
+    filled in again by main.js after every move, so the position stays right without a page load. -#}
+{% macro list_row(b, row, idx, rowid, total, errors) -%}
+{% set named = b.schema|selectattr('name', 'in', ['title', 'label', 'name', 'heading', 'question', 'text'])|map(attribute='name')|list %}
+{% set first_field = named[0] if named else (b.schema[0].name if b.schema else '') %}
+{% set rname = ((row.get(first_field) or '')|striptags|trim|truncate(40, True, '...')) or ('new item' if idx == '__INDEX__' else 'item') %}
+{% set pos = '{n}' if idx == '__INDEX__' else idx + 1 %}
+<li class="admin-list-row" data-list-row id="{{ b.key }}-row-{{ idx }}">
+  <input type="hidden" name="l.{{ b.key }}._row.{{ rowid }}" value="1">
+  {% set handle_tpl = 'Reorder ' ~ rname ~ ', item {n} of {total}. Use the Up and Down arrow keys.' %}
+  <button type="button" class="admin-list-handle" data-list-handle aria-keyshortcuts="ArrowUp ArrowDown" data-aria-template="{{ handle_tpl }}" aria-label="{{ handle_tpl|replace('{n}', pos|string)|replace('{total}', total|string) }}">{{ icon('grip') }}</button>
+  {#- data-cols: the most columns the row needs (its longest run of short fields), so the grid makes no empty ones -#}
+  <div class="admin-list-fields admin-field-grid"{% if b.cols %} data-cols="{{ b.cols }}"{% endif %}>
+    {% for f in b.schema %}{{ list_field(b.key, f, row.get(f.name, ''), idx, rowid, errors) }}{% endfor %}
+  </div>
+  <div class="admin-list-actions">
+    {% set up_tpl = 'Move ' ~ rname ~ ' up, item {n} of {total}' %}{% set down_tpl = 'Move ' ~ rname ~ ' down, item {n} of {total}' %}
+    <button type="submit" class="btn btn--ghost btn--icon btn--sm" name="_action" value="up:{{ b.key }}:{{ idx }}" data-list-up data-aria-template="{{ up_tpl }}" aria-label="{{ up_tpl|replace('{n}', pos|string)|replace('{total}', total|string) }}"{% if idx == 0 %} disabled{% endif %}>{{ icon('chevron-down', 18) }}</button>
+    <button type="submit" class="btn btn--ghost btn--icon btn--sm" name="_action" value="down:{{ b.key }}:{{ idx }}" data-list-down data-aria-template="{{ down_tpl }}" aria-label="{{ down_tpl|replace('{n}', pos|string)|replace('{total}', total|string) }}"{% if idx != '__INDEX__' and idx == total - 1 %} disabled{% endif %}>{{ icon('chevron-down', 18) }}</button>
+    <button type="submit" class="btn btn--ghost btn--icon btn--sm" name="_action" value="remove:{{ b.key }}:{{ idx }}" data-list-remove aria-label="Remove {{ rname }}" data-confirm="Remove &quot;{{ rname }}&quot; from &quot;{{ b.label }}&quot;?" data-confirm-ok="Remove" data-confirm-kind="danger">{{ icon('trash', 18) }}</button>
+  </div>
+</li>
+{%- endmacro %}
+
+{#- One content block editor. -#}
+{% macro block_editor(b, section) -%}
+    {% set fid = 'f-b-' ~ b.key %}
+    {% set err = errors.get('b.' ~ b.key) or errors.get('l.' ~ b.key) %}
+    <div class="admin-block{% if b.half %} admin-block--half{% endif %}{% if err or errors.get('b.' ~ b.key ~ '.file') or errors.get('b.' ~ (b.alt_key or '')) %} is-error{% endif %}" id="block-{{ b.key }}" data-filter-text="{{ section }} {{ b.label }} {{ b.key }} {{ b.page }} {{ b.hint or '' }}">
+      <div class="admin-block-head">
+        {% if b.type in ('list', 'image') %}<h3 class="admin-block-title h4" id="t-{{ b.key }}">{{ b.label }}</h3>{% else %}<label for="{{ fid }}">{{ b.label }}</label>{% endif %}
+        <span class="admin-key">{{ b.type_label }}</span>
+        {% if q %}{{ chip(b.page|group_title, 'info') }}{% endif %}
+        {% if saved == b.key %}{{ chip('Saved', 'open') }}{% elif b.edited %}{{ chip('Edited', 'staff') }}{% endif %}
+      </div>
+      {% if b.hint %}<p class="field-hint" id="h-{{ fid }}">{{ b.hint }}</p>{% endif %}
+
+      <input type="hidden" name="base.{{ b.key }}" value="{{ b.base }}">
+      {% if b.alt_key %}<input type="hidden" name="base.{{ b.alt_key }}" value="{{ b.alt_base }}">{% endif %}
+      {% if b.type == 'text' and b.grow %}
+        {#- a sentence: one line that wraps and grows with the text instead of cutting it off at the box edge -#}
+        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="1" class="admin-oneline" data-autogrow maxlength="500"{% if b.hint %} aria-describedby="h-{{ fid }}"{% endif %}{% if err %} aria-invalid="true"{% endif %}>{{ b.value }}</textarea>
+      {% elif b.type == 'text' %}
+        <input id="{{ fid }}" name="b.{{ b.key }}" type="{{ 'email' if b.is_email else 'text' }}" value="{{ b.value }}" maxlength="500"{% if b.is_link %} inputmode="url" placeholder="https://... or /page"{% endif %}{% if b.hint %} aria-describedby="h-{{ fid }}"{% endif %}{% if err %} aria-invalid="true"{% endif %}>
+      {% elif b.type == 'url' %}
+        <input id="{{ fid }}" name="b.{{ b.key }}" type="text" inputmode="url" value="{{ b.value }}" placeholder="https://..., mailto:, tel: or /page" maxlength="2048"{% if err %} aria-invalid="true"{% endif %}>
+        {% if b.value and b.opens|url_ok %}<p class="caption admin-opens">Opens: <a href="{{ b.opens|url_ok }}" target="_blank" rel="noopener" data-prefetch="off">{{ b.opens|truncate(70) }}<span class="visually-hidden"> (opens in a new tab)</span></a></p>{% endif %}
+      {% elif b.type == 'textarea' %}
+        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="4" data-autogrow{% if err %} aria-invalid="true"{% endif %}>{{ b.value }}</textarea>
+        <p class="caption">Plain text. Line breaks are kept.</p>
+      {% elif b.type == 'html' %}
+        {% if b.as_paragraphs %}<input type="hidden" name="b.{{ b.key }}.paras" value="1">{% endif %}
+        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="{{ 4 if b.as_paragraphs else 6 }}" data-autogrow aria-describedby="fmt-{{ fid }}"{% if err %} aria-invalid="true"{% endif %}>{{ b.edit_value }}</textarea>
+        {% if b.as_paragraphs %}
+        <p class="caption" id="fmt-{{ fid }}">Separate paragraphs with an empty line. For bold text write &lt;strong&gt;words&lt;/strong&gt;; for a link write &lt;a href="/page"&gt;words&lt;/a&gt;.</p>
+        {% else %}
+        <p class="caption" id="fmt-{{ fid }}">Text with lists or headings: keep the tags (&lt;ul&gt;, &lt;li&gt;, &lt;h3&gt;, &lt;strong&gt;, &lt;a href&gt;) as they are and change the words between them.</p>
+        {% endif %}
+        <details class="admin-preview-toggle">
+          <summary>Preview</summary>
+          <div class="admin-preview prose">{{ b.value|rich }}</div>
+          <p class="caption">Scripts, styles, and unsafe links are removed when you save.</p>
+        </details>
+      {% elif b.type == 'toggle' %}
+        <input type="hidden" name="b.{{ b.key }}.present" value="1">
+        <label class="switch" for="{{ fid }}"><input type="checkbox" id="{{ fid }}" name="b.{{ b.key }}" value="on"{% if b.value == 'on' %} checked{% endif %}><span class="switch-track" aria-hidden="true"></span><span class="switch-state switch-state--on">{{ 'On: shown on the site' if b.shows else 'On' }}</span><span class="switch-state switch-state--off">{{ 'Off: hidden on the site' if b.shows else 'Off' }}</span></label>
+      {% elif b.type == 'image' %}
+        <div class="admin-image-row">
+          {% if b.value %}
+            <img class="admin-image-preview" src="{{ b.value }}" alt="{{ b.alt_value }}" loading="lazy">
+          {% else %}
+            <p class="admin-image-empty caption">No image uploaded. The page shows brand artwork here.</p>
+          {% endif %}
+          <div class="admin-image-fields">
+            <div class="dropzone" data-dropzone>
+              <input type="file" id="{{ fid }}-file" name="b.{{ b.key }}.file" accept="image/jpeg,image/png,image/webp,image/gif" aria-labelledby="t-{{ b.key }}"{% if errors.get('b.' ~ b.key ~ '.file') %} aria-invalid="true"{% endif %}>
+              <label for="{{ fid }}-file" class="dropzone-prompt"><strong>{{ 'Replace the image' if b.value else 'Choose an image' }}</strong> or drop it here <span class="caption">{{ limits.image_types }}, up to {{ limits.image_mb }} MB. Large photos are resized.</span></label>
+            </div>
+            {% if errors.get('b.' ~ b.key ~ '.file') %}<p class="field-error">{{ errors.get('b.' ~ b.key ~ '.file') }}</p>{% endif %}
+            {% if b.alt_key %}
+            <div class="field">
+              <label for="f-b-{{ b.alt_key }}">Describe the image (alt text) <span class="req" aria-hidden="true">*</span></label>
+              {% if b.alt_grow %}
+              <textarea id="f-b-{{ b.alt_key }}" name="b.{{ b.alt_key }}" rows="1" class="admin-oneline" data-autogrow maxlength="300" aria-describedby="h-f-b-{{ b.alt_key }}"{% if errors.get('b.' ~ b.alt_key) %} aria-invalid="true"{% endif %}>{{ b.alt_value }}</textarea>
+              {% else %}
+              <input id="f-b-{{ b.alt_key }}" name="b.{{ b.alt_key }}" type="text" value="{{ b.alt_value }}" maxlength="300" aria-describedby="h-f-b-{{ b.alt_key }}"{% if errors.get('b.' ~ b.alt_key) %} aria-invalid="true"{% endif %}>
+              {% endif %}
+              <p class="field-hint" id="h-f-b-{{ b.alt_key }}">What the picture shows, in a few words, for people who cannot see it.</p>
+              {% if errors.get('b.' ~ b.alt_key) %}<p class="field-error">{{ errors.get('b.' ~ b.alt_key) }}</p>{% endif %}
+            </div>
+            {% endif %}
+            <details class="admin-advanced">
+              <summary>Use an image already on the site</summary>
+              <div class="field">
+                <label for="{{ fid }}">Image address</label>
+                <input id="{{ fid }}" name="b.{{ b.key }}" type="text" value="{{ b.value }}" placeholder="/media/... or /assets/img/..."{% if err %} aria-invalid="true"{% endif %}>
+              </div>
+            </details>
+          </div>
+        </div>
+      {% elif b.type == 'list' %}
+        {% set nrows = b.rows|length %}
+        <div class="admin-list-editor" id="f-l-{{ b.key }}" tabindex="-1" data-list-editor data-list-min="0" data-list-max="100" data-moved-text="Moved to item {n} of {total}" data-removed-text="Item removed." role="group" aria-labelledby="t-{{ b.key }}">
+          <input type="hidden" name="l.{{ b.key }}.present" value="1">
+          {% if b.rows %}
+          <ol class="admin-list-rows" data-list-rows>
+            {% for row in b.rows %}{{ list_row(b, row, loop.index0, row.id, nrows, errors) }}{% endfor %}
+          </ol>
+          {% else %}
+          <ol class="admin-list-rows" data-list-rows></ol>
+          <p class="caption admin-list-empty">This list is empty, so the page leaves this part out.</p>
+          {% endif %}
+          <template data-list-template>{{ list_row(b, {}, '__INDEX__', 'n__INDEX__', nrows, {}) }}</template>
+          <div class="btn-row">
+            <button type="submit" class="btn btn--outline-purple btn--sm" name="_action" value="add:{{ b.key }}" data-list-add>{{ icon('plus') }} Add an item</button>
+            <p class="caption" data-list-count data-count-text="Items: {n}" aria-live="polite">Items: {{ nrows }}</p>
+          </div>
+          <p class="visually-hidden" data-list-status role="status" aria-live="polite"></p>
+        </div>
+      {% endif %}
+      {% if err %}<p class="field-error" id="e-{{ fid }}">{{ err }}</p>{% endif %}
+      {% if b.style_notes %}
+      {#- Copy standards notes (app/copycheck.py): they stay with the block until the text changes; never block a save. -#}
+      <details class="admin-style-notes"{% if b.style_open %} open{% endif %}>
+        <summary>{{ icon('info', 18) }}<span>Copy standards: {{ b.style_notes|length + b.style_more }} note{{ 's' if b.style_notes|length + b.style_more != 1 }}</span></summary>
+        <ul>
+          {% for note in b.style_notes %}<li>{{ note }}</li>{% endfor %}
+          {% if b.style_more %}<li>Style check: {{ b.style_more }} more notes. Fix the ones above and save again to see them.</li>{% endif %}
+        </ul>
+        <p class="caption">Notes only. Your text is saved as you wrote it. Change what applies and save again.</p>
+      </details>
+      {% endif %}
+
+      <div class="admin-block-foot">
+        <p class="caption">{% if b.edited %}Last edited by {{ b.updated_by_name or 'a former staff member' }}, {{ stamp(b.updated_at) }}{% elif b.is_default %}Default text{% else %}Updated by a site upgrade{% endif %}</p>
+        <div class="btn-row">
+          {% if not b.is_default %}
+          <button type="submit" class="btn btn--ghost btn--sm" name="_action" value="reset:{{ b.key }}" data-confirm="Put back the default for &quot;{{ b.label }}&quot;? The current version is replaced." data-confirm-title="Reset to default?" data-confirm-ok="Reset">Reset to default</button>
+          {% endif %}
+          {% if b.type == 'image' and b.value %}
+          <button type="submit" class="btn btn--ghost btn--sm" name="_action" value="clear:{{ b.key }}" data-confirm="Remove this image? The page shows brand artwork instead." data-confirm-ok="Remove">Remove image</button>
+          {% endif %}
+          <button type="submit" class="btn btn--green btn--sm" name="_action" value="save:{{ b.key }}">Save<span class="visually-hidden"> {{ b.label }}</span></button>
+        </div>
+      </div>
+    </div>
+{%- endmacro %}
+
+{% block caption %}
+<p class="caption">Every heading, paragraph, list, link, and image on the public pages. Pick a page, change the text, save. Your change is live at once.</p>
+{% endblock %}
+{% block actions %}
+  {% if group and group.url and not q %}<a class="btn btn--outline-purple" href="{{ group.url }}" target="_blank" rel="noopener" data-prefetch="off">{{ icon('external') }} {% if group.site_wide %}View the site{% else %}View {{ sub.name if sub and sub.name != 'Overview' else group.title }} on the site{% endif %}<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
+{% endblock %}
+
+{% block admin %}
+<div class="admin-toolbar">
+  <form class="admin-filters" method="get" action="{{ url_for('admin_content.index') }}" role="search">
+    <div class="field field--search">
+      <label for="content-q">Find text on any page</label>
+      <div class="input-group">
+        <input id="content-q" type="search" name="q" value="{{ q }}" placeholder="Search all pages"{% if not q %} data-live-filter="#blocks"{% endif %} aria-describedby="content-q-hint">
+        <button class="btn btn--outline-purple" type="submit">{{ icon('search') }} Search all</button>
+      </div>
+      <p class="field-hint" id="content-q-hint">{% if q %}These are the matches from every page. Change the words and press Search all to look again.{% else %}Typing filters this page. Search all looks through every page.{% endif %}</p>
+    </div>
+    {% if group %}<input type="hidden" name="from" value="{{ group.slug }}">{% endif %}
+  </form>
+</div>
+
+<form class="admin-filters admin-group-picker hide-from-md" method="get" action="{{ url_for('admin_content.index') }}">
+  <div class="field">
+    <label for="group-pick">Page to edit</label>
+    <div class="input-group">
+      <select id="group-pick" name="group" data-submit-on-change>
+        {% for g in groups %}<option value="{{ g.slug }}"{% if group and g.name == group.name %} selected{% endif %}>{{ g.title }} ({{ g.count }})</option>{% endfor %}
+      </select>
+      <button class="btn btn--outline-purple" type="submit">Open</button>
+    </div>
+  </div>
+</form>
+<nav class="admin-groups hide-until-md" aria-label="Pages you can edit">
+  <ul class="cluster">
+    {% for g in groups %}
+    <li><a class="chip-filter" href="{{ url_for('admin_content.index', group=g.slug) }}"{% if group and g.name == group.name and not q %} aria-current="page"{% endif %}>{{ g.title }} <span class="admin-badge">{{ g.count }}</span>{% if hidden_counts and hidden_counts.get(g.name) %} <span class="chip chip--soon" title="Features not published yet">{{ hidden_counts.get(g.name) }} off<span class="visually-hidden"> (not published yet)</span></span>{% endif %}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+{% if subpages|length > 1 %}
+<nav class="admin-subtabs" aria-labelledby="subtabs-label">
+  <p class="label" id="subtabs-label">Pages in {{ group.title }}</p>
+  <ul class="cluster">
+    {% for t in subpages %}
+    <li><a class="chip-filter" href="{{ url_for('admin_content.index', group=group.slug, sub=(t.slug if not loop.first else None)) }}"{% if sub and t.name == sub.name %} aria-current="page"{% endif %}>{{ t.name }} <span class="admin-badge">{{ t.count }}</span></a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+
+{#- Hidden-until-ready features whose switch lives in this group and is still off (app/hidden_features.py). -#}
+{% if hidden_off %}
+<div class="callout callout--gold admin-hidden-banner" role="note" id="not-published">
+  <h2 class="callout-title">Not published yet: {{ hidden_off|length }}&nbsp;switch{{ 'es' if hidden_off|length != 1 }} on this page {{ 'are' if hidden_off|length != 1 else 'is' }} off</h2>
+  <p>Visitors cannot see these features until you switch them on. Signed-in staff can preview them. Switch one on only when its text is final, or when the Board has decided.</p>
+  <ul>
+    {% for f in hidden_off %}
+    {#- no-break spaces keep "Preview" on the line with the switch's last word, never alone on a line; the note is a
+        block of its own under the link (staff.css), so it needs no line break -#}
+    <li><a href="{{ f.toggle_url }}">{{ f.block_label or f.label }}</a>{% if f.preview_url %}&nbsp;<span aria-hidden="true">&middot;</span>&nbsp;<a href="{{ f.preview_url }}" data-prefetch="off">Preview<span class="visually-hidden"> {{ f.label }}</span></a>{% endif %}{% if f.note %}<span class="caption">{{ f.note }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% if hidden_off|selectattr('key', 'equalto', 'emails_live')|list %}
+  <p><strong>One switch for every WRRF email address.</strong> No address delivers mail yet: each one is a proposal while WRRF moves to Google Workspace. While "WRRF email addresses are live" is off, addresses show as plain text and every email button opens the contact form. Change any address in this group at any time; switch it on only after a test message reaches each one. The safety address has its own switch.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if q %}
+<p class="admin-note">{{ items|length }} block{{ 's' if items|length != 1 }} match <strong>{{ q }}</strong>. <a href="{{ url_for('admin_content.index', group=request.args.get('from') or None) }}">Clear the search</a></p>
+{% endif %}
+
+<form method="post" action="{{ url_for('admin_content.save') }}" enctype="multipart/form-data" class="admin-content-form" id="content-form" data-unsaved-guard novalidate>
+  {{ csrf() }}
+  <input type="hidden" name="_group" value="{{ group.slug if group else '' }}">
+  <input type="hidden" name="_q" value="{{ q }}">
+  <input type="hidden" name="_sub" value="{{ sub.slug if sub else '' }}">
+  {#- First submit button = what Enter in a text field does: save, never reset or remove. -#}
+  <button type="submit" name="_action" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">Save all</button>
+  {#- focus: after a save that failed the page opens on this list (it sits below the search box and the page chips,
+      so without it the page opened at the top with the list out of sight) -#}
+  {{ error_summary(errors, focus=True) }}
+
+  {% if items %}
+  {% set main_sections = sections|rejectattr('seo')|list %}
+  {% if main_sections|length > 1 %}
+  <nav class="toc admin-jump" aria-label="Sections on this page" data-scrollspy>
+    <ol>{% for sec in main_sections %}<li><a href="#{{ sec.id }}">{{ sec.name }}</a></li>{% endfor %}</ol>
+    {% if main_sections|length > 6 %}
+    {#- the row scrolls sideways; this menu lists every section at once (closes on a pick, on Escape and outside) -#}
+    <details class="admin-jump-all" data-close-on-pick>
+      <summary>{{ icon('list', 18) }}<span>All<span class="hide-until-md"> {{ main_sections|length }} sections</span></span></summary>
+      <ul class="admin-jump-menu">{% for sec in main_sections %}<li><a href="#{{ sec.id }}">{{ sec.name }} <span class="admin-badge">{{ sec.blocks|length }}<span class="visually-hidden"> blocks</span></span></a></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </nav>
+  {% endif %}
+  <div id="blocks" class="admin-blocks" data-empty-text="Nothing on this page matches. Press Search all to look through every page.">
+    {% for sec in main_sections %}
+    <h2 class="admin-section-title" id="{{ sec.id }}" data-filter-text="{% for b in sec.blocks %}{{ sec.name }} {{ b.label }} {{ b.key }} {{ b.hint or '' }} {% endfor %}">{{ sec.name }} <span class="admin-badge">{{ sec.blocks|length }}<span class="visually-hidden"> blocks</span></span></h2>
+    {% for b in sec.blocks %}{{ block_editor(b, sec.name) }}{% endfor %}
+    {% endfor %}
+  </div>
+  {% for sec in sections if sec.seo %}
+  <details class="admin-panel admin-seo" id="{{ sec.id }}"{% if sec.open %} open{% endif %}>
+    <summary class="admin-panel-head"><h2 class="admin-panel-title">{{ sec.name }} <span class="admin-badge">{{ sec.blocks|length }}<span class="visually-hidden"> blocks</span></span></h2><span class="caption">Browser tab titles, and the text search engines and link previews show</span></summary>
+    <div class="admin-panel-body">{% for b in sec.blocks %}{{ block_editor(b, sec.name) }}{% endfor %}</div>
+  </details>
+  {% endfor %}
+  {{ savebar('Save all changes', 'Any Save button saves every change on this page.') }}
+  {% else %}
+  <div class="empty admin-empty">
+    <p class="empty-title">{% if q %}Nothing matches "{{ q }}".{% else %}This page has no editable blocks yet.{% endif %}</p>
+    <p>Try another word, or pick a page above.</p>
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

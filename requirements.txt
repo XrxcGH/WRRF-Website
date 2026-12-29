@@ -1,0 +1,15 @@
+# Runtime dependencies (Python 3.12+; developed on 3.14). Install: python -m pip install -r requirements.txt
+Flask==3.1.3          # web framework (brings Werkzeug, Jinja2, itsdangerous, MarkupSafe, click, blinker)
+Werkzeug==3.1.9
+Jinja2==3.1.6
+itsdangerous==2.2.0
+MarkupSafe==3.0.4
+blinker==1.9.0
+click==8.5.1
+colorama==0.4.6; sys_platform == "win32"
+bcrypt==5.0.0         # password hashing; verifies the Node-era $2a$ hashes
+nh3==0.3.7            # HTML sanitiser for staff-edited rich text
+Markdown==3.11.3      # Markdown blocks from the Node-era database
+pillow==13.0.0        # decodes and re-encodes uploaded images
+waitress==3.0.2       # production WSGI server (pure Python, works on Windows and Linux)
+segno==1.6.6          # QR codes for the printable flyers, drawn as inline SVG on the server (pure Python, no dependencies)

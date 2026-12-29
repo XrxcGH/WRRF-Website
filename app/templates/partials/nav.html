@@ -1,0 +1,61 @@
+{#- Primary navigation from the staff-editable list `layout_nav` (label, url, sub, section, note, divider).
+    Nine top-level items in the owner's order: Home, About, CalGames, Conference, Resources, Volunteer, Calendar,
+    Merch, Contact. A row with sub = on sits in the menu of the nearest top-level row above it; divider = on
+    starts a new group inside that menu. The footer columns are built from this same list (partials/footer.html).
+    The current page and section are marked here, on the server, with aria-current. -#}
+{% from "partials/ui.html" import icon %}
+{%- set tree = namespace(items=[]) -%}
+{%- for row in (lists.layout_nav if lists is defined and lists else []) if row.label and row.url|url_ok -%}
+  {%- if (row.sub|string|lower) in ('on', 'true', '1', 'yes') and tree.items -%}
+    {#- a menu row whose target is gone or closed is left out (Call for Presenters once every proposal deadline
+        has passed): conference_link_gone() in app/routes/conference.py -#}
+    {%- if not (conference_link_gone is defined and conference_link_gone(row.url)) -%}{%- set _ = tree.items[-1].children.append(row) -%}{%- endif -%}
+  {%- else -%}
+    {%- set _ = tree.items.append({'row': row, 'children': []}) -%}
+  {%- endif -%}
+{%- endfor -%}
+<nav class="site-nav" id="site-nav" aria-label="{{ blocks.layout_nav_label }}" data-nav>
+  <ul class="nav-list" data-nav-list>
+    {% for item in tree.items %}
+    {%- set row = item.row -%}
+    {#- a menu with ONE visible row is a wasted step (a chevron, then a single option that names the same place): the
+        top-level item is then a plain link to that row. The drop-down returns by itself when a second row shows
+        (Resources gets it back when the Document Library is switched on). -#}
+    {%- set solo = item.children[0] if item.children|length == 1 else none -%}
+    {%- set link_url = solo.url if solo else row.url -%}
+    {%- set path = (link_url.split('#')[0].rstrip('/') or '/') -%}
+    {%- set is_page = (path == here and '#' not in link_url) -%}
+    {%- set is_home = (row.section == 'home' or path == '/') -%}
+    {%- set in_section = namespace(on=((row.section and section and row.section == section) or (row.section == 'home' and here == '/'))) -%}
+    {%- for child in item.children if (child.url.split('#')[0].rstrip('/') or '/') == here -%}{%- set in_section.on = true -%}{%- endfor -%}
+    {% if item.children|length > 1 %}
+    <li class="nav-item has-menu{% if in_section.on %} is-current{% endif %}" data-nav-item>
+      <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-controls="nav-menu-{{ loop.index }}" data-nav-trigger>
+        <span>{{ row.label }}{% if in_section.on %}<span class="visually-hidden"> ({{ blocks.layout_current_section }})</span>{% endif %}</span>
+        {{ icon('chevron-down', 16, 'nav-chevron') }}
+      </button>
+      <div class="nav-menu" id="nav-menu-{{ loop.index }}" data-nav-menu>
+        <ul>
+          {% for child in item.children %}
+          {%- set cpath = (child.url.split('#')[0].rstrip('/') or '/') -%}
+          <li{% if (child.divider|string|lower) in ('on', 'true', '1', 'yes') and not loop.first %} class="nav-menu-divider"{% endif %}><a class="nav-menu-link" href="{{ child.url }}"{% if cpath == here and '#' not in child.url %} aria-current="page"{% endif %}>{{ child.label }}{% if child.note %}<span class="nav-menu-note">{{ child.note }}</span>{% endif %}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </li>
+    {% elif is_home %}
+    <li class="nav-item nav-item--home" data-nav-item>
+      <a class="nav-link" href="{{ row.url }}"{% if is_page %} aria-current="page"{% endif %}><span class="nav-home">{{ icon('home', 20, 'nav-home-icon') }}<span class="nav-home-text">{{ row.label }}</span></span></a>
+    </li>
+    {% else %}
+    <li class="nav-item{% if in_section.on and not is_page %} is-current{% endif %}" data-nav-item>
+      <a class="nav-link" href="{{ link_url }}"{% if is_page %} aria-current="page"{% endif %}><span>{{ row.label }}</span></a>
+    </li>
+    {% endif %}
+    {% endfor %}
+    <li class="nav-indicator" aria-hidden="true" role="presentation"></li>
+  </ul>
+  <div class="nav-extra">
+    <a class="btn btn--gold btn--block" href="/search" data-search-open data-prefetch="off">{{ icon('search') }} {{ blocks.layout_search_button }}</a>
+  </div>
+</nav>

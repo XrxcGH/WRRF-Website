@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{#- Interns (sub-page of About). Data: leads, others. Interns never show an email address. Copy from blocks. -#}
+{% from "partials/ui.html" import icon, icon_tile, media with context %}
+{% from "pages/_about_parts.html" import about_head, about_subnav, people_block, icon_cards with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/about.css') }}">{% endblock %}
+{% block content %}
+{{ about_head('interns', 'hero-interns', [(blocks.about_crumb_home, '/'), (blocks.about_crumb_about, url_for('about.index')), (blocks.interns_title, none)]) }}
+{{ about_subnav() }}
+
+{#- The roster band exists only while there are interns to show; an empty roster is one short line in the next band. -#}
+{%- set has_roster = leads or others %}
+{%- if has_roster %}
+<section class="band band--white about-roster" id="interns">
+  <div class="container">
+    <h2 class="visually-hidden">{{ blocks.interns_list_title }}</h2>
+    {{ people_block(leads, others) }}
+  </div>
+</section>
+{%- endif %}
+
+{%- if lists.interns_perks %}
+<section class="band band--fog about-perks" id="perks">
+  <div class="container">
+    <div class="split split--7-5 split--center about-perks-split">
+      <div>
+        <header class="section-head">
+          <h2>{{ blocks.interns_perks_title }}</h2>
+          {%- if not has_roster and blocks.interns_empty_title %}
+          <p class="about-roster-note">{{ icon('users', 18) }} {{ blocks.interns_empty_title }}</p>
+          {%- if current_user %}<p class="staff-hint">Staff: <a href="{{ url_for('admin_people.new', kind='intern') }}">add an intern</a> under People in the staff area.</p>{% endif %}
+          {%- endif %}
+        </header>
+        {{ icon_cards(lists.interns_perks) }}
+        {%- if blocks.interns_note %}<p class="about-note caption">{{ icon('info', 18) }} {{ blocks.interns_note }}</p>{% endif %}
+      </div>
+      <div class="about-perks-art">
+        {{ media('interns_perks_image', 'card-10', 'about-perks-img', frame='1x1 plate') }}
+      </div>
+    </div>
+  </div>
+</section>
+{%- endif %}
+
+<section class="band band--purple band--facets about-apply" id="apply">
+  <div class="container container--narrow about-apply-inner" data-stagger>
+    {#- a decorative plate above the heading, so the closing band is never words alone -#}
+    {{ icon_tile('graduation', 'white', 'lg', 'icon-tile--round about-apply-icon') }}
+    <h2 class="rule">{{ blocks.interns_cta_title }}</h2>
+    <p class="lead">{{ blocks.interns_cta_text }}</p>
+    {%- if lists.interns_cta_actions %}
+    <div class="btn-row about-apply-actions">
+      {%- for a in lists.interns_cta_actions if a.label and (a.url|url_ok) %}
+      <a class="btn {{ 'btn--gold btn--arrow' if loop.first else 'btn--outline' }}" href="{{ a.url|url_ok }}">{{ a.label }}</a>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{% endblock %}

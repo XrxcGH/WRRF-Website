@@ -1,0 +1,124 @@
+/* WRRF: public pages the staff area builds. Custom pages (/p/<slug>, pages/custom-page.html) and the error pages
+   (errors/error.html). Loaded only by those templates. Tokens and components come from styles.css. */
+
+/* 1. Custom pages ----------------------------------------------------------------------------------------- */
+/* The page head sits in the standard container, so its breadcrumb and title start under the header logo, in line
+   with the footer and with the head of every other page (in the narrow container below they started 104px to the
+   right of the logo at 1440px wide and 365px at 2560px). This container holds the text and its rail only, as on
+   the Privacy Policy, whose head is full width over a narrower body. From 1100px (where the aside sits beside the
+   text) it is exactly as wide as what it holds: the text at its reading measure, one gap, and the aside rail. A
+   wider container left the surplus as an empty channel between the text and the rail (about 340px at 1440px
+   wide); now the group is centered and the side margins take it. The two custom properties repeat the rail
+   widths of .with-aside in styles.css. */
+.custom-page-container { width: min(100% - 2 * var(--gutter), var(--container), 1440px); }
+@media (min-width: 1100px) {
+  .custom-page-container { --custom-rail: clamp(300px, 24vw, 380px); --custom-gap: clamp(var(--space-6), 4vw, var(--space-8));
+    width: min(100% - 2 * var(--gutter), var(--container), calc(var(--measure) + var(--custom-gap) + var(--custom-rail))); }
+  /* A rail that holds only the contents list: the shared layout pins the list, 18rem wide, to the far edge of a
+     rail that is up to 480px wide, so the unused part of the rail (58px at 1440px, 192px at 2560px) widened the
+     empty channel between the text and the list. The rail is then exactly as wide as the list, the container
+     shrinks with it, and the list sits one gap from the text column. */
+  .custom-page-container:has(.with-aside-side > .toc:only-child) { --custom-rail: 18rem; }
+  .custom-page-container .with-aside:has(> .with-aside-side > .toc:only-child) { grid-template-columns: minmax(0, calc(var(--measure) + 2ch)) var(--custom-rail); }
+  /* a page with nothing beside its text (no sections list, no other page, no closing action) centers the text */
+  .custom-page-container > .custom-page-prose { margin-inline: auto; }
+}
+@media (min-width: 1920px) { .custom-page-container { --custom-rail: clamp(380px, 22vw, 480px); } }
+/* The draft notice (signed-in staff only): where it wraps, the lines break evenly and the edit link stays whole (at
+   390 and 768px the link broke after "Edit this" and left "page" alone on the last line). */
+.custom-page-draft p { text-wrap: balance; }
+.custom-page-draft-edit { white-space: nowrap; }
+/* A long title steps down (the template marks it by its length): over 32 characters one step, over 56 the size of
+   a section heading, and its lines break evenly, so an 80 character title is three lines beside the picture, not
+   five lines of the largest type. */
+.custom-page-head h1 { text-wrap: balance; }
+/* Staff may type a long title: its crumb wraps under itself instead of being cut with an ellipsis (tile rule R4:
+   nothing cut off), and "Home" stays level with its first line. */
+.custom-page-head .breadcrumb ol { align-items: baseline; }
+.custom-page-head .breadcrumb li:last-child > [aria-current] { overflow: visible; text-overflow: clip; white-space: normal; }
+.custom-page-head .custom-page-title--long { font-size: clamp(1.875rem, 1.35rem + 2.1vw, 3.75rem); }
+.custom-page-head .custom-page-title--xlong { font-size: var(--fs-h2); line-height: var(--lh-head); }
+/* and a long title takes a wider share of the head than the picture beside it */
+@media (min-width: 900px) { .custom-page-head .page-head-inner:has(.custom-page-title) { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
+.custom-page-head .page-head-inner { align-items: center; }
+.custom-page-art { justify-self: end; width: 100%; max-width: 560px; }
+.custom-page-art .media { width: 100%; height: auto; }
+@media (max-width: 899.98px) {
+  .custom-page-art { justify-self: start; max-width: 420px; }
+}
+@media (max-width: 599.98px) {
+  .custom-page-head .page-head-inner { gap: var(--space-4); }
+  .custom-page-art { max-width: 300px; }
+}
+
+/* The text: full measure beside the aside; tables may use the whole text column. */
+.custom-page-prose table { margin-block: var(--space-4); }
+.custom-page-prose > h2:first-child { margin-top: 0; }
+/* staff type the text. It is running text, so it wraps greedily like all running text on the site (tile rule R3 and
+   the wrapping policy in styles.css): every line runs to the edge of the text column and breaks only where the next
+   word no longer fits. A short last line is accepted; an early break is not. */
+/* "More From WRRF": the page titles were stacked with no gap, so a title that wraps to two or three lines ran into
+   the next one and the list read as one paragraph. Each title keeps 12px from the next; a long one fills the card's
+   line and wraps at its edge (the card is a tile: tile rule R3). */
+.custom-page-body .link-list { display: grid; gap: var(--space-3); }
+.custom-page-toc-title { margin: 0 0 var(--space-2); padding-inline: 14px; color: var(--green); }
+@media (max-width: 1099.98px) {
+  /* beside the taller "More From WRRF" card the list is stretched to the same height: its lines stay together at
+     the top (they used to spread out, which left a 70px hole between the label and the first link at 768px) */
+  .custom-page-toc { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: var(--space-1) var(--space-2); }
+  .custom-page-toc-title { margin: 0; }
+}
+
+/* Closing band and its aside twin: icon, heading, one line and one button, centred. The band is the same band as
+   the one that closes the Privacy Policy (privacy.css): an upright green h2, one line, and the button 24px under
+   it. The line may run to 60ch so the default sentence stays on one line in the band from 768px up; when it has
+   to wrap it breaks evenly. The button keeps 24px from the text (the 12px grid gap plus 12px). */
+.custom-page-cta-inner, .custom-page-cta-card { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+.custom-page-cta-inner > *, .custom-page-cta-card > * { margin: 0; }
+.custom-page-cta-inner p, .custom-page-cta-card p { max-width: 60ch; text-wrap: balance; }
+/* in the aside the card is a tile: its line fills the card and wraps at the edge */
+.custom-page-cta-card p { max-width: none; text-wrap: wrap; }
+.custom-page-cta-actions { justify-content: center; margin-top: var(--space-3); }
+/* Below 1100px the aside stacks above the text, which is right for a contents list and wrong for the closing
+   action: "Questions about this page?" sat above the first paragraph on phones and tablets. An aside that holds
+   only that card keeps its place after the text. */
+@media (max-width: 1099.98px) { .custom-page-body .with-aside-side:has(> .custom-page-cta-card:only-child) { order: 0; } }
+
+/* 2. Error pages ------------------------------------------------------------------------------------------- */
+/* The head is a split: the message and actions beside an art panel that carries the error number on the
+   network artwork, both centred on one line. Below 900px the panel becomes a short strip under the text. */
+.error-head .page-head-inner { align-items: center; }
+.error-art { position: relative; display: grid; place-items: center; justify-self: end; width: 100%; max-width: 560px;
+  aspect-ratio: 3 / 2; border-radius: var(--radius-lg); overflow: hidden; isolation: isolate;
+  background: rgb(var(--white-rgb) / 0.04); box-shadow: inset 0 0 0 1px rgb(var(--white-rgb) / 0.12); }
+.error-art .media { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+.error-code { margin: 0; display: grid; justify-items: center; gap: 2px; padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius); background: rgb(var(--night-rgb) / 0.82); box-shadow: var(--shadow-2);
+  clip-path: polygon(0 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, 0 100%); }
+.error-code-number { font-size: clamp(3.5rem, 2rem + 5vw, 7.5rem); font-weight: 800; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; }
+.error-code-label { font-size: var(--fs-sm); font-weight: 600; color: rgb(var(--white-rgb) / 0.9); }
+@media (max-width: 899.98px) {
+  /* stacked: the message has the whole text column, so its one line is not cut short at the 56ch page-head cap */
+  .error-head .page-head-summary { max-width: var(--measure); }
+  .error-art { justify-self: stretch; max-width: none; aspect-ratio: auto; min-height: 140px; }
+  .error-code { padding: var(--space-2) var(--space-4); }
+}
+@media (max-width: 599.98px) {
+  .error-art { min-height: 116px; }
+}
+
+/* "Where to next?": a centered tile row on the fluid engine. A link card promises its one-line note 28ch (the chrome
+   is the compact card padding), so five links sit in one row only where five such cards fit, else 3 + 2, and so on */
+.error-help-grid { --tile-text: 28ch; --tile-chrome: calc(2 * clamp(14px, 1.1vw, 20px)); --tile-max-cols: 5; }
+.error-search-band .field--search { margin: 0; }
+.error-search-band label { text-align: center; }
+.error-help .section-head { text-align: center; }
+.error-help .card { text-align: center; align-items: center; }
+.error-help .card > .icon-tile { margin-inline: auto; }
+
+/* A short error page on a tall screen. The page is a column and main takes the height left above the footer
+   (styles.css), but its bands kept their own height, so a white strip showed between the last band (the fog
+   "Where to next?") and the footer: 84px at 2560 by 1440. On these pages main is a column too and its last band
+   takes what is left, so the fog runs down to the footer. A page taller than the screen is unchanged. */
+main:has(> .error-head) { display: flex; flex-direction: column; }
+main:has(> .error-head) > :last-child { flex: 1 0 auto; }

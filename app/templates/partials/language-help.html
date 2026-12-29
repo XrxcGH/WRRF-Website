@@ -1,0 +1,44 @@
+{#- Language help (app/content/language.py). English stays first; this is the EASY layer, not a translation.
+    Include at the page bottom:  {% include "partials/language-help.html" %}
+      compact (default): one quiet, centered line, "Need this page in another language?" with a link to the contact
+        form carrying the topic and the current page (/contact?topic=language&page=/calgames). The browser translation tip
+        stays on the Contact page (the link's destination) so the line costs about nine words. Nothing is stored:
+        no cookie, no session.
+      full ({% with language_full=true %}): used on Contact. A short band with the note, a button, the list of
+        languages WRRF can help with (printed only when staff have added at least one) and the same tip.
+    Everything is hidden when the toggle "language_help_show" is off. The language names carry their own lang
+    attribute so screen readers pronounce them correctly. -#}
+{% from "partials/ui.html" import icon, icon_tile with context %}
+{%- if blocks.language_help_show == 'on' -%}
+{%- set _lh_page = (request.path.rstrip('/') or '/') if request is defined and request else '/' -%}
+{%- set _lh_href = '/contact?' ~ ({'topic': 'language', 'page': _lh_page}|urlencode) ~ '#message' -%}
+{%- set _lh_langs = (lists.language_list or [])|selectattr('language')|list if lists is defined and lists else [] -%}
+{%- if language_full is defined and language_full -%}
+<section class="band band--lavender band--tight language-help language-help--full" id="language" aria-labelledby="language-title">
+  <div class="container container--narrow stack" data-stagger>
+    <p class="text-center language-help-icon">{{ icon_tile('globe', 'purple', 'lg', 'icon-tile--round') }}</p>
+    <h2 id="language-title" class="text-center language-help-title">{{ blocks.language_note_title }}</h2>
+    <p class="text-center">{{ blocks.language_note_text }}</p>
+    {%- if _lh_langs %}
+    <p class="caption text-center">{{ blocks.language_list_title }}</p>
+    <dl class="facts facts--card language-help-list">
+      {%- for l in _lh_langs %}
+      {%- set _c = (l.code or '')|trim|lower %}
+      {%- set _native = l.native and l.native != l.language %}
+      <div><dt>{{ l.language }}</dt><dd>{% if _native %}<span{% if _c and _c.replace('-', '').isalnum() and _c|length <= 12 %} lang="{{ _c }}"{% endif %}>{{ l.native }}</span>{% if l.note %}. {% endif %}{% endif %}{{ l.note }}</dd></div>
+      {%- endfor %}
+    </dl>
+    {%- endif %}
+    <p class="text-center language-help-action"><a class="btn btn--outline-purple" href="/contact?topic=language#message">{{ icon('mail', 18) }}{{ blocks.language_note_button }}</a></p>
+    {#- a hyphenated word ("built-in") stays on one line: the balanced caption would otherwise break right after the hyphen -#}
+    {%- if blocks.language_browser_hint %}<p class="caption text-center">{% for w in (blocks.language_browser_hint|string).split(' ') %}{% if '-' in w %}<span class="nowrap">{{ w }}</span>{% else %}{{ w }}{% endif %}{% if not loop.last %} {% endif %}{% endfor %}</p>{% endif %}
+  </div>
+</section>
+{%- else -%}
+<div class="band band--white band--tight language-help">
+  <div class="container text-center">
+    <p class="caption language-help-line">{{ icon('globe', 18) }} {{ blocks.language_page_prompt }} <a href="{{ _lh_href }}">{{ blocks.language_page_link }}</a></p>
+  </div>
+</div>
+{%- endif -%}
+{%- endif -%}

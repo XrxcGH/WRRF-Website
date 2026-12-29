@@ -1,0 +1,23 @@
+{#- Staff bar: only for signed-in staff. On a public page it starts with "Edit This Page", which opens the Website
+    Content group (and tab) that holds the page's text (staff_edit_url, app/views.py); the Board and Interns pages
+    also link to the People list, where their cards are edited. -#}
+{% from "partials/ui.html" import icon %}
+{% if current_user is defined and current_user %}
+{%- set _here = here if here is defined else '/' -%}
+{%- set _edit = staff_edit_url(_here, page_slug if page_slug is defined else '') if staff_edit_url is defined else '' -%}
+<div class="staffbar">
+  <div class="container staffbar-inner">
+    <p class="staffbar-who">{{ icon('lock', 16) }} <span>{{ blocks.layout_staffbar_label }} <strong>{{ current_user.name or current_user.email }}</strong></span></p>
+    <div class="staffbar-links">
+      {% if _edit and blocks.layout_staffbar_edit %}<a class="staffbar-edit" href="{{ _edit }}">{{ icon('edit', 16) }} {{ blocks.layout_staffbar_edit }}</a>{% endif %}
+      {% if _here in ('/board', '/interns') and blocks.layout_staffbar_people %}<a href="/staff/people">{{ blocks.layout_staffbar_people }}</a>{% endif %}
+      <a href="/staff"{% if here == '/staff' %} aria-current="page"{% endif %}>{{ blocks.layout_staffbar_dashboard }}</a>
+      <a href="/staff/account"{% if here == '/staff/account' %} aria-current="page"{% endif %}>{{ blocks.layout_staffbar_account }}</a>
+      <form method="post" action="/staff/logout" class="inline-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button type="submit" class="linklike">{{ blocks.layout_staffbar_logout }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}

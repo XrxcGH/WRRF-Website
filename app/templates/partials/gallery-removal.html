@@ -1,0 +1,8 @@
+{#- One centered line under every public photo gallery: anyone may ask WRRF to remove a photo of themselves or their
+    child (Media Consent and Opt-Out Procedure, SOP-007, section 4). The link opens the Contact form with the
+    "Media or photo removal" topic picked. A removal time shows only once the Board sets one (gallery_removal_promise).
+    Copy: app/content/cms.py (Global group, keys gallery_removal_*). Include right after the gallery grid. -#}
+{%- set _href = blocks.gallery_removal_url|url_ok -%}
+{% if blocks.gallery_removal_link and _href %}
+<p class="caption text-center gallery-removal">{% if blocks.gallery_removal_text %}{{ blocks.gallery_removal_text }} {% endif %}<a href="{{ _href }}">{{ blocks.gallery_removal_link }}</a>.{% if blocks.gallery_removal_promise %} {{ blocks.gallery_removal_promise }}{% endif %}</p>
+{% endif %}

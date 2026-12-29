@@ -1,0 +1,117 @@
+/* Search results page. Only what the design system cannot do; every class is prefixed search-. Tokens only. */
+
+/* ---------------------------------------------------------------- head with the search box */
+.search-head-inner { display: grid; gap: 0; justify-items: start; }
+.search-head-inner > * { margin: 0; }
+.search-head .breadcrumb { margin-bottom: var(--space-3); }
+.search-head h1 { margin-bottom: 0.15em; }
+.search-head .page-head-summary { margin-bottom: var(--space-5); }
+.search-page-form { display: flex; align-items: center; gap: var(--space-3); width: min(100%, 820px); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow-3); border-bottom: 5px solid var(--gold); }
+.search-page-form { --ring: var(--purple); }
+.search-page-form > .icon { flex: none; color: var(--purple); }
+.search-page-form input[type="search"] { flex: 1; min-width: 0; height: 52px; border: 0; background: none; color: var(--ink); font-size: var(--fs-lg); font-weight: 500; outline-offset: 2px; border-radius: var(--radius-sm); }
+.search-page-form input[type="search"]::placeholder { color: var(--slate); opacity: 1; font-weight: 400; }
+.search-page-form input[type="search"]::-webkit-search-cancel-button { appearance: none; }
+.search-page-form .btn { flex: none; }
+@media (max-width: 519.98px) { .search-chips .chip-filter { padding-inline: var(--space-3); } }
+@media (max-width: 479.98px) { .search-page-form { padding-inline-start: var(--space-3); } .search-page-form > .icon { display: none; } }
+/* the narrowest phones: the field keeps room for its whole placeholder ("Search WRRF" was cut to "Search WRF" at 320, */
+/* where the hidden clear button still holds its place) */
+@media (max-width: 359.98px) { .search-page-form { gap: var(--space-2); } .search-page-form input[type="search"] { padding-inline: var(--space-2); font-size: var(--fs-base); } }
+/* phones: the art becomes a small mark in the top end corner, beside the breadcrumb and title, so no stroke of it
+   crosses the title or the summary line */
+@media (max-width: 599.98px) { .search-head > .search-head-art { inset-block: var(--space-4) auto; inset-inline-end: calc(-1 * var(--space-3)); width: min(46%, 190px); height: auto; } }
+
+/* ---------------------------------------------------------------- type chips */
+.search-chips { margin: 0 0 var(--space-5); }
+.search-chips .chip-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3) var(--space-2); }
+.search-chip-count { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; padding-inline: 6px; border-radius: var(--radius-pill); background: var(--lavender); color: var(--purple); font-size: var(--fs-xs); font-weight: 700; }
+.chip-filter[aria-pressed="true"] .search-chip-count { background: var(--gold); color: var(--ink); }
+
+/* ---------------------------------------------------------------- results */
+/* A row on the fluid tile engine (class="result-list search-page-results tiles", styles.css): one, two, or three
+   results across by the width of the container; no pixel minimum and no breakpoint. --tile-text is the text column a
+   result promises beside its icon (a title, and a short snippet on one line); the chrome is the padding, the icon tile,
+   and the gap between icon and text. The results in a row stretch to share it, and a lone last result takes the row.
+   Two classes: the base .result-list (a one-column grid) comes after the engine in styles.css. */
+.result-list.tiles { display: flex; --grid-gap: var(--space-3); gap: var(--grid-gap); --tile-text: 44ch; --tile-chrome: calc(2 * clamp(14px, 1.4vw, 22px) + clamp(44px, 3.4vw, 64px) + var(--space-4)); --tile-max-cols: 3; }
+.result-list { margin: 0; padding: 0; list-style: none; }
+.search-result { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-4); margin: 0; padding: clamp(14px, 1.4vw, 22px); border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--white); transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out); }
+.search-result:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: var(--line-strong); }
+/* the whole tile is the link, so the tile answers the keyboard the way it answers the pointer: it lifts, and its icon
+   tips like the icon of every card on the site */
+.search-result:focus-within { box-shadow: var(--shadow-2); border-color: var(--line-strong); }
+@media (prefers-reduced-motion: no-preference) {
+  .search-result:focus-within { transform: translateY(-3px); }
+  .search-result:hover > .icon-tile, .search-result:focus-within > .icon-tile { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+}
+.search-result.is-filter-in { animation: panel-in var(--dur) var(--ease-out); }
+.search-result > .icon-tile { align-self: center; }
+.search-result-body { min-width: 0; }
+.search-result-body > * { margin: 0; }
+.result-type { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: 2px; color: var(--green); }
+.result-type > :first-child { display: inline-flex; align-items: center; gap: var(--space-2); }
+.result-title { font-size: var(--fs-h3); font-style: normal; font-weight: 700; line-height: 1.2; }
+.result-title a { color: var(--purple); text-decoration: none; }
+.result-title a::after { content: ""; position: absolute; inset: 0; }
+.result-title a:hover { text-decoration: underline; }
+.result-snippet { margin-top: var(--space-1); color: var(--ink); }
+/* the highlight keeps its breathing room without pushing the next character away (no space before a comma) */
+.result-title mark, .result-snippet mark { padding-inline: 0.15em; margin-inline: -0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* in a title only the background marks the match: the words keep the title color, so a title never reads two-toned */
+.result-title mark { color: inherit; }
+.search-result-url { font-size: var(--fs-sm); font-style: italic; font-weight: 400; text-transform: none; color: var(--slate); overflow-wrap: anywhere; text-align: end; }
+
+/* ---------------------------------------------------------------- states: intro, nothing found, too short, error */
+/* the column is measured in characters, so it grows with the type: three quick-link cards across keep their one line */
+/* of text at 1920 and 2560, where a fixed 960px left 240px of text and broke "Dates, rules, and registration" in two */
+.search-state { display: grid; justify-items: center; gap: var(--space-4); max-width: min(100%, 110ch); margin-inline: auto; text-align: center; }
+.search-state > * { margin: 0; }
+.search-state h2 { font-size: var(--fs-h2); overflow-wrap: anywhere; }
+.search-state-line { font-size: var(--fs-lg); font-weight: 600; }
+.search-partial { margin: 0 0 var(--space-4); font-weight: 600; }
+.search-state--error h2 { color: var(--ember-text); }
+.search-suggest, .search-links { display: grid; justify-items: center; gap: var(--space-3); width: 100%; }
+/* a group label sits close to its own group (12px) and clear of the group above (24px state gap plus 16px) */
+.search-state > .search-suggest, .search-state > .search-links { margin-top: var(--space-4); }
+.search-suggest-title, .search-state .search-suggest-title { margin: 0; font-size: var(--fs-h4); font-style: normal; color: var(--green); }
+/* the chips flow like words on a centered, balanced line: one row where they all fit (desktop), equal rows where they */
+/* do not (three and three on tablets, two per row on phones), never five and one. A fixed 26rem cap broke six chips */
+/* into three rows of two at 2560, where the type is larger. Rows sit 12px apart. */
+ul.search-suggest-list { display: block; max-width: 100%; margin: calc(var(--space-3) / -2) auto; padding: 0; list-style: none; text-align: center; text-wrap: balance; }
+ul.search-suggest-list > li { display: inline-block; vertical-align: top; margin: calc(var(--space-3) / 2) calc(var(--space-1) / 2); }
+.search-suggest-list .chip-filter .icon { flex: none; }
+/* The quick links are a row on the fluid tile engine: three across, two across, or stacked by the width of their own */
+/* box (search-links, a query container), never of the viewport. --tile-text keeps "Dates, rules, and registration" on */
+/* one line in every card; the chrome is the card padding. */
+.search-links { container: search-links / inline-size; }
+.search-links-grid { width: 100%; text-align: start; --tile-text: 22ch; --tile-chrome: calc(2 * var(--pad-card)); }
+/* Stacked: one card per row, the icon beside the title and its line (six short rows are also shorter than three tall */
+/* ones). This is the state in which two cards no longer fit the box, so the query repeats the engine's own sum for */
+/* two columns: two tiles of --tile-text (22ch) with their padding (--pad-card each side) and one gap (--grid-gap). */
+@container search-links (width < calc(44ch + 4 * clamp(18px, 1.7vw, 30px) + clamp(14px, 1.6vw, 28px))) {
+  .search-links-grid { --tile-max-cols: 1; --grid-gap: var(--space-3); }
+  .search-link-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--space-3); }
+  .search-link-card > .icon-tile { grid-row: 1 / span 2; }
+}
+.search-link-card { gap: var(--space-2); }
+.search-link-card .icon-tile { margin: 0; }
+.search-link-card .card-title { margin: 0; }
+/* the whole card is the link (and far taller than 44px), so the title keeps its own line height on touch screens */
+.search-link-card .card-link { min-height: 0; }
+.search-link-card p { margin: 0; }
+.search-state--intro { padding-block: var(--space-4); }
+
+/* ---------------------------------------------------------------- loading: CSS only, shown while the form is submitting */
+.search-loading { display: none; max-width: 1000px; margin-inline: auto; }
+.search-loading-text { margin: 0 0 var(--space-4); text-align: center; font-weight: 600; color: var(--slate); }
+.search-skeleton { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: center; margin-bottom: var(--space-3); padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-lg); }
+.search-skeleton-tile { display: block; width: 56px; height: 56px; border-radius: var(--radius); }
+.search-skeleton-lines { display: grid; gap: var(--space-2); }
+.search-skeleton-lines > .skeleton { display: block; height: 14px; border-radius: var(--radius-sm); }
+.search-skeleton-lines > .skeleton:first-child { width: 40%; height: 20px; }
+.search-skeleton-lines > .skeleton:last-child { width: 80%; }
+.is-submitting .search-loading { display: block; }
+.is-submitting .search-region { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .search-result:hover { transform: none; } .search-result.is-filter-in { animation: none; } }

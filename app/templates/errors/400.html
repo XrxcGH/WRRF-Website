@@ -1,0 +1,5 @@
+{% extends "errors/error.html" %}
+{#- 400: a malformed request or an expired form (CSRF). -#}
+{% block primary_actions %}
+  <a class="btn btn--gold btn--arrow" href="{{ url_for('home.index') }}">{{ lists.error_help_links[0].label if lists.error_help_links else 'Home' }}</a>
+{% endblock %}

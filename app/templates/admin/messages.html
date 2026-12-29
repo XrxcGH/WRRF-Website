@@ -1,0 +1,77 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import csrf, delete_button %}
+{% block caption %}<p class="caption">Messages sent through the contact form. Reply from your own email; archive a message when it is handled.</p>{% endblock %}
+{% block admin %}
+<nav class="admin-toolbar" aria-label="Message folders">
+  <div class="chip-group">
+    {% for key, label in views.items() %}
+    <a class="chip-filter" href="{{ url_for('admin_messages.index', view=key) if key != 'inbox' else url_for('admin_messages.index') }}"{% if view == key %} aria-current="page"{% endif %}>{{ label }} <span class="admin-badge">{{ counts.get(key, 0) }}</span></a>
+    {% endfor %}
+  </div>
+  <span class="admin-toolbar-spacer"></span>
+  {% if messages %}<div class="field field--search"><label for="msg-q" class="visually-hidden">Filter messages on this page</label><input id="msg-q" type="search" placeholder="Filter this page" data-live-filter="#msg-list"></div>{% endif %}
+</nav>
+
+{% if messages %}
+<ol class="admin-messages" id="msg-list" data-empty-text="No messages on this page match.">
+  {% for m in messages %}
+  <li class="admin-message{% if not m.is_read %} is-unread{% endif %}" id="msg-{{ m.id }}">
+    <article class="admin-panel">
+      <header class="admin-panel-head">
+        {#- m.title: the subject the sender typed ('' when the stored subject only repeats the topic, which the chip
+            beside it already names; admin_messages.typed_subject) -#}
+        <h2 class="admin-panel-title h4{% if not m.title %} is-untitled{% endif %}">{{ m.title or 'No subject' }}</h2>
+        <div class="admin-panel-tools">
+          {% if not m.is_read %}{{ chip('New', 'soon') }}{% endif %}
+          {% if m.is_archived %}{{ chip('Archived', 'past') }}{% endif %}
+          {% if m.topic %}{{ chip(m.topic, 'info') }}{% endif %}
+        </div>
+      </header>
+      <div class="admin-panel-body">
+        <dl class="facts facts--inline">
+          <div><dt>From</dt><dd>{{ m.name or 'Not given' }}</dd></div>
+          <div><dt>Email</dt><dd>{% if m.reply %}<a href="{{ m.reply }}">{{ m.email }}</a>{% else %}{{ m.email or 'Not given' }}{% endif %}</dd></div>
+          {% if m.team %}<div><dt>Team or School</dt><dd>{{ m.team }}</dd></div>{% endif %}
+          <div><dt>Received</dt><dd><time datetime="{{ m.created_at }}">{{ m.created_at|staff_time }}</time></dd></div>
+        </dl>
+        <div class="admin-message-text">{{ m.message|nl2br }}</div>
+      </div>
+      <footer class="admin-panel-foot admin-row-actions admin-message-actions">
+        {% if m.reply %}<a class="btn btn--purple btn--sm" href="{{ m.reply }}">{{ icon('mail', 16) }} Reply</a>{% endif %}
+        {% if m.email %}<button type="button" class="btn btn--ghost btn--sm" data-copy="{{ m.email }}" data-copy-label="Email address copied">{{ icon('copy', 16) }} Copy email</button>{% endif %}
+        <form method="post" action="{{ url_for('admin_messages.mark_unread' if m.is_read else 'admin_messages.mark_read', msg_id=m.id) }}" class="inline-form">
+          {{ csrf() }}<input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="page" value="{{ page }}">
+          <button type="submit" class="btn btn--ghost btn--sm">{{ 'Mark unread' if m.is_read else 'Mark read' }}</button>
+        </form>
+        {% if m.is_archived %}
+        <form method="post" action="{{ url_for('admin_messages.restore', msg_id=m.id) }}" class="inline-form">
+          {{ csrf() }}<input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="page" value="{{ page }}">
+          <button type="submit" class="btn btn--outline-purple btn--sm">Move to inbox</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('admin_messages.archive', msg_id=m.id) }}" class="inline-form">
+          {{ csrf() }}<input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="page" value="{{ page }}">
+          <button type="submit" class="btn btn--outline-purple btn--sm">{{ icon('check', 16) }} Archive</button>
+        </form>
+        {% endif %}
+        {% if can_delete %}
+        <form method="post" action="{{ url_for('admin_messages.delete', msg_id=m.id) }}" class="inline-form" data-confirm="Delete this message from {{ m.name or 'this sender' }} for good? Archiving keeps it." data-confirm-title="Delete message?" data-confirm-ok="Delete" data-confirm-kind="danger">
+          {{ csrf() }}<input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="page" value="{{ page }}">
+          <button type="submit" class="btn btn--danger btn--sm">{{ icon('trash', 16) }} Delete<span class="visually-hidden"> this message</span></button>
+        </form>
+        {% endif %}
+      </footer>
+    </article>
+  </li>
+  {% endfor %}
+</ol>
+{% set pagination_label = 'Message pages' %}
+{% include "partials/pagination.html" %}
+{% else %}
+<div class="empty admin-empty">
+  <p class="empty-title">{% if view == 'archived' %}Nothing archived.{% elif view == 'unread' %}You are all caught up.{% else %}The inbox is empty.{% endif %}</p>
+  <p>New contact form messages arrive here{% if view != 'inbox' %}; see the <a href="{{ url_for('admin_messages.index') }}">inbox</a>{% endif %}.</p>
+</div>
+{% endif %}
+{% endblock %}

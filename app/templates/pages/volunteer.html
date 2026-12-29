@@ -1,0 +1,328 @@
+{% extends "layout.html" %}
+{#- Volunteer: page head with art, numbers, roles in tabs, how-to-join steps, students and safety, sign-up form with aside, questions.
+    Every string comes from blocks and lists (app/content/volunteer.py). The form posts to /contact with form=volunteer. -#}
+{% from "partials/ui.html" import icon, icon_tile, media with context %}
+{% from "pages/_form_parts.html" import form_sent, form_errors_box, field_error, field_attrs with context %}
+{% from "partials/faq.html" import faq_band with context %}
+{% from "partials/join-lists.html" import join_lists with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/contact.css') }}">
+<link rel="stylesheet" href="{{ asset('css/pages/volunteer.css') }}">
+<link rel="stylesheet" href="{{ asset('css/pages/collateral.css') }}">{% endblock %}
+
+{#- One role card -#}
+{% macro role_card(r) -%}
+<article class="card vol-role">
+  <div class="vol-role-head">
+    {{ icon_tile(r.icon or 'team', 'purple') }}
+    <h3 class="card-title">{{ r.title }}</h3>
+  </div>
+  {#- Plain text: the line fills the card and breaks only at its edge (tile rule R3). Wrapping each sentence in an
+      inline block broke "Set up Thursday night and Friday." early while "Pack" still fitted on the line. -#}
+  {%- if r.text %}<p>{{ r.text }}</p>{% endif %}
+  {%- if r.time or r.ages %}
+  <p class="vol-role-chips">
+    {%- if r.time %}<span class="chip chip--info vol-chip">{{ icon('clock', 14) }}<span class="visually-hidden">{{ blocks.volunteer_role_time_label }} </span>{{ r.time }}</span>{% endif %}
+    {%- if r.ages %}<span class="chip chip--info vol-chip">{{ icon('user', 14) }}<span class="visually-hidden">{{ blocks.volunteer_role_age_label }} </span>{{ r.ages }}</span>{% endif %}
+  </p>
+  {%- endif %}
+</article>
+{%- endmacro %}
+
+{#- A hyphenated word ("one-page") stays on one line: a balanced block would otherwise break right after the hyphen -#}
+{% macro keep_hyphens(text) -%}
+{%- for w in (text|string).split(' ') %}{% if '-' in w %}<span class="nowrap">{{ w }}</span>{% else %}{{ w }}{% endif %}{% if not loop.last %} {% endif %}{% endfor -%}
+{%- endmacro %}
+
+{#- The sign-up form (used once: on its own, or inside the disclosure after a successful send). The title and the
+    sentences for a wrong field are the same before the send (main.js reads data-error-title, data-error-required and
+    data-error-format) and after it (the server prints them, linked to the fields). -#}
+{% macro signup_form() -%}
+<form class="form form-card vol-form" method="post" action="/contact#form-errors" data-validate data-error-title="{{ blocks.volunteer_form_error_title }}" id="signup-form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="form" value="volunteer">
+  <input type="hidden" name="subject" value="Volunteer interest">
+  {{ form_errors_box(blocks.volunteer_form_error_title, form_errors,
+                     ids={'name': 'v-name', 'email': 'v-email', 'topic': 'v-topic', 'message': 'v-message'},
+                     labels={'name': blocks.volunteer_form_name_label, 'email': blocks.volunteer_form_email_label,
+                             'topic': blocks.volunteer_form_topic_label, 'message': blocks.volunteer_form_message_label}) }}
+  <div class="field-row">
+    <div class="field">
+      <label for="v-name">{{ blocks.volunteer_form_name_label }} <span class="req" aria-hidden="true">*</span></label>
+      <input id="v-name" name="name" type="text" required autocomplete="name" maxlength="120" value="{{ form.name }}"{{ field_attrs(form_errors, 'name') }}>
+      {{- field_error(form_errors, 'name') }}
+    </div>
+    <div class="field">
+      <label for="v-email">{{ blocks.volunteer_form_email_label }} <span class="req" aria-hidden="true">*</span></label>
+      <input id="v-email" name="email" type="email" required autocomplete="email" maxlength="254" value="{{ form.email }}"{{ field_attrs(form_errors, 'email') }}>
+      {{- field_error(form_errors, 'email') }}
+    </div>
+  </div>
+  <div class="field">
+    <label for="v-team">{{ blocks.volunteer_form_team_label }}</label>
+    <input id="v-team" name="team" type="text" maxlength="150" autocomplete="organization" value="{{ form.team }}"{% if blocks.volunteer_form_team_hint %} aria-describedby="v-team-hint"{% endif %}>
+    {%- if blocks.volunteer_form_team_hint %}<p class="field-hint" id="v-team-hint">{{ blocks.volunteer_form_team_hint }}</p>{% endif %}
+  </div>
+  <div class="field">
+    <label for="v-topic">{{ blocks.volunteer_form_topic_label }} <span class="req" aria-hidden="true">*</span></label>
+    <select id="v-topic" name="topic" required{{ field_attrs(form_errors, 'topic', blocks.volunteer_error_topic) }}>
+      <option value="">{{ blocks.volunteer_form_topic_empty }}</option>
+      {%- for t in lists.volunteer_form_topics if t.label %}
+      <option{% if form.topic == t.label %} selected{% endif %}>{{ t.label }}</option>
+      {%- endfor %}
+    </select>
+    {{- field_error(form_errors, 'topic') }}
+  </div>
+  <div class="field">
+    <label for="v-message">{{ blocks.volunteer_form_message_label }} <span class="req" aria-hidden="true">*</span></label>
+    <textarea id="v-message" name="message" required maxlength="5000" rows="4" data-autogrow data-char-count placeholder="{{ blocks.volunteer_form_message_placeholder }}"{{ field_attrs(form_errors, 'message', blocks.volunteer_error_message) }}>{{ form.message }}</textarea>
+    {{- field_error(form_errors, 'message') }}
+  </div>
+  <div class="hp" inert><label for="v-hp">Leave this field blank</label><input id="v-hp" name="leave_blank" type="text" tabindex="-1" autocomplete="off"></div>
+  <div class="form-actions">
+    <button class="btn btn--green btn--arrow" type="submit">{{ blocks.volunteer_form_submit }}</button>
+    {%- if blocks.volunteer_form_note %}<p class="caption">{{ blocks.volunteer_form_note }}</p>{% endif %}
+  </div>
+</form>
+{%- endmacro %}
+
+{% block content %}
+{#- Was a form sent a moment ago? (the contact handler flashes a success message and redirects here) -#}
+{% set sent = namespace(message='') %}
+{% for category, message in get_flashed_messages(with_categories=true) if category == 'success' %}{% set sent.message = message %}{% endfor %}
+
+{#- 1. Page head -#}
+<section class="page-head vol-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {%- with crumbs = [(blocks.volunteer_crumb_home, '/'), (blocks.volunteer_crumb, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks.volunteer_hero_eyebrow %}<p class="eyebrow">{{ blocks.volunteer_hero_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.volunteer_hero_title }}</h1>
+      {%- if blocks.volunteer_hero_summary %}<p class="page-head-summary">{{ blocks.volunteer_hero_summary }}</p>{% endif %}
+      <div class="btn-row">
+        {%- if blocks.volunteer_hero_cta_label and blocks.volunteer_hero_cta_url|url_ok %}<a class="btn btn--gold btn--arrow" href="{{ blocks.volunteer_hero_cta_url|url_ok }}">{{ blocks.volunteer_hero_cta_label }}</a>{% endif %}
+        {%- if blocks.volunteer_hero_secondary_label and blocks.volunteer_hero_secondary_url|url_ok %}<a class="btn btn--outline" href="{{ blocks.volunteer_hero_secondary_url|url_ok }}">{{ blocks.volunteer_hero_secondary_label }}</a>{% endif %}
+        {%- if feature_on('flyer_open') and blocks.flyer_link_label %}<a class="btn btn--ghost" href="{{ url_for('collateral.volunteer_flyer') }}">{{ icon('download', 18) }} {{ blocks.flyer_link_label }}</a>{% endif %}
+      </div>
+    </div>
+    <div class="page-head-aside vol-head-aside">
+      {{ media('volunteer_hero_image', 'hero-volunteer', 'vol-hero-img', '(min-width: 900px) 40vw, 100vw', true, frame='3x2 plate') }}
+    </div>
+  </div>
+</section>
+
+{#- How many role cards the page shows: the {roles} figure in the numbers band is this count, typed nowhere -#}
+{% set role_total = namespace(n=0) %}
+{% for group in [lists.volunteer_roles_calgames, lists.volunteer_roles_conference, lists.volunteer_roles_year] %}{% for r in group if r.title %}{% set role_total.n = role_total.n + 1 %}{% endfor %}{% endfor %}
+{% set extras = volunteer_extras() %}
+
+{#- 2. Numbers (volunteer-specific figures only; WRRF-wide numbers live on About) -#}
+{% if blocks.volunteer_show_stats == 'on' and lists.volunteer_stats %}
+<section class="band band--white band--tight vol-numbers" aria-label="{{ blocks.volunteer_hero_title }}">
+  <div class="container container--narrow">
+    <div class="grid grid--min-sm stats vol-stats">
+      {%- for s in lists.volunteer_stats if s.number and s.label %}
+      {%- set figure = s.number|replace('{roles}', role_total.n|string) %}
+      {%- set plain = figure|replace(',', '')|replace('+', '') %}
+      <div class="stat stat--card">
+        <span class="stat-number"{% if plain.isdigit() %} data-count-to="{{ figure }}"{% endif %}>{{ figure }}</span>
+        <span class="stat-label">{{ s.label }}</span>
+        {%- if s.as_of %}<span class="stat-note stat-asof" data-nosearch>{{ blocks.asof_label }} {{ s.as_of }}</span>{% endif %}
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 3. Roles, one tab per kind of work -#}
+{% set tabs = [] %}
+{% for key, name, note, roles in [('calgames', blocks.volunteer_tab_calgames, blocks.volunteer_tab_calgames_note, lists.volunteer_roles_calgames),
+                                   ('conference', blocks.volunteer_tab_conference, blocks.volunteer_tab_conference_note, lists.volunteer_roles_conference),
+                                   ('year', blocks.volunteer_tab_year, blocks.volunteer_tab_year_note, lists.volunteer_roles_year)] if roles %}
+{% set _ = tabs.append((key, name, note, roles)) %}
+{% endfor %}
+{% if tabs %}
+<section class="band band--fog vol-roles" id="roles">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {%- if blocks.volunteer_roles_eyebrow %}<p class="eyebrow">{{ blocks.volunteer_roles_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.volunteer_roles_title }}</h2>
+      {%- if blocks.volunteer_roles_lead %}<p class="lead">{{ blocks.volunteer_roles_lead|rich }}</p>{% endif %}
+    </header>
+    <div class="tabs vol-tabs" data-tabs>
+      <div class="tab-list vol-tab-list" role="tablist" aria-label="{{ blocks.volunteer_roles_title }}">
+        {%- for key, name, note, roles in tabs %}
+        <button class="tab" role="tab" type="button" id="vol-tab-{{ key }}" aria-controls="roles-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ name }} <span class="vol-tab-count">{{ roles|length }}</span></button>
+        {%- endfor %}
+      </div>
+      {%- for key, name, note, roles in tabs %}
+      <div class="tab-panel vol-panel" role="tabpanel" id="roles-{{ key }}" aria-labelledby="vol-tab-{{ key }}">
+        <h3 class="vol-panel-title">{{ name }}</h3>
+        {%- if note %}<p class="vol-panel-note">{{ note }}</p>{% endif %}
+        {%- if key == 'conference' and blocks.volunteer_workshop_show == 'on' and not extras.series_over and blocks.conference_volunteer_form_url|url_ok %}
+        {#- The next Workshop Series day still ahead, read from the Conference page's list of days (typed once, there):
+            its name, weekday and date, and place, so the card never points at a day that is over. The route works it
+            out with the site clock (extras.series_next, app/routes/volunteer.py), the way the Conference page does; a
+            row whose date is not a real date is left out. -#}
+        <article class="card card--accent-gold vol-series">
+          {{ icon_tile('mic', 'gold') }}
+          <div class="vol-series-body">
+            <h3 class="card-title">{{ blocks.volunteer_workshop_title }}</h3>
+            {%- if extras.series_next %}
+            {%- set nd = extras.series_next %}
+            {%- set nd_place = nd.place %}
+            <p class="vol-series-next">{% if nd.name %}<strong>{{ icon('calendar', 16) }}{{ (blocks.conference_days_name_pattern or '{name}')|replace('{name}', nd.name) }}</strong>{% endif %}<span>{% if not nd.name %}{{ icon('calendar', 16) }}{% endif %}{{ nd.label }}</span>{% if nd_place %}<span>{{ nd_place }}</span>{% endif %}</p>
+            {%- endif %}
+          </div>
+          {#- The form is on another website: the external icon replaces the sliding arrow, and screen readers hear where it goes -#}
+          {%- set series_url = blocks.conference_volunteer_form_url|url_ok %}
+          {%- set series_ext = series_url[:4] == 'http' %}
+          <a class="btn btn--purple{% if not series_ext %} btn--arrow{% endif %}" href="{{ series_url }}" rel="noopener">{{ blocks.conference_volunteer_form_label }}{% if series_ext %}{% if blocks.conference_external_note %}<span class="visually-hidden"> ({{ blocks.conference_external_note }})</span>{% endif %}{{ icon('external', 16) }}{% endif %}</a>
+        </article>
+        {%- endif %}
+        {#- grid--center: every card keeps one width and a short last row is centered, never stretched (a lone last
+            card keeps the column width too: styles.css turns the engine's lone-tile steps off in centered rows). The columns
+            follow the width of this tab panel (volunteer.css sets the 32ch text column a card promises, and a tab
+            with two or three cards never gets more columns than cards, so its row spans the panel). -#}
+        <div class="grid grid--center">
+          {%- for r in roles if r.title %}{{ role_card(r) }}{% endfor %}
+        </div>
+        {#- The one place the website states the CalGames load-in and load-out days (list volunteer_loadin). Other
+            pages and the Quick Answers link to #load-in instead of repeating the days. -#}
+        {%- if key == 'calgames' and blocks.volunteer_loadin_show == 'on' %}
+        {%- set load_days = lists.volunteer_loadin|selectattr('day')|list %}
+        {%- if load_days %}
+        <section class="card vol-load" id="load-in"{% if blocks.volunteer_loadin_title %} aria-labelledby="vol-load-title"{% endif %}>
+          {%- if blocks.volunteer_loadin_title %}
+          <div class="vol-load-head">{{ icon_tile('hammer', 'gold-tint') }}<h3 class="card-title" id="vol-load-title">{{ blocks.volunteer_loadin_title }}</h3></div>
+          {%- endif %}
+          <ol class="timeline vol-load-days">
+            {%- for d in load_days %}
+            <li class="timeline-item">
+              {%- if d.kind %}<p class="timeline-time">{{ d.kind }}</p>{% endif %}
+              <h4 class="timeline-title">{{ d.day }}</h4>
+              {%- if d.text %}<p>{{ d.text }}</p>{% endif %}
+            </li>
+            {%- endfor %}
+          </ol>
+        </section>
+        {%- endif %}
+        {%- endif %}
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 4. How to join -#}
+{% if blocks.volunteer_show_steps == 'on' and lists.volunteer_steps %}
+<section class="band band--purple band--art band--art-network band--art-soft vol-join" id="how">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <h2>{{ blocks.volunteer_steps_title }}</h2>
+    </header>
+    <ol class="vol-steps grid">
+      {%- for s in lists.volunteer_steps if s.title %}
+      <li class="vol-step">
+        <span class="vol-step-visual">
+          {{ icon_tile(s.icon or 'check-circle', 'gold', 'lg') }}
+          <span class="vol-step-num" aria-hidden="true">{{ loop.index }}</span>
+        </span>
+        <h3 class="vol-step-title">{{ s.title }}</h3>
+        {%- if s.text %}<p>{{ keep_hyphens(s.text) }}</p>{% endif %}
+      </li>
+      {%- endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{#- 4b. The volunteer path: hidden until the Board adopts the policy (toggle volunteer_show_path) -#}
+{% if blocks.volunteer_show_path == 'on' and lists.volunteer_path %}
+<section class="band band--white vol-path-band" id="path">
+  <div class="container container--narrow">
+    <header class="section-head section-head--center">
+      <h2>{{ blocks.volunteer_path_title }}</h2>
+    </header>
+    <ol class="vol-path">
+      {%- for p in lists.volunteer_path if p.label %}
+      <li class="vol-path-item"><span class="vol-path-node" aria-hidden="true">{{ loop.index }}</span><span class="vol-path-name">{{ p.label }}</span></li>
+      {%- endfor %}
+    </ol>
+    {%- if blocks.volunteer_path_text %}<p class="vol-path-text">{{ blocks.volunteer_path_text }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- 4c. Working with students in California; the one link to Safety and Reporting lives here -#}
+{% set show_screening = blocks.volunteer_screening_title and blocks.volunteer_screening_text %}
+{% set show_safety = blocks.volunteer_show_safety == 'on' and extras.safety_ready and blocks.safety_link_label and blocks.volunteer_safety_link_url|url_ok %}
+{% if show_screening or show_safety %}
+<section class="band band--lavender vol-trust" id="screening">
+  <div class="container">
+    {#- The card with a picture beside it (the volunteer badge artwork, or the photo staff upload): side by side where
+        the row holds both, the picture above the card where it does not. Both settle in as they scroll into view. -#}
+    <div class="vol-trust-row" data-stagger>
+      <div class="vol-trust-art">{{ media('volunteer_screening_image', 'card-12', frame='1x1 plate') }}</div>
+      <article class="card vol-trust-card">
+        {%- if show_screening %}
+        <div class="vol-trust-head">{{ icon_tile('shield', 'purple') }}<h2 class="card-title">{{ blocks.volunteer_screening_title }}</h2></div>
+        <div class="vol-trust-text">{{ blocks.volunteer_screening_text|rich }}</div>
+        {%- endif %}
+        <p class="vol-trust-links">
+          {%- if show_screening and blocks.volunteer_screening_link_url|url_ok and blocks.volunteer_screening_link_label %}<a class="link-arrow" href="{{ blocks.volunteer_screening_link_url|url_ok }}" rel="noopener"><span>{{ blocks.volunteer_screening_link_label|rich }}</span></a>{% endif %}
+          {%- if show_safety %}<a class="link-arrow" href="{{ blocks.volunteer_safety_link_url|url_ok }}" id="safety"><span>{{ blocks.safety_link_label }}</span></a>{% endif %}
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 5. Sign-up -#}
+<section class="band band--white vol-signup" id="signup">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {%- if blocks.volunteer_signup_eyebrow %}<p class="eyebrow">{{ blocks.volunteer_signup_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.volunteer_signup_title }}</h2>
+    </header>
+    <div class="split split--7-5">
+      <div class="vol-form-col">
+        {%- if sent.message %}
+        {% call form_sent(blocks.volunteer_sent_title, sent.message, blocks.volunteer_sent_again) %}{{ signup_form() }}{% endcall %}
+        {%- else %}
+        {{ signup_form() }}
+        {%- endif %}
+      </div>
+      <aside class="vol-aside">
+        {%- if blocks.volunteer_show_teams == 'on' and blocks.volunteer_teams_text %}
+        <div class="callout vol-teams">
+          <h3 class="callout-title">{{ blocks.volunteer_teams_title }}</h3>
+          <p>{{ blocks.volunteer_teams_text }}</p>
+          {%- if blocks.volunteer_teams_link_url|url_ok and blocks.volunteer_teams_link_label %}
+          <p><a class="link-arrow" href="{{ blocks.volunteer_teams_link_url|url_ok }}">{{ blocks.volunteer_teams_link_label }}</a></p>
+          {%- endif %}
+        </div>
+        {%- endif %}
+        {#- the same compact card as the mailing-list card under it (one padding, one icon tile size), so the two
+            cards line up edge to edge -#}
+        <div class="card card--accent-green card--compact vol-email">
+          <div class="vol-email-head">{{ icon_tile('mail', 'green-tint', 'sm') }}<h3 class="card-title">{{ blocks.volunteer_aside_title }}</h3></div>
+          {%- if blocks.volunteer_aside_text %}<p>{{ blocks.volunteer_aside_text }}</p>{% endif %}
+          <div class="btn-row">
+            {%- if blocks.volunteer_aside_button and blocks.volunteer_aside_button_url|url_ok %}<a class="btn btn--outline-purple btn--sm" href="{{ blocks.volunteer_aside_button_url|url_ok }}">{{ icon('mail', 16) }}{{ blocks.volunteer_aside_button }}</a>{% endif %}
+            {%- if blocks.volunteer_aside_calendar_text %}<a class="btn btn--ghost btn--sm btn--arrow" href="/calendar">{{ blocks.volunteer_aside_calendar_text }}</a>{% endif %}
+          </div>
+        </div>
+        {{ join_lists('volunteer', 'compact') }}
+      </aside>
+    </div>
+  </div>
+</section>
+
+{#- Shared questions band: prints only when the FAQ is published and a question is tagged "volunteer" -#}
+{{ faq_band('volunteer') }}
+
+{% include "partials/language-help.html" %}
+{% endblock %}

@@ -1,0 +1,16 @@
+# OPTIONAL: only for the automated mailing-list sign-up (Staff > Mailing Lists; DEPLOYMENT.md, "Mailing lists").
+# The site runs without these. Install them on the server only when WRRF switches on maillists_api_enabled:
+#     python -m pip install -r requirements.txt -r requirements-optional.txt
+# app/groups.py imports them lazily and names any missing package on the staff status page.
+google-auth==2.62.2       # service-account credentials with domain-wide delegation for the Admin SDK Directory API
+requests==2.34.2          # HTTP transport google-auth uses (AuthorizedSession)
+# pinned transitive packages (as resolved for the two above)
+cryptography==50.0.2
+cffi==2.1.1
+pycparser==3.12
+pyasn1==0.6.5
+pyasn1_modules==0.4.2
+urllib3==2.8.0
+idna==3.20
+charset-normalizer==3.5.2
+certifi==2026.10.23

@@ -1,0 +1,152 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon, icon_tile, chip, media with context %}
+{% from "pages/_conference_sessions.html" import session_list with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/conference.css') }}">{% endblock %}
+{% block content %}
+{#- Past conferences. years: the Conference years (newest first), workshops: the Workshops years, session_years:
+    Conference years whose sessions are listed here (no page of their own), days: the Workshop Series 2026 days.
+    Every row comes from the staff lists conference_archive_years and conference_archive_sessions; rows with Show
+    off (staff only) never reach this page, and empty fields are left out.
+    The Workshop Series card marks each of its days the way the overview does: a green Held chip once the day is over
+    and "Up next" on the first day still ahead. Each fact of a year (date, place, host, format) leads with its icon,
+    so a year reads as a short list of facts and not as a paragraph. -#}
+{%- set crumbs = [(blocks.conference_crumb_home, '/'), (blocks.conference_crumb_conference, '/conference'), (blocks.conference_archive_crumb, None)] -%}
+
+{% macro count_label(n) -%}
+{{ blocks.conference_archive_count_one if n == 1 else blocks.conference_archive_count_many|replace('{count}', n|string) }}
+{%- endmacro %}
+
+{#- the venue and the city with its state are two parts that each stay whole while they fit the line, so a place
+    breaks after the venue, never inside "High School" or "San Jose" -#}
+{% macro place(y) -%}
+{%- set town = [y.city, y.state]|select|join(', ') -%}
+{% if y.venue and town %}<span class="conference-place-part">{{ y.venue }},</span> <span class="conference-place-part">{{ town }}</span>{% else %}{{ y.venue or town }}{% endif %}
+{%- endmacro %}
+
+<section class="page-head page-head--night conference-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {% include "partials/breadcrumb.html" %}
+      <p class="eyebrow">{{ blocks.conference_archive_eyebrow }}</p>
+      <h1>{{ blocks.conference_archive_title }}</h1>
+      <p class="page-head-summary">{{ blocks.conference_archive_summary }}</p>
+    </div>
+    {#- media--float: the picture drifts a few pixels, slowly (styles.css; off under reduced motion) -#}
+    <div class="page-head-aside conference-head-art media--float">
+      {{ media('conference_archive_hero_image', 'hero-history', 'conference-hero-img', eager=true, frame='3x2') }}
+    </div>
+  </div>
+</section>
+
+<section class="band band--white" id="years" aria-labelledby="conference-years-title">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.conference_archive_timeline_eyebrow %}<p class="eyebrow">{{ blocks.conference_archive_timeline_eyebrow }}</p>{% endif %}
+      <h2 class="rule" id="conference-years-title">{{ blocks.conference_archive_timeline_title }}</h2>
+    </header>
+    <ol class="conference-years" data-stagger>
+      {% if blocks.conference_archive_series_show == 'on' and days %}
+      {%- set series_kicker = (blocks.conference_archive_series_over_eyebrow|replace('{year}', (days|map(attribute='iso')|max)[:4]) if series_over and blocks.conference_archive_series_over_eyebrow else blocks.conference_archive_series_eyebrow) -%}
+      <li class="card card--accent-gold conference-year{% if not series_over %} is-next{% endif %}">
+        <h3 class="card-title conference-year-title">
+          {% if series_kicker %}<span class="conference-year-kicker">{{ series_kicker }}</span>{% endif %}
+          <span>{{ blocks.conference_archive_series_title }}</span>
+        </h3>
+        <ul class="conference-year-body conference-series-days">
+          {%- set seen = namespace(next=false) -%}
+          {% for d in days %}
+          {%- set is_next = d.day and not d.past and not seen.next -%}
+          {%- if is_next %}{% set seen.next = true %}{% endif -%}
+          <li><span class="conference-series-day"><strong>{{ blocks.conference_days_name_pattern|replace('{name}', d.name) }}</strong>{% if d.past and blocks.conference_days_past_label %}{{ chip(blocks.conference_days_past_label, 'open') }}{% elif is_next and blocks.conference_days_next_label %}{{ chip(blocks.conference_days_next_label, 'soon', true) }}{% endif %}</span>{% if d.label %}<span>{{ d.label }}</span>{% endif %}{% if d.place %}<span class="conference-year-venue">{{ icon('map-pin', 16) }}{{ d.place }}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        <a class="card-link link-arrow" href="{{ url_for('conference.index') }}">{{ blocks.conference_archive_series_link }}</a>
+      </li>
+      {% endif %}
+      {% for y in years %}
+      {%- set n = y.count|default(0) -%}
+      {%- set listed = y in session_years -%}
+      <li class="card {{ 'card--accent-green' if y.page or listed else 'card--accent-purple' }} conference-year{% if y.status == 'held' %} is-held{% endif %}" id="y{{ y.year }}">
+        <h3 class="card-title conference-year-title">
+          <span class="conference-year-badge"{% if y.name %} aria-hidden="true"{% endif %}>{{ y.year }}</span>
+          {% if y.name %}<span class="conference-year-name">{{ y.name }}</span>{% endif %}
+          {% if y.status == 'held' %}{{ chip(blocks.conference_archive_held_label, 'open') }}{% elif y.status == 'cancelled' %}{{ chip(blocks.conference_archive_cancelled_label, 'closed') }}{% endif %}
+        </h3>
+        <div class="conference-year-body">
+          {% if y.dates %}<p class="conference-year-dates conference-year-line">{{ icon('calendar', 16) }}<span>{{ y.dates }}</span></p>{% endif %}
+          {% if place(y) %}<p class="conference-year-venue">{{ icon('map-pin', 16) }}<span>{{ place(y) }}</span></p>{% endif %}
+          {% if y.host or y.organizer %}<p class="conference-year-people conference-year-line">{{ icon('team', 16) }}<span class="conference-year-names">{% if y.host %}<span>{{ blocks.conference_archive_hosted_label }} {{ y.host }}</span>{% endif %}{% if y.organizer %}<span>{{ blocks.conference_archive_organized_label }} {{ y.organizer }}</span>{% endif %}</span></p>{% endif %}
+          {% if y.format %}<p class="conference-year-format conference-year-line">{{ icon('presentation', 16) }}<span>{{ y.format|brand_text }}</span></p>{% endif %}
+          {% if y.theme %}<p>{{ blocks.conference_archive_theme_label }} {{ y.theme|brand_text }}</p>{% endif %}
+          {% if y.notes %}<p>{{ y.notes|brand_text }}</p>{% endif %}
+          {% if n %}<p class="conference-year-count">{{ chip(count_label(n), 'info') }}</p>{% endif %}
+        </div>
+        {% if y.page|url_ok %}<a class="card-link link-arrow" href="{{ y.page|url_ok }}">{{ blocks.conference_archive_sessions_link }}<span class="visually-hidden">: {{ y.year }}</span></a>
+        {% elif listed %}<a class="card-link link-arrow" href="#sessions-{{ y.year }}">{{ blocks.conference_archive_sessions_link }}<span class="visually-hidden">: {{ y.year }}</span></a>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{% for y in session_years %}
+<section class="band band--fog" id="sessions-{{ y.year }}" aria-labelledby="sessions-{{ y.year }}-title">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <p class="eyebrow">{{ blocks.conference_archive_list_eyebrow }}</p>
+      <h2 class="rule" id="sessions-{{ y.year }}-title">{{ blocks.conference_archive_list_title|replace('{year}', y.year|string) }}</h2>
+      {% if blocks.conference_archive_list_lead %}<p class="lead">{{ blocks.conference_archive_list_lead }}</p>{% endif %}
+    </header>
+    {{ session_list('sessions-' ~ y.year ~ '-list', y.groups, y.topics) }}
+  </div>
+</section>
+{% endfor %}
+
+{% if workshops %}
+<section class="band band--lavender" id="workshops" aria-labelledby="conference-workshops-title">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <p class="eyebrow">{{ blocks.conference_archive_workshops_eyebrow }}</p>
+      <h2 class="rule" id="conference-workshops-title">{{ blocks.conference_archive_workshops_title }}</h2>
+      {% if blocks.conference_archive_workshops_lead %}<p class="lead">{{ blocks.conference_archive_workshops_lead }}</p>{% endif %}
+    </header>
+    <ol class="conference-workshops grid">
+      {% for y in workshops %}
+      {%- set sessions = y.groups|map(attribute='sessions')|sum(start=[]) -%}
+      <li class="conference-workshop" id="y{{ y.year }}">
+        {% if sessions %}<details class="accordion conference-workshop-row">{% else %}<div class="accordion conference-workshop-row">{% endif %}
+          {% if sessions %}<summary>{% else %}<div class="conference-workshop-summary">{% endif %}
+            {%- set ys = y.year|string -%}
+            {%- set tail = y.name and y.name != ys and y.name[-(ys|length + 1):] == ' ' ~ ys -%}
+            <span class="conference-workshop-year"{% if tail %} aria-hidden="true"{% endif %}>{{ y.year }}</span>
+            <span class="conference-workshop-text">
+              <strong>{% if tail %}{{ y.name[:-(ys|length + 1)] }}<span class="visually-hidden"> {{ ys }}</span>{% else %}{{ y.name or y.year }}{% endif %}</strong>
+              {% if y.dates or place(y) %}<span>{{ [y.dates, place(y)]|select|join(', ') }}</span>{% endif %}
+            </span>
+            {% if sessions %}<span class="conference-workshop-count">{{ chip(count_label(sessions|length), 'info') }}</span>{% endif %}
+          {% if sessions %}</summary>{% else %}</div>{% endif %}
+          {% if sessions %}
+          <div class="accordion-body">
+            {% if y.format %}<p class="conference-year-format">{{ y.format|brand_text }}</p>{% endif %}
+            {% if y.host or y.organizer %}<p class="conference-year-people">{% if y.host %}<span>{{ blocks.conference_archive_hosted_label }} {{ y.host }}</span>{% endif %}{% if y.organizer %}<span>{{ blocks.conference_archive_organized_label }} {{ y.organizer }}</span>{% endif %}</p>{% endif %}
+            <h3 class="conference-workshop-on-record">{{ blocks.conference_archive_on_record }}</h3>
+            <ul class="conference-workshop-sessions">
+              {% for s in sessions %}
+              <li data-topic="{{ s.topic_key }}">
+                <span class="conference-workshop-title">{{ s.title|brand_text }}</span>
+                {% if s.presenter or s.duration %}<span class="conference-workshop-meta">{{ [s.presenter, s.duration]|select|join(', ')|brand_text }}</span>{% endif %}
+                {% if s.topic_label %}<span class="label conference-session-topic">{{ s.topic_label }}</span>{% endif %}
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+        {% if sessions %}</details>{% else %}</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% if blocks.conference_archive_gap_note_show == 'on' and blocks.conference_archive_gap_note %}<p class="caption conference-gap-note">{{ blocks.conference_archive_gap_note }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,878 @@
+{% extends "layout.html" %}
+{#- Live reference of every layout and component (frontend-core). Not linked from the public navigation; noindex.
+    Sample text here is reference material for people building pages, not site content. -#}
+{% from "partials/ui.html" import icon, chip, arrow_link, stat, facts, empty_state, icon_tile, media, art, divider, ICONS with context %}
+
+{% macro swatch(name, token, cls, note='') -%}
+<div class="sg-swatch {{ cls }}"><span class="sg-swatch-name">{{ name }}</span><span class="sg-swatch-token">{{ token }}</span>{% if note %}<span class="sg-swatch-note">{{ note }}</span>{% endif %}</div>
+{%- endmacro %}
+
+{% macro sample_cards(n, accent=true) -%}
+{% set accents = ['card--accent-gold', 'card--accent-green', 'card--accent-purple'] %}
+{% for i in range(n) %}
+<article class="card {{ accents[i % 3] if accent else '' }}">
+  <p class="card-eyebrow">Item {{ i + 1 }} of {{ n }}</p>
+  <h3 class="card-title">Card Title {{ i + 1 }}</h3>
+  <p>Cards in a row are equal height. The action sits at the bottom, whatever the length of the text.{% if i % 3 == 1 %} This one has more text so you can see the row stay aligned.{% endif %}</p>
+  <a class="card-link link-arrow" href="#grid">Open</a>
+</article>
+{% endfor %}
+{%- endmacro %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {% with crumbs = [('Home', '/'), ('Style Guide', none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      <p class="eyebrow">Design system</p>
+      <h1>Style Guide</h1>
+      <p class="page-head-summary">Every layout and component of the WRRF site, live. Build pages from these pieces and the page uses the full screen at any size.</p>
+      <div class="btn-row">
+        <a class="btn btn--gold btn--arrow" href="#layout">Layout</a>
+        <a class="btn btn--outline" href="#components">Components</a>
+      </div>
+    </div>
+    <div class="page-head-aside">
+      {{ facts([('Type', 'Barlow 400 to 800, italics 400 and 700'), ('Color', 'Purple leads, gold accents, green supports'), ('Motion', 'Transform and opacity; off when reduced motion is on'), ('Markup', 'One stylesheet, one script, no build step')], 'facts--card') }}
+    </div>
+  </div>
+</section>
+
+<section class="band band--white band--tight">
+  <div class="container">
+    <nav class="toc" aria-label="On this page" data-scrollspy>
+      <ol>
+        <li><a href="#colour">Color</a></li><li><a href="#type">Type</a></li><li><a href="#layout">Bands</a></li><li><a href="#grid">Grid</a></li>
+        <li><a href="#split">Split and aside</a></li><li><a href="#heads">Page head and hero</a></li><li><a href="#components">Buttons</a></li>
+        <li><a href="#cards">Cards</a></li><li><a href="#data">Stats and facts</a></li><li><a href="#lists">Timelines and rows</a></li>
+        <li><a href="#disclosure">Accordion and Tabs</a></li><li><a href="#popups">Pop-ups</a></li><li><a href="#forms">Forms</a></li>
+        <li><a href="#tables">Tables and Filters</a></li><li><a href="#media">Media</a></li><li><a href="#icons">Icons</a></li><li><a href="#art">Artwork</a></li><li><a href="#misc">Small Pieces</a></li><li><a href="#staff">Staff Helpers</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ colour #}
+<section class="band band--white" id="colour">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Tokens</p>
+      <h2 class="rule">Color</h2>
+      <p class="lead">The brand palette and nothing else. Purple leads, gold accents, green supports. Ember is for errors and destructive actions only. Gold is never text on a light surface.</p>
+    </header>
+    <div class="grid grid--min-sm grid--tight sg-swatches">
+      {{ swatch('Night Purple', '--night', 'sg-night', 'White 17.4, Gold 10.0') }}
+      {{ swatch('WRRF Purple', '--purple', 'sg-purple', 'White 11.8, Gold 6.8') }}
+      {{ swatch('Gold', '--gold', 'sg-gold', 'Ink 10.1') }}
+      {{ swatch('Green', '--green', 'sg-green', 'White 6.2') }}
+      {{ swatch('Ink', '--ink', 'sg-ink', 'Body text') }}
+      {{ swatch('Slate', '--slate', 'sg-slate', 'Captions') }}
+      {{ swatch('Lavender', '--lavender', 'sg-lavender', 'Purple 9.8') }}
+      {{ swatch('Gold Tint', '--gold-tint', 'sg-gold-tint', 'Ink 15.6') }}
+      {{ swatch('Green Tint', '--green-tint', 'sg-green-tint', 'Green 5.3') }}
+      {{ swatch('Fog', '--fog', 'sg-fog', 'Ink 15.4') }}
+      {{ swatch('Ember', '--ember', 'sg-ember', 'Errors only') }}
+      {{ swatch('White', '--white', 'sg-white', 'Ink 17.4') }}
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ type #}
+<section class="band band--fog" id="type">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Hierarchy</p>
+      <h2 class="rule">Type</h2>
+      <p class="lead">Barlow only. Sizes are fluid from a 320px phone to a 2560px display. No letter-spacing anywhere. Uppercase is for short labels only.</p>
+    </header>
+    <div class="split split--7-5">
+      <div class="stack stack--lg">
+        <div><p class="caption">.display, ExtraBold 800, the one giant line of a hero</p><p class="display">Robots, <em>all year.</em></p></div>
+        <div><p class="caption">h1, Bold Purple</p><p class="h1">Heading one</p></div>
+        <div><p class="caption">h2, Bold Green</p><p class="h2">Heading two</p></div>
+        <div><p class="caption">h3, Bold Italic Ink</p><p class="h3">Heading three</p></div>
+        <div><p class="caption">h4, Bold Ink</p><p class="h4">Heading four</p></div>
+        <div><p class="caption">.lead</p><p class="lead">A lead paragraph opens a section in one or two sentences at a larger size.</p></div>
+        <div><p class="caption">Body, Regular Ink, line height 1.5</p><p class="measure">Body text is left aligned and capped at about 68 characters per line. <strong>Bold marks key terms and decisions.</strong> <em>Italics mark document titles, defined terms, and light emphasis.</em> A <a href="#type">link is green and underlined</a>. Write <em>FIRST</em>&reg; with the registered mark on first use.</p></div>
+      </div>
+      <div class="stack stack--lg">
+        <div><p class="caption">.eyebrow, Bold Green uppercase at 13px or larger</p><p class="eyebrow">Coming up</p><p class="eyebrow eyebrow--rule">With a gold rule</p></div>
+        <div><p class="caption">.label and .caption</p><p class="label">Short label</p><p class="caption">Captions and guidance are Italic Slate.</p></div>
+        <div><p class="caption">.pull-quote</p><blockquote class="pull-quote"><p>Forty teams, three days, one field.</p><cite>CalGames 2026, Woodside High School</cite></blockquote></div>
+        <div><p class="caption">.big-number</p><p><span class="big-number">2008</span> The first CalGames.</p></div>
+        <div><p class="caption">Lists: filled purple markers, bold purple numbers</p>
+          <ul><li>First level item</li><li>Second item<ul><li>Hollow at the second level</li></ul></li></ul>
+          <ol><li>Numbered step</li><li>Next step<ol><li>Lowercase letters below</li></ol></li></ol>
+        </div>
+        <div><p class="caption">Color roles</p><p><span class="text-purple">.text-purple</span>, <span class="text-green">.text-green</span>, <span class="text-ink">.text-ink</span>, <span class="text-slate">.text-slate</span>, <span class="text-accent">.text-accent</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band--night band--facets">
+  <div class="container">
+    <div class="split split--7-5 split--center">
+      <div>
+        <p class="eyebrow eyebrow--rule">On dark bands</p>
+        <h2 class="display">White leads, <em>gold accents.</em></h2>
+        <p class="lead">Every component adapts by itself inside a purple or night band: headings turn white, subheads and eyebrows turn gold, and links turn white.</p>
+        <div class="btn-row"><a class="btn btn--gold btn--arrow" href="#type">Primary on dark</a><a class="btn btn--outline" href="#type">Outline on dark</a><a class="btn btn--ghost" href="#type">Ghost</a></div>
+      </div>
+      <div>
+        <h3>Heading Three on Dark</h3>
+        <p>Body text is white. <a href="#type">Links are white and underlined</a>, gold on hover. <span class="text-accent">.text-accent is Gold here.</span></p>
+        <blockquote class="pull-quote"><p>Pull quotes are Gold on dark.</p><cite>Brand standards, section 5</cite></blockquote>
+        {{ facts([('Dates', 'October 16 to 18, 2026'), ('Venue', 'Woodside High School'), ('Status', 'Completed')]) }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ bands #}
+<section class="band band--white" id="layout">
+  <div class="container">
+    <header class="section-head section-head--split">
+      <p class="eyebrow">Layout</p>
+      <h2 class="rule">Bands</h2>
+      <p class="lead">Every top-level block is a full-bleed band holding a container. Alternate the light bands and use one dark band for rhythm. This heading group is <span class="term">.section-head--split</span>: the action moves to the right from 768px.</p>
+      <a class="btn btn--outline-purple btn--sm section-head-action" href="#grid">Next: the grid</a>
+    </header>
+    <p class="caption">band--white (this one), then band--fog, band--lavender, band--gold-tint, band--green-tint, band--purple, band--night and band--green, each band--tight:</p>
+  </div>
+</section>
+<section class="band band--fog band--tight"><div class="container"><p><strong>band--fog.</strong> Very light fill for alternate sections.</p></div></section>
+<section class="band band--lavender band--tight"><div class="container"><p><strong>band--lavender.</strong> Light purple fill. <a href="#layout">Links stay green.</a></p></div></section>
+<section class="band band--gold-tint band--tight"><div class="container"><p><strong>band--gold-tint.</strong> Key points. Text is Ink, never Gold.</p></div></section>
+<section class="band band--green-tint band--tight"><div class="container"><p><strong>band--green-tint.</strong> Positive status.</p></div></section>
+<section class="band band--purple band--tight"><div class="container"><p><strong>band--purple.</strong> White text, <span class="text-accent">gold accents</span>, <a href="#layout">white links</a>.</p></div></section>
+<section class="band band--night band--tight"><div class="container"><p><strong>band--night.</strong> The darkest band, for heroes and closing calls to action.</p></div></section>
+<section class="band band--green band--tight"><div class="container"><p><strong>band--green.</strong> A slim supporting strip only. Accents are white here because Gold on Green fails contrast for small text.</p></div></section>
+
+{# ------------------------------------------------------------------ grid #}
+<section class="band band--white" id="grid">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Layout</p>
+      <h2 class="rule">Fluid Tiles</h2>
+      <p class="lead">One class, any number of tiles. The columns follow the room the row has, not the window: as many tiles as fit their minimum width, up to a ceiling. Rows are balanced by count: in a plain row a tile left alone on the last line takes the whole row, and in a centered row (grid--center) a lone last tile keeps the column width and sits in the middle.</p>
+    </header>
+    <h3 class="h4 sg-label">Drag the corner of the dashed box: the columns follow the box</h3>
+    <div class="sg-resize"><div class="grid">{{ sample_cards(6) }}</div></div>
+    <h3 class="h4 sg-label">The same four tiles in a full row and in each half of a split</h3>
+    <div class="grid grid--min-sm sg-demo-grid">
+      {% for i in range(4) %}<div class="card card--tint card--compact"><p class="card-title">Tile {{ i + 1 }}</p></div>{% endfor %}
+    </div>
+    <div class="split split--even sg-demo-grid">
+      {% for half in range(2) %}
+      <div><div class="grid grid--min-sm">
+        {% for i in range(4) %}<div class="card card--tint card--compact"><p class="card-title">Tile {{ i + 1 }}</p></div>{% endfor %}
+      </div></div>
+      {% endfor %}
+    </div>
+    <h3 class="h4 sg-label">Set these on the row. Every length follows the font, so zoom and a large base font drop columns too</h3>
+    <div class="table-wrap">
+      <table class="table table--compact" data-stack>
+        <caption class="visually-hidden">Fluid tile properties and classes</caption>
+        <thead><tr><th scope="col">Property or class</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Property or class"><code>--tile-text</code></td><td data-label="Default">28ch</td><td data-label="What it does">The text column one tile promises. Choose it so a typical one-sentence description fits on one line. A longer sentence fills each line and wraps at the edge.</td></tr>
+          <tr><td data-label="Property or class"><code>--tile-chrome</code></td><td data-label="Default">Two card paddings</td><td data-label="What it does">Everything else in a tile's width: padding, borders, and an icon column beside the text.</td></tr>
+          <tr><td data-label="Property or class"><code>--tile-min</code></td><td data-label="Default">Text plus chrome</td><td data-label="What it does">The minimum tile width. Set it directly only for tiles with no text column, such as logos and photos.</td></tr>
+          <tr><td data-label="Property or class"><code>--tile-max-cols</code></td><td data-label="Default">4</td><td data-label="What it does">The most columns a row may show, so a very wide screen does not make eight thin tiles. Classes: grid--max-1 to grid--max-6.</td></tr>
+          <tr><td data-label="Property or class"><code>--tile-max</code></td><td data-label="Default">None</td><td data-label="What it does">An optional upper bound for one tile. A row that cannot fill is centered.</td></tr>
+          <tr><td data-label="Property or class"><code>grid--min-sm</code></td><td data-label="Default">11ch, up to 6</td><td data-label="What it does">Small tiles: stats, logos, and photos. Two across on a phone.</td></tr>
+          <tr><td data-label="Property or class"><code>grid--min-lg</code></td><td data-label="Default">40ch, up to 3</td><td data-label="What it does">Wide cards.</td></tr>
+          <tr><td data-label="Property or class"><code>grid--center</code></td><td data-label="Default">Off</td><td data-label="What it does">Tiles keep the column width and a short last row is centered instead of stretched, a lone last tile included. While a filter hides tiles, rows are not balanced by count, so four of eight cards can sit three and one.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    {% for n in [2, 3, 4, 5, 6, 7] %}
+    <h3 class="h4 sg-label">.grid with {{ n }} items</h3>
+    <div class="grid sg-demo-grid">{{ sample_cards(n) }}</div>
+    {% endfor %}
+    <h3 class="h4 sg-label">.grid.grid--min-sm with 4 and with 5 small tiles</h3>
+    <div class="grid grid--min-sm stats sg-demo-grid">
+      {{ stat('2003', 'Incorporated', plain=true, card=true) }}{{ stat('2008', 'First CalGames', plain=true, card=true) }}{{ stat('40', 'Teams in 2026', card=true) }}{{ stat('3', 'Days of play', card=true) }}
+    </div>
+    <div class="grid grid--min-sm sg-demo-grid">
+      {% for i in range(5) %}<div class="card card--tint card--compact"><p class="card-title">Tile {{ i + 1 }}</p></div>{% endfor %}
+    </div>
+    <h3 class="h4 sg-label">.grid.grid--min-lg with 3 wide cards</h3>
+    <div class="grid grid--min-lg sg-demo-grid">{{ sample_cards(3, false) }}</div>
+    <h3 class="h4 sg-label">.grid.grid--center with 5 cards: balanced rows, and a short row is centered</h3>
+    <div class="grid grid--center sg-demo-grid">
+      {% for i in range(5) %}<article class="card card--fog"><h4 class="card-title">Centered {{ i + 1 }}</h4><p>One column wide, wrapped, and centered.</p></article>{% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ split and aside #}
+<section class="band band--fog" id="split">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Layout</p>
+      <h2 class="rule">Split and With-Aside</h2>
+    </header>
+    <div class="split split--7-5">
+      <div>
+        <h3>.split.split--7-5</h3>
+        <p class="lead">Use a split wherever a heading and paragraphs would run the full width.</p>
+        <p>The second column carries something real: key facts, a status card, a list of links, a form, or a figure. One column below 900px, two from 900px. Variants: split--5-7, split--even, split--center, split--reverse.</p>
+        <p>{{ arrow_link('An arrow link nudges on hover', '#split') }}</p>
+      </div>
+      <div>
+        <div class="callout callout--purple">
+          <h3 class="callout-title">Second Column</h3>
+          {{ facts([('When', 'Friday to Sunday in October'), ('Where', 'Announced with the dates'), ('Who', 'Teams from across California')]) }}
+        </div>
+      </div>
+    </div>
+    <hr>
+    <div class="with-aside">
+      <div class="with-aside-main prose">
+        <h3 id="sg-aside-one">.with-aside: long content with a sticky aside</h3>
+        <p>From 1100px the aside sits beside the content and sticks under the header while the page scrolls. Below 1100px it moves above the content as a compact strip. The contents list highlights the part in view (<span class="term">data-scrollspy</span>).</p>
+        <h3 id="sg-aside-two">.prose caps the measure</h3>
+        <p>Long-form text stays at about 68 characters per line. Pair it with an aside so the rest of a wide row is never empty. Staff-written HTML blocks are printed inside <span class="term">.prose</span> with the <span class="term">rich</span> filter.</p>
+        <blockquote>A block quote inside prose is SemiBold and takes the accent color.</blockquote>
+        <h3 id="sg-aside-three">Tables Inside Prose</h3>
+        <table><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody><tr><td>One</td><td>Purple head, white SemiBold text</td></tr><tr><td>Two</td><td>Lavender bands on even rows</td></tr></tbody></table>
+      </div>
+      <aside class="with-aside-side">
+        <div class="aside-card">
+          <h3 class="aside-title">At a Glance</h3>
+          {{ facts([('Aside Width', '300 to 380px'), ('Sticky From', '1100px'), ('Below That', 'Above the content')]) }}
+        </div>
+        <nav class="toc" aria-label="In this example" data-scrollspy>
+          <ol><li><a href="#sg-aside-one">Sticky aside</a></li><li><a href="#sg-aside-two">Measure</a></li><li><a href="#sg-aside-three">Tables</a></li></ol>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ page head and hero #}
+<section class="band band--white band--flush-bottom" id="heads">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Layout</p>
+      <h2 class="rule">Page Head and Home Hero</h2>
+      <p class="lead">Every page except home opens with the compact page head at the top of this page: breadcrumb, h1, one line, up to two actions, and real content on the right. On CalGames and Conference pages the right side can hold the Field Plate. The home page gets the hero below.</p>
+    </header>
+  </div>
+</section>
+<section class="page-head page-head--night">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {% with crumbs = [('Home', '/'), ('CalGames', '/calgames'), ('Example', none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      <h1>A Sub-Brand <em>Page Head</em></h1>
+      <p class="page-head-summary">The plate marks the section. Colors and type stay WRRF.</p>
+    </div>
+    <div class="page-head-aside">
+      <img class="plate-logo" src="{{ asset('img/CalGames-Logo-Reverse.svg') }}" alt="CalGames" width="299" height="96">
+    </div>
+  </div>
+</section>
+<section class="hero hero--art">
+  <canvas class="hero-art" data-hero-art aria-hidden="true"></canvas>
+  <div class="container hero-grid">
+    <div class="hero-main">
+      <p class="eyebrow eyebrow--rule">Home hero</p>
+      <p class="display">Say what WRRF does <em>in one line.</em></p>
+      <p class="lead">The artwork behind this text is a field of gold nodes joined by faceted lines. It follows the pointer and the scroll position, and it is a still image when reduced motion is on.</p>
+      <div class="btn-row"><a class="btn btn--gold btn--lg btn--arrow" href="#heads">Primary action</a><a class="btn btn--outline btn--lg" href="#heads">Second action</a></div>
+    </div>
+    <aside class="hero-aside">
+      <div class="card card--glass">
+        <p class="card-eyebrow">Next event</p>
+        <h2 class="card-title">A dated event goes here</h2>
+        <p class="countdown" data-countdown="2027-10-15T09:00:00-07:00" data-countdown-live="Happening now" data-countdown-done="This event has wrapped up.">Starts October 15, 2027</p>
+        <p class="card-meta">The countdown ticks live. Its text is the fallback without JavaScript.</p>
+        <div class="card-actions"><a class="btn btn--gold btn--sm" href="#heads">Details</a></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ buttons, links, chips #}
+<section class="band band--white" id="components">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2 class="rule">Buttons, Links, and Chips</h2>
+      <p class="lead">Hover lifts a button and a soft highlight follows the pointer. A press scales it down and sends a ripple from the press point. Focus draws a ring that never hides behind the header.</p>
+    </header>
+    <div class="split split--even">
+      <div class="stack">
+        <h3 class="h4">On Light</h3>
+        <div class="btn-row"><button class="btn btn--purple" type="button">Purple</button><button class="btn btn--green" type="button">Green</button><button class="btn btn--outline-purple" type="button">Outline</button><button class="btn btn--ghost" type="button">Ghost</button><button class="btn btn--danger" type="button">Danger</button></div>
+        <div class="btn-row"><button class="btn btn--purple btn--sm" type="button">Small</button><button class="btn btn--purple" type="button">Default</button><button class="btn btn--purple btn--lg btn--arrow" type="button">Large with arrow</button></div>
+        <div class="btn-row"><button class="btn btn--purple" type="button">{{ icon('download') }} With icon</button><button class="btn btn--outline-purple btn--icon" type="button" aria-label="Edit" data-tooltip="Icon-only buttons need a name">{{ icon('edit') }}</button><button class="btn btn--purple" type="button" disabled>Disabled</button><button class="btn btn--purple is-loading" type="button" aria-busy="true">Loading</button></div>
+        <button class="btn btn--green btn--block" type="button">Block button</button>
+      </div>
+      <div class="card card--dark stack">
+        <h3 class="h4">On Dark</h3>
+        <div class="btn-row"><button class="btn btn--gold" type="button">Gold</button><button class="btn btn--outline" type="button">Outline</button><button class="btn btn--ghost" type="button">Ghost</button><button class="btn btn--gold btn--arrow" type="button">With arrow</button></div>
+        <p>Links: <a href="#components">a text link</a>, {{ arrow_link('an arrow link', '#components') }} and <button class="linklike" type="button">a button that looks like a link</button>.</p>
+      </div>
+    </div>
+    <h3 class="h4 sg-label">Status chips: always a word, never color alone</h3>
+    <p class="cluster">{{ chip('Registration open', 'open') }} {{ chip('Opens soon', 'soon') }} {{ chip('Closed', 'closed') }} {{ chip('Past event', 'past') }} {{ chip('Staff only', 'staff') }} {{ chip('Information', 'info') }} {{ chip('Happening now', 'live') }} {{ chip('With a dot', 'open', true) }}</p>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ cards #}
+<section class="band band--lavender" id="cards">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2 class="rule">Cards</h2>
+      <p class="lead">A card with one link is clickable as a whole. It lifts, its accent bar grows and a spotlight follows the pointer.</p>
+    </header>
+    <div class="grid">
+      <article class="card card--accent-gold"><p>{{ chip('Opens soon', 'soon') }}</p><h3 class="card-title">Accent Gold</h3><p>The default card with a gold accent bar and a status chip.</p><p class="card-meta">card-meta: italic slate detail</p><a class="card-link link-arrow" href="#cards">Event details</a></article>
+      <article class="card card--plate"><p class="card-eyebrow">card--plate</p><h3 class="card-title">Field Plate Corner</h3><p>A chamfered corner with a gold triangle, the event plate motif.</p><a class="card-link link-arrow" href="#cards">Open</a></article>
+      <article class="card card--dark"><p class="card-eyebrow">card--dark</p><h3 class="card-title">Night Purple Card</h3><p>For one highlighted item in a row of light cards.</p><a class="card-link link-arrow" href="#cards">Open</a></article>
+      <article class="card card--tint"><p class="card-eyebrow">card--tint</p><h3 class="card-title">Lavender Fill</h3><p>Quiet, flat. Also card--fog, card--gold-tint, card--green-tint.</p><div class="card-actions"><a class="btn btn--purple btn--sm" href="#cards">First action</a><a class="btn btn--outline-purple btn--sm" href="#cards">Second</a></div></article>
+    </div>
+    <div class="grid grid--min-lg sg-demo-grid">
+      <article class="card card--horizontal">
+        <div class="card-media sg-art"><img src="{{ asset('img/decor-facets.svg') }}" alt="Decorative faceted lines with gold nodes" width="1200" height="800" loading="lazy"></div>
+        <div class="card-body"><p class="card-eyebrow">card--horizontal</p><h3 class="card-title">Media Beside the Text</h3><p>From 640px the image sits on the left. Images zoom gently inside their frame.</p><a class="card-link link-arrow" href="#cards">Read more</a></div>
+      </article>
+      <article class="card card--feature card--purple"><p class="card-eyebrow">card--feature card--purple</p><h3 class="card-title">A bigger title for the lead item</h3><p>Use one feature card to open a group.</p><a class="card-link link-arrow" href="#cards">Open</a></article>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ stats, callouts, facts #}
+<section class="band band--purple band--facets" id="data">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2 class="rule">Stats, Callouts, and Key Facts</h2>
+      <p class="lead">Numbers count up once when they scroll into view. Only publish numbers WRRF can back up.</p>
+    </header>
+    <div class="grid grid--min-sm stats">
+      {{ stat('2003', 'Incorporated', 'California nonprofit', plain=true) }}{{ stat('2008', 'First CalGames', plain=true) }}{{ stat('1,250', 'A sample figure') }}{{ stat('100+', 'With a suffix') }}
+    </div>
+  </div>
+</section>
+<section class="band band--white">
+  <div class="container">
+    <div class="grid grid--min-lg">
+      <div class="callout callout--gold"><h3 class="callout-title">callout--gold</h3><p>The key point of a section. <a href="#data">Links stay green.</a></p></div>
+      <div class="callout callout--green"><h3 class="callout-title">callout--green</h3><p>Positive status, for example registration is open.</p></div>
+      <div class="callout callout--purple"><h3 class="callout-title">callout--purple</h3><p>Background information.</p></div>
+      <div class="callout callout--ember"><h3 class="callout-title">callout--ember</h3><p>Alerts and overdue items, in the staff area only.</p></div>
+      <div class="callout callout--dark"><h3 class="callout-title">callout--dark</h3><p>A closing note on Night Purple.</p></div>
+      <div>
+        <dl class="facts facts--card facts--columns">
+          <div><dt>Dates</dt><dd>October 16 to 18, 2026</dd></div>
+          <div><dt>Venue</dt><dd>Woodside High School <small>Woodside, California</small></dd></div>
+          <div><dt>Registration</dt><dd>{{ chip('Closed', 'past') }}</dd></div>
+          <div><dt>Contact</dt><dd><a href="#data" data-copy="calgames@wrrf.org">calgames@wrrf.org</a></dd></div>
+        </dl>
+        <p class="staff-hint">.staff-hint: shown to signed-in staff only, to say where a block is edited.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ timelines, rows #}
+<section class="band band--fog" id="lists">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2 class="rule">Timeline, Schedule, Steps, and Rows</h2>
+    </header>
+    <div class="split split--even">
+      <div>
+        <h3 class="h4 sg-label">ol.timeline</h3>
+        <ol class="timeline">
+          <li class="timeline-item is-done"><p class="timeline-time">Friday</p><h4 class="timeline-title">Load-In and Practice</h4><p>Marked is-done: a green node.</p></li>
+          <li class="timeline-item is-current"><p class="timeline-time">Saturday</p><h4 class="timeline-title">Qualification Matches</h4><p>Marked is-current: a gold node.</p></li>
+          <li class="timeline-item"><p class="timeline-time">Sunday</p><h4 class="timeline-title">Playoffs and Awards</h4><p>Still to come.</p></li>
+        </ol>
+      </div>
+      <div>
+        <h3 class="h4 sg-label">ul.schedule</h3>
+        <ul class="schedule">
+          <li class="schedule-row"><span class="schedule-time">8 a.m.</span><span class="schedule-title">Doors open</span><span class="schedule-meta">Main gym</span></li>
+          <li class="schedule-row"><span class="schedule-time">9 a.m.</span><span class="schedule-title">Opening ceremony</span><span class="schedule-meta">Field</span></li>
+          <li class="schedule-row"><span class="schedule-time">12 p.m.</span><span class="schedule-title">Lunch</span><span class="schedule-meta">Quad</span></li>
+        </ul>
+        <h3 class="h4 sg-label">ol.steps</h3>
+        <ol class="steps">
+          <li><h4>Pick a role</h4><p>Bold purple numbers.</p></li>
+          <li><h4>Sign up</h4><p>One short sentence each.</p></li>
+        </ol>
+      </div>
+    </div>
+    <h3 class="h4 sg-label">Event rows (partials/event-item.html)</h3>
+    <ul class="event-list">
+      {% with ev = {'id': 9001, 'title': 'A dated upcoming event', 'starts_on': '2027-10-15', 'ends_on': '2027-10-17', 'location': 'Venue name, City', 'description': 'The date tile is a small Field Plate. The row slides on hover.', 'url': '#lists', 'status': 'upcoming'}, past = false %}{% include "partials/event-item.html" %}{% endwith %}
+      {% with ev = {'id': 9002, 'title': 'An event with no date yet', 'date_label': 'Spring 2027', 'location': '', 'description': 'Say what is not decided yet.', 'url': '', 'status': 'upcoming'}, past = false %}{% include "partials/event-item.html" %}{% endwith %}
+      {% with ev = {'id': 9003, 'title': 'A past event', 'starts_on': '2026-10-16', 'ends_on': '2026-10-18', 'location': 'Woodside High School', 'description': '', 'url': '#lists', 'status': 'past'}, past = true %}{% include "partials/event-item.html" %}{% endwith %}
+    </ul>
+    <h3 class="h4 sg-label">People (partials/person-grid.html)</h3>
+    {% with people = [
+      {'name': 'Alex Rivera', 'role': 'President', 'bio': 'Leads are marked with a gold bar. The email link is shown for board members.', 'email': 'president@example.org', 'is_lead': 1, 'kind': 'board'},
+      {'name': 'Jordan Lee', 'role': 'Treasurer', 'bio': 'Initials stand in until a released photo is on file.', 'email': '', 'is_lead': 0, 'kind': 'board'},
+      {'name': 'Sam Patel', 'role': 'Intern', 'bio': 'Intern cards never show an email address.', 'email': 'hidden@example.org', 'is_lead': 0, 'kind': 'intern'}] %}
+    {% include "partials/person-grid.html" %}
+    {% endwith %}
+    <h3 class="h4 sg-label">Documents</h3>
+    <details class="doc-folder" open>
+      <summary>Bylaws and Policies <span class="doc-count">3</span></summary>
+      <ul class="doc-list">
+        <li class="doc-row"><span class="doc-badge" data-type="pdf">PDF</span><div class="doc-body"><a class="doc-title" href="#lists">Bylaws</a><p class="doc-meta">Governance, 240 KB, updated May 2, 2026</p></div><div class="doc-action"><a class="btn btn--outline-purple btn--sm" href="#lists">{{ icon('download') }} Download<span class="visually-hidden"> Bylaws</span></a></div></li>
+        <li class="doc-row"><span class="doc-badge" data-type="docx">DOC</span><div class="doc-body"><a class="doc-title" href="#lists">Volunteer Handbook</a><p class="doc-meta">Volunteers, 88 KB</p></div><div class="doc-action"><a class="btn btn--outline-purple btn--sm" href="#lists">{{ icon('download') }} Download<span class="visually-hidden"> Volunteer handbook</span></a></div></li>
+        <li class="doc-row"><span class="doc-badge" data-type="xlsx">XLS</span><div class="doc-body"><a class="doc-title" href="#lists">Budget Summary</a><p class="doc-meta">Finance, 31 KB</p></div><div class="doc-action"><a class="btn btn--outline-purple btn--sm" href="#lists">{{ icon('download') }} Download<span class="visually-hidden"> Budget summary</span></a></div></li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ accordion, tabs #}
+<section class="band band--white" id="disclosure">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2 class="rule">Accordion and Tabs</h2>
+    </header>
+    <div class="split split--even">
+      <div>
+        <h3 class="h4 sg-label">details.accordion in a data-accordion-group</h3>
+        <div class="accordion-group" data-accordion-group>
+          <details class="accordion" id="sg-faq-1" open><summary>Does it work without JavaScript?</summary><div class="accordion-body"><p>Yes. It is a native details element. The script only animates it and closes the others in the group.</p></div></details>
+          <details class="accordion" id="sg-faq-2"><summary>Can a link open one?</summary><div class="accordion-body"><p>Yes. <a href="#sg-faq-3">This link opens the third one</a> and flashes it.</p></div></details>
+          <details class="accordion" id="sg-faq-3"><summary>What about long questions that wrap onto two lines on a phone?</summary><div class="accordion-body"><p>The chevron stays at the right and the text wraps.</p></div></details>
+        </div>
+      </div>
+      <div>
+        <h3 class="h4 sg-label">.tabs with data-tabs: arrow keys, Home, and End</h3>
+        <div class="tabs" data-tabs>
+          <div class="tab-list" role="tablist" aria-label="Example days">
+            <button class="tab" role="tab" id="sg-tab-1" aria-controls="sg-panel-1" aria-selected="true" type="button">Friday</button>
+            <button class="tab" role="tab" id="sg-tab-2" aria-controls="sg-panel-2" aria-selected="false" type="button">Saturday</button>
+            <button class="tab" role="tab" id="sg-tab-3" aria-controls="sg-panel-3" aria-selected="false" type="button">Sunday</button>
+          </div>
+          <div class="tab-panel" role="tabpanel" id="sg-panel-1" aria-labelledby="sg-tab-1"><p>Load-in and practice matches.</p></div>
+          <div class="tab-panel" role="tabpanel" id="sg-panel-2" aria-labelledby="sg-tab-2"><p>Qualification matches all day.</p></div>
+          <div class="tab-panel" role="tabpanel" id="sg-panel-3" aria-labelledby="sg-tab-3"><p>Playoffs and awards.</p></div>
+        </div>
+        <h3 class="h4 sg-label">data-reveal: show or hide a target</h3>
+        <button class="btn btn--outline-purple btn--sm" type="button" data-reveal="#sg-reveal" data-reveal-label-open="Show the details" data-reveal-label-close="Hide the details">Show the details</button>
+        <div id="sg-reveal" class="callout callout--purple sg-reveal-box" hidden><p>This block was hidden. The button keeps aria-expanded right.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ pop-ups #}
+<section class="band band--lavender" id="popups">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2 class="rule">Tooltip, Toast, and Dialog</h2>
+    </header>
+    <div class="grid grid--min-lg">
+      <div class="card sg-demo-card">
+        <h3 class="card-title">Tooltip and Copy</h3>
+        <p>Hover or focus: <button class="btn btn--outline-purple btn--sm" type="button" data-tooltip="A tooltip names or explains a control">data-tooltip</button></p>
+        <p>Copy with a toast: <button class="btn btn--purple btn--sm" type="button" data-copy="{{ blocks.contact_email }}">{{ icon('copy') }} Copy the email address</button></p>
+        <p>Toasts: <button class="btn btn--green btn--sm" type="button" data-toast-message="Saved. This toast closes by itself." data-toast-kind="success">Success</button> <button class="btn btn--outline-purple btn--sm" type="button" data-toast-message="A note for your information." data-toast-kind="info">Info</button> <button class="btn btn--danger btn--sm" type="button" data-toast-message="Something went wrong. Error toasts stay until closed." data-toast-kind="error">Error</button></p>
+      </div>
+      <div class="card sg-demo-card">
+        <h3 class="card-title">Dialogs</h3>
+        <p><button class="btn btn--purple btn--sm" type="button" data-modal-open="#sg-modal">Open a dialog</button> <button class="btn btn--outline-purple btn--sm" type="button" data-modal-open="#sg-sheet">Open a side sheet</button></p>
+        <form method="get" action="#popups" data-confirm="Delete this sample? This cannot be undone." data-confirm-ok="Delete" data-confirm-title="Delete the sample?" data-no-loading>
+          <button class="btn btn--danger btn--sm" type="submit">{{ icon('trash') }} Delete with confirmation</button>
+        </form>
+        <p class="caption">data-confirm opens a confirmation first. Escape cancels. Focus stays inside.</p>
+      </div>
+      <div class="card sg-demo-card">
+        <h3 class="card-title">Server Messages</h3>
+        <p class="caption">flash() messages look like this without JavaScript, and become toasts with it.</p>
+        <div class="flash flash-success"><span>Your message has been sent.</span></div>
+        <div class="flash flash-error sg-gap"><span>The file is too large.</span></div>
+        <div class="flash flash-info sg-gap"><span>Registration opens with the dates.</span></div>
+      </div>
+    </div>
+    <dialog class="modal" id="sg-modal" aria-labelledby="sg-modal-title">
+      <div class="modal-box">
+        <header class="modal-head"><h2 class="modal-title" id="sg-modal-title">A Modal Dialog</h2><button class="modal-close" type="button" data-modal-close aria-label="Close">{{ icon('close') }}</button></header>
+        <div class="modal-body"><p>It animates in, traps focus, closes on Escape or a click on the backdrop, and returns focus to the button that opened it.</p></div>
+        <footer class="modal-actions"><button class="btn btn--ghost" type="button" data-modal-close>Cancel</button><button class="btn btn--purple" type="button" data-modal-close>OK</button></footer>
+      </div>
+    </dialog>
+    <dialog class="modal modal--sheet" id="sg-sheet" aria-labelledby="sg-sheet-title">
+      <div class="modal-box">
+        <header class="modal-head"><h2 class="modal-title" id="sg-sheet-title">A Side Sheet</h2><button class="modal-close" type="button" data-modal-close aria-label="Close">{{ icon('close') }}</button></header>
+        <div class="modal-body"><p>modal--sheet slides in from the right. Use it for staff editors that need room.</p></div>
+        <footer class="modal-actions"><button class="btn btn--purple" type="button" data-modal-close>Done</button></footer>
+      </div>
+    </dialog>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ forms #}
+<section class="band band--white" id="forms">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2 class="rule">Forms</h2>
+      <p class="lead">Labels stay above fields. Validation runs when a field loses focus, then live as you type, with a message under the field and a tick when it is right. A failed submit lists the errors with links.</p>
+    </header>
+    <div class="split split--7-5">
+      <form class="form form-card" method="get" action="#forms" data-validate data-no-loading>
+        <div class="field-row">
+          <div class="field"><label for="sg-name">Name <span class="req" aria-hidden="true">*</span></label><input id="sg-name" name="name" type="text" required autocomplete="name"></div>
+          <div class="field"><label for="sg-email">Email <span class="req" aria-hidden="true">*</span></label><input id="sg-email" name="email" type="email" required autocomplete="email"><p class="field-hint">We reply to this address.</p></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="sg-topic">Topic <span class="req" aria-hidden="true">*</span></label><select id="sg-topic" name="topic" required><option value="">Choose a topic</option><option>CalGames</option><option>Conference</option><option>Volunteering</option></select></div>
+          <div class="field"><label for="sg-team">Team number</label><input id="sg-team" name="team" type="text" inputmode="numeric" pattern="[0-9]{1,5}" data-error-format="Use digits only, up to five."></div>
+        </div>
+        <div class="field"><label for="sg-message">Message <span class="req" aria-hidden="true">*</span></label><textarea id="sg-message" name="message" required maxlength="280" data-autogrow data-char-count></textarea><p class="field-hint">The box grows as you type. The counter warns near the limit.</p></div>
+        <fieldset class="fieldset"><legend>I would like to help with</legend>
+          <div class="field--check"><label class="check"><input type="checkbox" name="help" value="event"> <span>Event day</span></label></div>
+          <div class="field--check"><label class="check"><input type="checkbox" name="help" value="setup" checked> <span>Load-in or load-out</span></label></div>
+          <div class="field--check"><label class="check"><input type="radio" name="when" value="am" checked> <span>Morning</span></label> <label class="check"><input type="radio" name="when" value="pm"> <span>Afternoon</span></label></div>
+        </fieldset>
+        <div class="field"><label class="switch"><input type="checkbox" name="news" value="on"><span class="switch-track"></span><span>Send me event announcements</span></label></div>
+        <div class="form-actions"><button class="btn btn--green" type="submit">Send message</button><p class="caption">Submit it empty to see the error summary.</p></div>
+      </form>
+      <div class="stack stack--lg">
+        <form class="form form-card" method="get" action="#forms" data-no-loading>
+          <h3 class="h4">Passwords and Files</h3>
+          <div class="field"><label for="sg-pass">New password</label><input id="sg-pass" name="new" type="password" autocomplete="new-password" data-password-toggle data-password-rules="#sg-rules"></div>
+          <ul class="rule-list" id="sg-rules"><li data-rule="length:12">At least 12 characters</li><li data-rule="upper">An uppercase letter</li><li data-rule="digit">A number</li></ul>
+          <div class="field"><label for="sg-pass2">Repeat it</label><input id="sg-pass2" name="again" type="password" autocomplete="new-password" data-password-toggle data-match="#sg-pass"></div>
+          <div class="field"><span class="field-label" id="sg-file-label">Attachment</span>
+            <div class="dropzone" data-dropzone data-max-mb="10"><input type="file" id="sg-file" name="file" accept=".pdf,image/*" aria-labelledby="sg-file-label"><label for="sg-file" class="dropzone-prompt"><span><strong>Choose a file</strong> or drop it here</span><span class="caption">PDF, JPG, or PNG, up to 10 MB</span></label></div>
+          </div>
+        </form>
+        <div>
+          <h3 class="h4 sg-label">States</h3>
+          <div class="error-summary" role="group" aria-label="Example error summary"><p class="error-summary-title">Please check these fields</p><ul><li><a href="#sg-bad">Email: enter a full address</a></li></ul></div>
+          <div class="field"><label for="sg-bad">Invalid field</label><input id="sg-bad" type="email" value="name@" aria-invalid="true" aria-describedby="sg-bad-err"><p class="field-error" id="sg-bad-err">Enter a full email address.</p></div>
+          <div class="field"><label for="sg-good">Valid field</label><input id="sg-good" class="is-valid" type="text" value="Looks right"></div>
+          <div class="field"><label for="sg-off">Disabled field</label><input id="sg-off" type="text" value="Not editable" disabled></div>
+          <div class="field"><label for="sg-group">Input group</label><div class="input-group"><input id="sg-group" type="search" placeholder="Search documents"><button class="btn btn--purple" type="button">{{ icon('search') }} Search</button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ tables, filters #}
+<section class="band band--fog" id="tables">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2 class="rule">Tables and Live Filters</h2>
+      <p class="lead">Type to filter, press a chip to filter by kind, press a column head to sort. Below 640px each row becomes a card.</p>
+    </header>
+    <div class="filter-bar">
+      <div class="field field--search"><label for="sg-filter" class="visually-hidden">Filter the table</label><input id="sg-filter" type="search" placeholder="Filter by year or venue" data-live-filter="#sg-rows"></div>
+      <div class="chip-group" role="group" aria-label="Status" data-filter-group="#sg-rows" data-filter-attr="status">
+        <button type="button" class="chip-filter" aria-pressed="true" data-filter-value="">All</button>
+        <button type="button" class="chip-filter" aria-pressed="false" data-filter-value="held">Held</button>
+        <button type="button" class="chip-filter" aria-pressed="false" data-filter-value="cancelled">Canceled</button>
+      </div>
+      <p class="filter-count caption" data-filter-count="#sg-rows" aria-live="polite"></p>
+    </div>
+    <div class="table-wrap">
+      <table class="table table--zebra" data-stack data-sort-table>
+        <caption class="visually-hidden">Sample events by year</caption>
+        <thead><tr><th scope="col" data-sort="number">Year</th><th scope="col" data-sort>Venue</th><th scope="col" data-sort="number" class="num">Teams</th><th scope="col">Status</th></tr></thead>
+        <tbody id="sg-rows" data-empty-text="Nothing matches. Clear the filter to see every row.">
+          <tr data-status="held"><td data-label="Year">2026</td><td data-label="Venue">Woodside High School</td><td data-label="Teams" class="num">40</td><td data-label="Status">{{ chip('Held', 'open') }}</td></tr>
+          <tr data-status="held"><td data-label="Year">2025</td><td data-label="Venue">Woodside High School</td><td data-label="Teams" class="num">36</td><td data-label="Status">{{ chip('Held', 'open') }}</td></tr>
+          <tr data-status="cancelled"><td data-label="Year">2020</td><td data-label="Venue">Not held</td><td data-label="Teams" class="num">0</td><td data-label="Status">{{ chip('Canceled', 'past') }}</td></tr>
+          <tr data-status="held"><td data-label="Year">2019</td><td data-label="Venue">Bellarmine College Preparatory</td><td data-label="Teams" class="num">42</td><td data-label="Status">{{ chip('Held', 'open') }}</td></tr>
+          <tr data-status="held"><td data-label="Year">2008</td><td data-label="Venue">San Jose State University</td><td data-label="Teams" class="num">24</td><td data-label="Status">{{ chip('Held', 'open') }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption sg-gap">Sample rows for the demonstration only.</p>
+    {% with page = 3, pages = 9, page_base = '/styleguide' %}{% include "partials/pagination.html" %}{% endwith %}
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ media #}
+<section class="band band--white" id="media">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2 class="rule">Gallery, Figures, and Sponsors</h2>
+      <p class="lead">Gallery links open a lightbox with arrow keys and a zoom-in. Show a gallery only when there are real, released photos.</p>
+    </header>
+    <div class="gallery sg-gallery">
+      {% for i in range(4) %}
+      <a class="gallery-item sg-art" href="{{ asset('img/decor-facets.svg') }}" data-lightbox="sg" data-caption="Sample artwork {{ i + 1 }} of 4"><img src="{{ asset('img/decor-facets.svg') }}" alt="Decorative faceted lines with gold nodes, sample {{ i + 1 }}" width="1200" height="800" loading="lazy"><span class="gallery-caption">Sample artwork {{ i + 1 }}</span></a>
+      {% endfor %}
+    </div>
+    <div class="split split--even sg-demo-grid">
+      <figure class="figure"><div class="media-frame media-frame--plate sg-art"><img src="{{ asset('img/decor-facets.svg') }}" alt="Decorative faceted lines with gold nodes" width="1200" height="800" loading="lazy"></div><figcaption>.figure with .media-frame--plate: a chamfered Field Plate frame.</figcaption></figure>
+      <div>
+        <h3 class="h4">Field Plates</h3>
+        <p>Use the plates exactly as delivered, never below 160px wide: the Color file on light, the Reverse file on purple or night.</p>
+        <p class="cluster sg-plates"><img class="plate-logo" src="{{ asset('img/CalGames-Logo-Color.svg') }}" alt="CalGames" width="218" height="70"> <img class="plate-logo" src="{{ asset('img/Conference-Logo-Color.svg') }}" alt="WRRF Conference" width="245" height="70"></p>
+        <h3 class="h4 sg-label">Sponsors: Names and Logos Only</h3>
+        <ul class="sponsor-grid"><li><span class="sponsor-logo"><span class="label text-slate">Sponsor logo</span></span></li><li><span class="sponsor-logo"><span class="label text-slate">Sponsor logo</span></span></li><li><span class="sponsor-logo"><span class="label text-slate">Sponsor logo</span></span></li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ icons (art agent) #}
+<section class="band band--fog" id="icons">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <p class="eyebrow">Artwork</p>
+      <h2>Icons</h2>
+      <p class="lead">One line-icon set: 24px grid, 2px stroke, the color of the text around it. <code>icon('trophy')</code> draws one; <code>icon_tile('trophy', 'gold', 'lg')</code> puts it on a tile.</p>
+    </header>
+    <ul class="sg-icons tiles tiles--center">
+      {% for name in ICONS|sort %}<li>{{ icon(name, 28) }}<span>{{ name }}</span></li>{% endfor %}
+    </ul>
+    <h3 class="h4 sg-label">Icon Tiles: Kinds and Sizes</h3>
+    <div class="cluster">
+      {{ icon_tile('robot') }} {{ icon_tile('trophy', 'gold') }} {{ icon_tile('field', 'gold-tint') }} {{ icon_tile('handshake', 'green') }} {{ icon_tile('check-circle', 'green-tint') }}
+      {{ icon_tile('gear', 'purple') }} {{ icon_tile('bolt', 'night') }} {{ icon_tile('book', 'white') }} {{ icon_tile('map', 'outline') }} {{ icon_tile('mic', 'purple', cls='icon-tile--round') }} {{ icon_tile('award', 'gold', cls='icon-tile--plate') }}
+      {{ icon_tile('rocket', 'purple', 'sm') }} {{ icon_tile('rocket', 'purple') }} {{ icon_tile('rocket', 'purple', 'lg') }} {{ icon_tile('rocket', 'purple', 'xl') }}
+    </div>
+    <h3 class="h4 sg-label">Icon cards (.card.icon-card) center the tile, title, and text</h3>
+    <div class="grid">
+      <article class="card icon-card card--accent-gold">{{ icon_tile('trophy', 'gold', 'lg') }}<h3 class="card-title">Compete</h3><p>A tile, a title, and one or two lines. Hover the card: the tile lifts and tilts.</p></article>
+      <article class="card icon-card card--accent-green">{{ icon_tile('presentation', 'green', 'lg') }}<h3 class="card-title">Learn</h3><p>Use one kind of tile per row, or alternate two.</p></article>
+      <article class="card icon-card card--accent-purple">{{ icon_tile('hand-heart', 'purple', 'lg') }}<h3 class="card-title">Volunteer</h3><p>The icon is decorative. The title carries the meaning.</p></article>
+      <article class="card icon-card card--accent-gold">{{ icon_tile('gear', 'gold-tint', 'lg') }}<h3 class="card-title">Build</h3><p>Tints work on white and fog cards.</p></article>
+    </div>
+    <h3 class="h4 sg-label">Icon rows (ul.icon-row; add grid for balanced rows): icon beside text, centered on the icon</h3>
+    <ul class="icon-row grid">
+      <li>{{ icon_tile('map-pin') }}<div><strong>Venue</strong><p>One line of detail.</p></div></li>
+      <li>{{ icon_tile('parking', 'green-tint') }}<div><strong>Parking</strong><p>One line of detail.</p></div></li>
+      <li>{{ icon_tile('food', 'gold-tint') }}<div><strong>Food</strong><p>One line of detail.</p></div></li>
+      <li>{{ icon_tile('accessibility') }}<div><strong>Access</strong><p>One line of detail.</p></div></li>
+    </ul>
+  </div>
+</section>
+<section class="band band--purple band--art band--art-network band--art-sides">
+  <div class="container">
+    <header class="section-head section-head--center"><p class="eyebrow">On dark bands</p><h2>Tiles turn translucent, icons turn gold</h2></header>
+    <ul class="icon-row icon-row--center grid">
+      <li>{{ icon_tile('flag-checkered', size='lg') }}<div><strong>Matches</strong><p>icon-row--center</p></div></li>
+      <li>{{ icon_tile('team', size='lg') }}<div><strong>Teams</strong><p>icon above the text</p></div></li>
+      <li>{{ icon_tile('wrench', 'gold', 'lg') }}<div><strong>Pits</strong><p>a gold tile for emphasis</p></div></li>
+      <li>{{ icon_tile('shield', size='lg') }}<div><strong>Safety</strong><p>translucent by default</p></div></li>
+    </ul>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ artwork (art agent) #}
+<section class="band band--white" id="art">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <p class="eyebrow">Artwork</p>
+      <h2>Brand Artwork and Image Slots</h2>
+      <p class="lead">Every picture on the site is an image block that staff can replace. Until they do, <code>media(key, fallback)</code> shows brand artwork: never an empty box.</p>
+    </header>
+    <h3 class="h4 sg-label">Hero illustrations (3:2). As an image each carries its own Night Purple panel</h3>
+    <div class="grid grid--max-3">
+      {% for name in ['hero-home', 'hero-about', 'hero-board', 'hero-interns', 'hero-calgames', 'hero-season', 'hero-archive', 'hero-conference', 'hero-history', 'hero-resources', 'hero-documents', 'hero-volunteer', 'hero-calendar', 'hero-merch', 'hero-contact', 'hero-search'] %}
+      <figure class="figure sg-art-item">{{ art(name) }}<figcaption>{{ name }}</figcaption></figure>
+      {% endfor %}
+    </div>
+    <h3 class="h4 sg-label">Card Illustrations (1:1) for Light Surfaces</h3>
+    <div class="grid grid--min-sm grid--max-4">
+      {% for i in range(1, 13) %}
+      <figure class="figure sg-art-item">{{ art('card-' ~ i) }}<figcaption>card-{{ i }}</figcaption></figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<section class="page-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      <p class="eyebrow">On a page head</p>
+      <h2 class="h1">Bare art blends into the band</h2>
+      <p class="page-head-summary">The aside holds <code>media('volunteer_hero_image', 'hero-volunteer', cls='media--bare')</code>. An uploaded photo takes its place in the same slot.</p>
+    </div>
+    <div class="page-head-aside">{{ art('hero-volunteer', 'media--bare media--float') }}</div>
+  </div>
+</section>
+<section class="band band--night">
+  {{ art('hero-calgames', 'art-bg art-bg--end') }}
+  <div class="container">
+    <div class="measure">
+      <p class="eyebrow">As a background layer</p>
+      <h2>art-bg sits behind the content</h2>
+      <p class="lead">First child of the band: <code>art('hero-calgames', 'art-bg art-bg--end')</code>. It fills the height at the end side and dims on phones, where it sits behind the text.</p>
+    </div>
+  </div>
+</section>
+<section class="band band--fog">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Frames</p>
+      <h2 class="rule">Ratios, Plates, Captions, and Pairs</h2>
+    </header>
+    <div class="grid grid--max-4">
+      <figure class="figure">{{ art('hero-conference', frame='16x9') }}<figcaption>frame='16x9'</figcaption></figure>
+      <figure class="figure">{{ art('hero-calendar', frame='4x3 plate') }}<figcaption>frame='4x3 plate'</figcaption></figure>
+      <figure class="figure"><div class="media-frame media-frame--3x2 media-frame--corner media-frame--rule">{{ art('hero-resources') }}</div><figcaption>media-frame--3x2 --corner --rule</figcaption></figure>
+      <figure class="figure">{{ art('card-7', frame='1x1') }}<figcaption>frame='1x1'</figcaption></figure>
+    </div>
+    <div class="split split--center split--even sg-demo-grid">
+      <div>
+        {{ art('hero-contact', frame='3x2', caption='A caption sits over the bottom edge of the frame.') }}
+      </div>
+      <div class="media-duo">
+        {{ art('hero-about', frame='4x3') }}
+        {{ art('card-1', frame='1x1') }}
+      </div>
+    </div>
+    <div class="grid grid--max-3 sg-demo-grid">
+      <article class="card"><div class="card-media">{{ art('card-2') }}</div><p class="card-eyebrow">card-media</p><h3 class="card-title">Card art crops to 16:9</h3><p>The subject sits in the middle of the tile, so the crop keeps it.</p></article>
+      <article class="card"><div class="card-media">{{ art('card-4') }}</div><p class="card-eyebrow">card-media</p><h3 class="card-title">Documents</h3><p>The background reaches every edge.</p></article>
+      <article class="card"><div class="card-media">{{ art('card-6') }}</div><p class="card-eyebrow">card-media</p><h3 class="card-title">Calendar</h3><p>Use the piece that matches the topic.</p></article>
+    </div>
+  </div>
+</section>
+{% for motif in ['network', 'field', 'grid', 'facets'] %}
+{% set where = ['', ' band--art-sides', ' band--art-end', ''][loop.index0] %}
+<section class="band band--{{ ['white', 'lavender', 'fog', 'gold-tint'][loop.index0] }} band--tight band--art band--art-{{ motif }}{{ where }}"><div class="container"><p class="text-center"><strong>band--art band--art-{{ motif }}{{ where }}.</strong> Light bands get purple line work and gold nodes.</p></div></section>
+<section class="band band--{{ ['purple', 'night', 'purple', 'night'][loop.index0] }} band--tight band--art band--art-{{ motif }}{{ where }}"><div class="container"><p class="text-center"><strong>The same classes on a dark band</strong> pick the white twin of the motif.</p></div></section>
+{% endfor %}
+<section class="band band--purple">
+  <div class="container"><p class="text-center"><strong>divider('bottom', 'fog')</strong> as the last child: the color of the next band cuts into this one.</p></div>
+  {{ divider('bottom', 'fog') }}
+</section>
+<section class="band band--fog">
+  <div class="container"><p class="text-center">A fog band between two dividers.</p></div>
+  {{ divider('bottom', 'night', 'divider--tall') }}
+</section>
+<section class="band band--night">
+  <div class="container"><p class="text-center"><strong>divider('bottom', 'night', 'divider--tall')</strong> on the fog band above makes a taller edge.</p></div>
+</section>
+<section class="band band--white">
+  {{ divider('top', 'night') }}
+  <div class="container"><p class="text-center"><strong>divider('top', 'night')</strong> as the first child of a band draws the color of the band above it. Use one divider at a seam, not two.</p></div>
+</section>
+
+{# ------------------------------------------------------------------ small pieces #}
+<section class="band band--lavender" id="misc">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Components</p>
+      <h2 class="rule">Small Pieces</h2>
+    </header>
+    <div class="grid">
+      <div class="card sg-demo-card"><h3 class="card-title">Empty States</h3>{{ empty_state('Be the first to see the next date.', 'New dates go on the calendar the same day.', 'See past events', '#misc') }}<div class="sg-gap">{{ empty_state('Nothing in this folder.', compact=true) }}</div></div>
+      <div class="card sg-demo-card"><h3 class="card-title">Loading</h3><p><span class="spinner" role="status" aria-label="Loading"></span> .spinner</p><div class="sg-skeletons"><div class="skeleton sg-skeleton"></div><div class="skeleton sg-skeleton"></div><progress class="progress" value="64" max="100" aria-label="Upload progress">64 percent</progress></div></div>
+      <div class="card"><h3 class="card-title">Rules and Nodes</h3><hr class="rule-green"><p>hr.rule-green and the gold node <span class="node"></span> are the decorative motifs, with the faceted lines and the chamfered corner. The emblem is never redrawn.</p></div>
+    </div>
+    <h3 class="h4 sg-label">Social links and the footer community list</h3>
+    {% include "partials/social-links.html" %}
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ staff helpers #}
+<section class="band band--fog" id="staff">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Staff area</p>
+      <h2 class="rule">Staff Helpers</h2>
+      <p class="lead">The admin-* classes: a shell with a sidebar (a scrolling strip below 1024px), toolbars, editor panels, dense tables, the list editor, and a sticky save bar.</p>
+    </header>
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <nav class="admin-nav" aria-label="Example staff sections">
+          <a href="#staff" aria-current="page">{{ icon('home') }} <span>Dashboard</span></a>
+          <p class="admin-nav-label">Website</p>
+          <a href="#staff">{{ icon('edit') }} <span>Website content</span></a>
+          <a href="#staff">{{ icon('image') }} <span>Photos</span></a>
+          <p class="admin-nav-label">Collections</p>
+          <a href="#staff">{{ icon('calendar') }} <span>Events</span></a>
+          <a href="#staff">{{ icon('mail') }} <span>Messages</span> <span class="admin-badge">3</span></a>
+        </nav>
+      </aside>
+      <div class="admin-main">
+        <header class="admin-head">
+          <div class="admin-head-main"><p class="eyebrow">Staff area</p><h3 class="h2">Events</h3><p class="caption">admin-head: title, guidance, and the page actions.</p></div>
+          <div class="admin-head-actions"><a class="btn btn--purple" href="#staff">{{ icon('plus') }} New event</a></div>
+        </header>
+        <div class="grid grid--min-sm admin-tiles">
+          <a class="admin-tile" href="#staff"><span class="admin-tile-number" data-count-to="12">12</span><span class="admin-tile-label">Events</span><span class="admin-tile-note">2 upcoming</span></a>
+          <a class="admin-tile" href="#staff"><span class="admin-tile-number" data-count-to="9">9</span><span class="admin-tile-label">People</span><span class="admin-tile-note">Board and interns</span></a>
+          <a class="admin-tile" href="#staff"><span class="admin-tile-number" data-count-to="31">31</span><span class="admin-tile-label">Documents</span><span class="admin-tile-note">4 folders</span></a>
+          <a class="admin-tile" href="#staff"><span class="admin-tile-number" data-count-to="3">3</span><span class="admin-tile-label">Unread messages</span><span class="admin-tile-note">Newest today</span></a>
+        </div>
+        <div class="admin-toolbar">
+          <div class="field field--search"><label class="visually-hidden" for="sg-admin-q">Filter events</label><input id="sg-admin-q" type="search" placeholder="Filter events" data-live-filter="#sg-admin-rows"></div>
+          <select aria-label="Status"><option>Any status</option><option>Upcoming</option><option>Past</option></select>
+          <span class="admin-toolbar-spacer"></span>
+          <p class="admin-status is-saved" data-saved>All changes saved</p>
+        </div>
+        <section class="admin-panel admin-panel--flush">
+          <header class="admin-panel-head"><h3 class="admin-panel-title">admin-panel with an admin-table</h3><div class="admin-panel-tools">{{ chip('Staff only', 'staff') }}</div></header>
+          <div class="admin-panel-body">
+            <div class="table-wrap">
+              <table class="table admin-table" data-stack data-sort-table>
+                <thead><tr><th scope="col" data-sort>Title</th><th scope="col" data-sort="date">Date</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody id="sg-admin-rows" data-empty-text="No events match.">
+                  <tr><td data-label="Title"><strong>CalGames 2027</strong></td><td data-label="Date" data-sort-value="2027-10-15">Not announced</td><td data-label="Status">{{ chip('Upcoming', 'soon') }}</td><td class="admin-row-actions"><a class="btn btn--outline-purple btn--sm" href="#staff">{{ icon('edit') }} Edit</a><form method="get" action="#staff" data-confirm="Delete CalGames 2027? This cannot be undone." data-confirm-ok="Delete" data-no-loading><button class="btn btn--danger btn--sm" type="submit">{{ icon('trash') }} Delete</button></form></td></tr>
+                  <tr><td data-label="Title"><strong>Workshop Series 2026: Business Day</strong></td><td data-label="Date" data-sort-value="2026-12-06">December 6, 2026</td><td data-label="Status">{{ chip('Upcoming', 'soon') }}</td><td class="admin-row-actions"><a class="btn btn--outline-purple btn--sm" href="#staff">{{ icon('edit') }} Edit</a></td></tr>
+                  <tr><td data-label="Title"><strong>CalGames 2026</strong></td><td data-label="Date" data-sort-value="2026-10-16">October 16 to 18, 2026</td><td data-label="Status">{{ chip('Past', 'past') }}</td><td class="admin-row-actions"><a class="btn btn--outline-purple btn--sm" href="#staff">{{ icon('edit') }} Edit</a></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <form method="get" action="#staff" data-unsaved-guard data-no-loading>
+          <div class="admin-grid">
+            <details class="admin-panel" open>
+              <summary class="admin-panel-head"><h3 class="admin-panel-title">Collapsible Panel: Content Blocks</h3></summary>
+              <div class="admin-panel-body">
+                <p class="admin-note">admin-note: guidance for staff. Change a field and the save bar notices.</p>
+                <div class="admin-block" id="block-sample-title"><div class="admin-block-head"><label for="sg-b1">Hero heading</label><span class="admin-key">home_hero_title</span>{{ chip('Edited', 'info') }}</div><p class="field-hint">One line. Say what WRRF does and for whom.</p><input id="sg-b1" name="b1" type="text" value="Robots, all year." maxlength="80" data-char-count><div class="admin-block-foot"><button class="btn btn--ghost btn--sm" type="button">{{ icon('undo') }} Reset to default</button></div></div>
+                <div class="admin-block" id="block-sample-toggle"><div class="admin-block-head"><span class="field-label">Show the countdown</span><span class="admin-key">home_countdown_on</span></div><label class="switch"><input type="checkbox" name="b2" value="on" checked><span class="switch-track"></span><span>On</span></label></div>
+              </div>
+            </details>
+            <section class="admin-panel">
+              <header class="admin-panel-head"><h3 class="admin-panel-title">List Editor</h3></header>
+              <div class="admin-panel-body">
+                <div class="admin-list-editor" data-list-editor data-list-min="1" data-list-max="6">
+                  <ol class="admin-list-rows" data-list-rows>
+                    {% for row in [('Event calendar', '/calendar'), ('CalGames', '/calgames'), ('Volunteer', '/volunteer')] %}
+                    <li class="admin-list-row" data-list-row>
+                      <button type="button" class="admin-list-handle" data-list-handle aria-label="Reorder row: drag, or press the up and down arrow keys">{{ icon('grip', 18) }}</button>
+                      <div class="admin-list-fields"><div class="field"><label for="sg-l{{ loop.index }}a">Link text</label><input id="sg-l{{ loop.index }}a" name="links__label" value="{{ row[0] }}"></div><div class="field"><label for="sg-l{{ loop.index }}b">Link</label><input id="sg-l{{ loop.index }}b" name="links__url" value="{{ row[1] }}"></div></div>
+                      <div class="admin-list-actions"><button type="button" class="btn btn--ghost btn--icon btn--sm" data-list-up aria-label="Move up">{{ icon('chevron-down', 18) }}</button><button type="button" class="btn btn--ghost btn--icon btn--sm" data-list-down aria-label="Move down">{{ icon('chevron-down', 18) }}</button><button type="button" class="btn btn--ghost btn--icon btn--sm" data-list-remove aria-label="Remove row">{{ icon('trash', 18) }}</button></div>
+                    </li>
+                    {% endfor %}
+                  </ol>
+                  <template data-list-template>
+                    <li class="admin-list-row" data-list-row>
+                      <button type="button" class="admin-list-handle" data-list-handle aria-label="Reorder row: drag, or press the up and down arrow keys">{{ icon('grip', 18) }}</button>
+                      <div class="admin-list-fields"><div class="field"><label for="sg-l__INDEX__a">Link text</label><input id="sg-l__INDEX__a" name="links__label"></div><div class="field"><label for="sg-l__INDEX__b">Link</label><input id="sg-l__INDEX__b" name="links__url"></div></div>
+                      <div class="admin-list-actions"><button type="button" class="btn btn--ghost btn--icon btn--sm" data-list-up aria-label="Move up">{{ icon('chevron-down', 18) }}</button><button type="button" class="btn btn--ghost btn--icon btn--sm" data-list-down aria-label="Move down">{{ icon('chevron-down', 18) }}</button><button type="button" class="btn btn--ghost btn--icon btn--sm" data-list-remove aria-label="Remove row">{{ icon('trash', 18) }}</button></div>
+                    </li>
+                  </template>
+                  <div class="cluster"><button type="button" class="btn btn--outline-purple btn--sm" data-list-add>{{ icon('plus') }} Add row</button><p class="caption" data-list-count aria-live="polite"></p></div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="admin-savebar"><p class="admin-status is-saved" data-unsaved-status data-saved>All changes saved</p><div class="btn-row"><button class="btn btn--ghost" type="reset">Discard</button><button class="btn btn--green" type="submit">Save changes</button></div></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

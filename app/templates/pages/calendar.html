@@ -1,0 +1,209 @@
+{% extends "layout.html" %}
+{#- Calendar: page head with art, next-event card with countdown, filterable event list with add-to-calendar links,
+    twelve-month ribbon (only when a dated event falls in it), subscribe band. Strings come from blocks (app/content/calendar.py); events from the database.
+    The ribbon opens with a strip of the twelve months (a small picture: this month marked, a dot for each event in a
+    month); it is decoration for the eye (aria-hidden), and the month tiles under it carry the events as links.
+    The filter bar, the undated row, and the subscribe band join the page's scroll reveals (data-reveal-on-scroll,
+    data-stagger), so no part of the page stands still while its neighbors arrive.
+    Context from app/routes/calendar_ics.py: all_events, upcoming, past, next_event, countdown, months, undated, feed_url,
+    webcal_url. -#}
+{% from "partials/ui.html" import icon, icon_tile, media, art with context %}
+{% from "partials/join-lists.html" import join_link with context %}
+{#- The mailing list this page offers: the first row of "Mailing lists (Google Groups)" (Global group) whose "Show on"
+    includes calendar, or none. With none, the page prints no group button and no sentence about a list. -#}
+{%- set cal_list = (maillists('calendar') if maillists is defined else [])|first -%}
+{%- set cal_list_text = blocks.calendar_subscribe_group_text if cal_list else '' -%}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/calendar.css') }}">{% endblock %}
+
+{#- One event row: the design system's event-item, plus filter attributes and an add-to-calendar link -#}
+{% macro event_row(ev) -%}
+{%- set d = ev|event_date_parts -%}
+{%- set past = ev.when == 'past' -%}
+<li class="event-item cal-row{% if past %} is-past{% endif %}{% if ev.live %} is-live{% endif %}" id="event-{{ ev.id }}" data-when="{{ ev.when }}" data-kind="{{ ev.kind_key }}">
+  {%- if d.tba %}
+  <div class="event-date"><span class="month">{{ blocks.layout_event_tba_short }}</span>{% if d.year %}<span class="year">{{ d.year }}</span>{% endif %}</div>
+  {%- else %}
+  <time class="event-date" datetime="{{ d.iso }}">
+    <span class="month">{{ d.month }}</span>
+    <span class="day{% if d.is_range %} is-range{% endif %}">{{ d.day }}{% if d.is_range %} {{ blocks.layout_event_range_word }} {% if d.end_month %}{{ d.end_month }} {% endif %}{{ d.end_day }}{% endif %}</span>
+    <span class="year">{{ d.year }}</span>
+  </time>
+  {%- endif %}
+  <div class="event-body">
+    <h3 class="event-title">{{ ev.title }}
+      {%- if ev.cancelled %} <span class="chip chip--closed">{{ blocks.layout_event_cancelled }}</span>
+      {%- elif ev.live %} <span class="chip chip--live">{{ blocks.layout_event_live }}</span>
+      {#- held is good news: the green chip with a check, the same one the Conference pages use for a day that was held -#}
+      {%- elif past %} <span class="chip chip--open">{{ blocks.calendar_row_past }}</span>
+      {%- elif d.tba %}{#- the date tile already says TBA -#}
+      {%- else %} <span class="chip chip--soon">{{ blocks.layout_event_save_date }}</span>
+      {%- endif %}</h3>
+    {#- a past event keeps its title, place and link: its description lives on its own page -#}
+    {%- if ev.description and not past %}<p>{{ ev.description|brand_text }}</p>{% endif %}
+    {#- the date tile already carries the date; only the place is added here -#}
+    {%- if ev.location %}
+    <p class="event-meta">{{ icon('map-pin', 16) }}{{ ev.location }}</p>
+    {%- endif %}
+  </div>
+  {%- if (ev.url|url_ok) or (ev.ics_path and not past) %}
+  <div class="event-action cal-actions">
+    {%- if ev.url|url_ok %}<a class="btn btn--outline-purple btn--sm btn--arrow" href="{{ ev.url|url_ok }}">{{ blocks.calendar_row_details }}<span class="visually-hidden">: {{ ev.title }}</span></a>{% endif %}
+    {%- if ev.ics_path and not past %}<a class="btn btn--ghost btn--sm" href="{{ ev.ics_path }}" download data-prefetch="off">{{ icon('calendar', 16) }}{{ blocks.calendar_row_add }}<span class="visually-hidden">: {{ ev.title }}</span></a>{% endif %}
+  </div>
+  {%- endif %}
+</li>
+{%- endmacro %}
+
+{% block content %}
+{#- 1. Page head -#}
+<section class="page-head cal-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {%- with crumbs = [(blocks.calendar_crumb_home, '/'), (blocks.calendar_crumb, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks.calendar_hero_eyebrow %}<p class="eyebrow">{{ blocks.calendar_hero_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.calendar_hero_title }}</h1>
+      {%- if blocks.calendar_hero_summary %}<p class="page-head-summary">{{ blocks.calendar_hero_summary }}</p>{% endif %}
+    </div>
+    {#- media--float: the picture drifts a few pixels, slowly (styles.css; off under reduced motion) -#}
+    <div class="page-head-aside cal-head-aside media--float">
+      {{ media('calendar_hero_image', 'hero-calendar', 'cal-hero-img', '(min-width: 900px) 40vw, 100vw', true, frame='3x2 plate') }}
+    </div>
+  </div>
+</section>
+
+{#- 2. Next event with countdown. An event with no date gets no feature card: it would only repeat the first list row,
+    and the subscribe band below is the one place to ask for news. With no events at all, the designed empty state. -#}
+{% set nx = next_event %}
+{% if (nx and countdown) or not nx %}
+<section class="band band--lavender cal-next-band" id="next">
+  <div class="container">
+    {%- if nx %}
+    {%- set nd = nx|event_date_parts %}
+    <article class="card card--dark cal-next has-art-bg">
+      {{ art('motif-network-dark', 'art-bg art-bg--soft art-bg--cover') }}
+      <div class="cal-next-main">
+        <p class="eyebrow">{{ blocks.calendar_next_eyebrow }}</p>
+        <h2 class="cal-next-title">{{ nx.title }}</h2>
+        <p class="cal-next-meta">
+          {{- icon('calendar', 20) }}<span>{{ nx|date_label }}</span>
+        </p>
+        {%- if nx.location %}<p class="cal-next-meta">{{ icon('map-pin', 20) }}<span>{{ nx.location }}</span></p>{% endif %}
+        <div class="btn-row">
+          {%- if nx.url|url_ok %}<a class="btn btn--gold btn--arrow" href="{{ nx.url|url_ok }}">{{ blocks.calendar_next_details }}</a>{% endif %}
+          {%- if nx.ics_path %}<a class="btn btn--outline" href="{{ nx.ics_path }}" download data-prefetch="off">{{ icon('calendar', 18) }}{{ blocks.calendar_next_add }}</a>{% endif %}
+        </div>
+      </div>
+      <div class="cal-next-clock">
+        <p class="countdown cal-countdown" data-countdown="{{ countdown.start }}" data-countdown-end="{{ countdown.end }}" data-countdown-live="{{ blocks.calendar_next_live }}" data-countdown-done="{{ blocks.calendar_next_done }}">{{ blocks.calendar_next_starts }} {{ nx|date_label }}</p>
+      </div>
+    </article>
+    {%- else %}
+    <div class="cal-empty" data-stagger>
+      {{ icon_tile('lightning-calendar', 'purple', 'xl') }}
+      <h2 class="cal-empty-title">{{ blocks.calendar_empty_title }}</h2>
+      <p>{{ blocks.calendar_empty_text }}{% if cal_list_text %} {{ cal_list_text }}{% endif %}</p>
+      <div class="btn-row">
+        <a class="btn btn--purple" href="{{ webcal_url }}">{{ icon('calendar', 18) }}{{ blocks.calendar_subscribe_button }}</a>
+        {%- if cal_list %}{{ join_link(cal_list, 'btn btn--outline-purple cal-join') }}{% endif %}
+      </div>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- 3. The list with live filters -#}
+{% if all_events %}
+{% set when_default = 'upcoming' if upcoming else '' %}
+<section class="band band--white cal-list-band" id="events">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {%- if blocks.calendar_list_eyebrow %}<p class="eyebrow">{{ blocks.calendar_list_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.calendar_list_title }}</h2>
+    </header>
+    <div class="filter-bar cal-filters" data-reveal-on-scroll>
+      <div class="field field--search">
+        <label class="visually-hidden" for="cal-q">{{ blocks.calendar_filter_search_label }}</label>
+        <input id="cal-q" type="search" placeholder="{{ blocks.calendar_filter_search_label }}" autocomplete="off" data-live-filter="#cal-events">
+      </div>
+      <div class="chip-group cal-group" role="group" aria-labelledby="cal-group-when" data-filter-group="#cal-events" data-filter-attr="when">
+        <span class="cal-group-label" id="cal-group-when">{{ blocks.calendar_filter_when_label }}</span>
+        <button type="button" class="chip-filter" aria-pressed="{{ 'true' if when_default == 'upcoming' else 'false' }}" data-filter-value="upcoming">{{ blocks.calendar_filter_upcoming }}</button>
+        <button type="button" class="chip-filter" aria-pressed="false" data-filter-value="past">{{ blocks.calendar_filter_past }}</button>
+        <button type="button" class="chip-filter" aria-pressed="{{ 'true' if when_default != 'upcoming' else 'false' }}" data-filter-value="">{{ blocks.calendar_filter_all }}</button>
+      </div>
+      <div class="chip-group cal-group" role="group" aria-labelledby="cal-group-kind" data-filter-group="#cal-events" data-filter-attr="kind">
+        <span class="cal-group-label" id="cal-group-kind">{{ blocks.calendar_filter_kind_label }}</span>
+        <button type="button" class="chip-filter" aria-pressed="true" data-filter-value="">{{ blocks.calendar_filter_all }}</button>
+        <button type="button" class="chip-filter" aria-pressed="false" data-filter-value="calgames">{{ blocks.calendar_kind_calgames }}</button>
+        <button type="button" class="chip-filter" aria-pressed="false" data-filter-value="conference">{{ blocks.calendar_kind_conference }}</button>
+        <button type="button" class="chip-filter" aria-pressed="false" data-filter-value="other">{{ blocks.calendar_kind_other }}</button>
+      </div>
+      <p class="filter-count caption" data-filter-count="#cal-events" aria-live="polite"></p>
+    </div>
+    <ul class="event-list cal-events" id="cal-events" data-empty-text="{{ blocks.calendar_filter_empty }}">
+      {%- for ev in all_events %}{{ event_row(ev) }}{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{#- 4. The next twelve months: only the months that hold a dated event, and the band only exists when there is one.
+    Twelve tiles reading "Nothing set" tell a visitor nothing; undated events are already in the list above. -#}
+{% set busy_months = months|selectattr('events')|list %}
+{% if blocks.calendar_show_year == 'on' and busy_months %}
+<section class="band band--fog cal-year-band" id="year">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {%- if blocks.calendar_year_eyebrow %}<p class="eyebrow">{{ blocks.calendar_year_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.calendar_year_title }}</h2>
+    </header>
+    {#- the twelve months at a glance: three letters per month, the current month marked, one dot per event (three at most) -#}
+    <div class="cal-strip-wrap" aria-hidden="true" data-reveal-on-scroll>
+      <ol class="cal-strip">
+        {%- for m in months %}
+        <li class="cal-strip-cell{% if m.is_now %} is-now{% endif %}{% if m.events %} has-events{% endif %}"><span class="cal-strip-name">{{ m.short }}</span><span class="cal-strip-dots">{% for e in m.events[:3] %}<i class="cal-strip-dot cal-strip-dot--{{ e.kind_key }}"></i>{% endfor %}</span></li>
+        {%- endfor %}
+      </ol>
+    </div>
+    <ol class="cal-months tiles">
+      {%- for m in busy_months %}
+      <li class="cal-month{% if m.is_now %} is-now{% endif %}{% if m.events %} has-events{% endif %}">
+        <p class="cal-month-name">{{ m.long }} <span class="cal-month-year">{{ m.year }}</span></p>
+        {%- if m.is_now %}<span class="chip chip--info cal-month-now">{{ blocks.calendar_year_today }}</span>{% endif %}
+        <ul class="cal-month-events">
+          {%- for e in m.events %}
+          <li><a class="cal-pill cal-pill--{{ e.kind_key }}" href="#event-{{ e.id }}">{% if e.day %}<strong>{{ e.day }}</strong> {% endif %}{{ e.title }}</a></li>
+          {%- endfor %}
+        </ul>
+      </li>
+      {%- endfor %}
+    </ol>
+    {%- if undated %}
+    <div class="cal-undated" data-reveal-on-scroll>
+      <h3 class="cal-undated-title">{{ blocks.calendar_year_tba_title }}</h3>
+      <ul class="cal-undated-list">
+        {%- for e in undated %}<li><a class="cal-pill cal-pill--{{ e.kind_key }}" href="#event-{{ e.id }}">{{ e.title }}</a></li>{% endfor %}
+      </ul>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- 5. Subscribe -#}
+{% if blocks.calendar_show_subscribe == 'on' %}
+<section class="band band--purple band--art band--art-grid band--art-sides band--art-soft cal-subscribe" id="subscribe">
+  <div class="container container--narrow cal-subscribe-inner" data-stagger>
+    {{ icon_tile('lightning-calendar', 'gold', 'lg') }}
+    <h2>{{ blocks.calendar_subscribe_title }}</h2>
+    <p class="lead">{{ blocks.calendar_subscribe_text }}{% if cal_list_text %} {{ cal_list_text }}{% endif %}</p>
+    <div class="btn-row cal-subscribe-actions">
+      <a class="btn btn--gold btn--lg" href="{{ webcal_url }}">{{ icon('calendar', 20) }}{{ blocks.calendar_subscribe_button }}</a>
+      <button class="btn btn--outline btn--lg" type="button" data-copy="{{ feed_url }}">{{ icon('copy', 20) }}{{ blocks.calendar_subscribe_copy }}</button>
+      {%- if cal_list %}{{ join_link(cal_list, 'btn btn--ghost btn--lg cal-join') }}{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

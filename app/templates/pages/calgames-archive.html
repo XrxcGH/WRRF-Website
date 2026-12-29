@@ -1,0 +1,239 @@
+{% extends "layout.html" %}
+{#- CalGames archive. Rows: the staff list `calgames_archive_years` (history, newest first; timeline oldest first),
+    figures: stats (data/history.archive_stats), leaders (teams with the most years on the winning alliance, worked out
+    from the rows), venues and decades (the filter choices). Copy: blocks calgames_archive_*.
+    The table works with JavaScript off (every row and every details panel opens natively); main.js adds the search,
+    the venue and decade filters, and the sortable columns. -#}
+{% from "partials/ui.html" import icon, icon_tile, chip, stat, media with context %}
+{% import "pages/_calgames_parts.html" as cg with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/calgames.css') }}">{% endblock %}
+{% block content %}
+{%- set S = {'held': blocks.calgames_archive_status_held, 'cancelled': blocks.calgames_archive_status_cancelled, 'tbc': ''} -%}
+
+<section class="page-head calgames-head calgames-head--archive">
+  <div class="container page-head-inner calgames-head-inner">
+    <div class="page-head-main">
+      {% with crumbs = [(blocks.calgames_crumb_home, '/'), (blocks.calgames_crumb, url_for('calgames.index')), (blocks.calgames_archive_crumb, None)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      <p class="eyebrow">{{ blocks.calgames_archive_eyebrow }}</p>
+      <h1>{{ blocks.calgames_archive_title }}</h1>
+      <p class="page-head-summary">{{ blocks.calgames_archive_summary }}</p>
+    </div>
+    <div class="page-head-aside calgames-head-aside">
+      <div class="calgames-head-art calgames-head-art--archive media--float">{{ media('calgames_archive_hero_image', 'hero-archive', eager=true, frame='3x2') }}</div>
+    </div>
+  </div>
+</section>
+
+{% if history %}
+{#- Centred band: the figures, then every season as a tile with its game, each a jump to its table row -#}
+<section class="band band--white calgames-archive-overview">
+  <div class="container">
+    <h2 class="visually-hidden">{{ blocks.calgames_archive_h_years }}</h2>
+    {#- The figures say what was played. The canceled years are the note under "Events held" (written as a list with
+        the serial comma: "2020 and 2024"); the season tiles and the table below still name each one plainly. The
+        largest field is worked out from the rows (the newest year wins a tie). -#}
+    {%- set gaps = stats.cancelled_years|map('string')|list if stats.cancelled else [] -%}
+    {%- set gap_text = (gaps[:-1]|join(', ') ~ (',' if gaps|length > 2 else '') ~ ' ' ~ blocks.calgames_archive_list_and ~ ' ' ~ gaps[-1]) if gaps|length > 1 else gaps|join('') -%}
+    {%- set big = namespace(teams=0, year='') -%}
+    {%- for e in history if e.kind == 'held' and e.teams|int(0) > big.teams %}{% set big.teams = e.teams|int(0) %}{% set big.year = e.year %}{% endfor -%}
+    <div class="grid grid--min-sm stats stats--tiles calgames-archive-stats">
+      {% if stats.first %}{{ stat(stats.first, blocks.calgames_archive_stat_first, plain=true) }}{% endif %}
+      {{ stat(stats.held, blocks.calgames_archive_stat_held, blocks.calgames_archive_stat_cancelled|replace('{years}', gap_text) if gaps and blocks.calgames_archive_stat_cancelled else '') }}
+      {% if stats.venues %}{{ stat(stats.venues, blocks.calgames_archive_stat_venues) }}{% endif %}
+      {% if big.teams and blocks.calgames_archive_stat_most %}{{ stat(big.teams, blocks.calgames_archive_stat_most, blocks.calgames_archive_stat_most_note|replace('{year}', big.year|string)) }}{% endif %}
+    </div>
+    <nav class="calgames-seasons-nav" aria-label="{{ blocks.calgames_archive_timeline_label }}">
+      {#- data-stagger: the tiles arrive row by row as the strip scrolls into view (never hidden on phones, where
+          the strip scrolls sideways: calgames.css) -#}
+      <ol class="calgames-seasons" role="list" style="--n: {{ timeline|length }}" data-stagger>
+        {% for e in timeline %}
+        <li class="calgames-season is-{{ e.kind }}{% if e.page %} has-page{% endif %}">
+          <a href="#y{{ e.year }}"><span class="calgames-season-year">{{ e.year }}</span>
+            {%- if e.kind == 'cancelled' %}<span class="calgames-season-status">{{ S.cancelled }}</span>
+            {%- elif e.game %}{{ cg.game(e, 'calgames-season-game') }}{% endif %}</a>
+        </li>
+        {% endfor %}
+      </ol>
+    </nav>
+  </div>
+</section>
+
+{#- The table: search, venue and decade filters (script only), sortable, stacked cards on phones, and a details
+    panel under every year with its alliances, awards, and links -#}
+<section class="band band--fog calgames-archive-list" id="years">
+  <div class="container">
+    <div class="filter-bar calgames-filter">
+      <div class="field field--search">
+        <label for="cg-filter" class="visually-hidden">{{ blocks.calgames_archive_filter_label }}</label>
+        <input id="cg-filter" type="search" placeholder="{{ blocks.calgames_archive_filter_placeholder }}" data-live-filter="#cg-years" autocomplete="off">
+      </div>
+      {% if venues|length > 1 %}
+      <div class="field calgames-filter-venue" data-filter-group="#cg-years" data-filter-attr="venue">
+        <label for="cg-venue">{{ blocks.calgames_archive_filter_venue }}</label>
+        <select id="cg-venue" data-filter-select>
+          <option value="">{{ blocks.calgames_archive_filter_venue_all }}</option>
+          {% for v in venues %}<option value="{{ v.key }}">{{ v.label }}</option>{% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      {% if decades|length > 1 %}
+      <div class="chip-group" role="group" aria-label="{{ blocks.calgames_archive_filter_decade }}" data-filter-group="#cg-years" data-filter-attr="decade">
+        <button type="button" class="chip-filter" aria-pressed="true" data-filter-value="">{{ blocks.calgames_archive_filter_all }}</button>
+        {% for d in decades %}<button type="button" class="chip-filter" aria-pressed="false" data-filter-value="{{ d }}">{{ d }}</button>{% endfor %}
+      </div>
+      {% endif %}
+      {#- the count, then the link that clears the filters: the link keeps its place while hidden, so nothing in the bar moves -#}
+      <div class="calgames-filter-meta">
+        <p class="filter-count caption" data-filter-count="#cg-years" aria-live="polite"></p>
+        <button type="button" class="linklike calgames-filter-reset" data-filter-reset="#cg-years" hidden>{{ blocks.calgames_archive_filter_reset }}</button>
+      </div>
+    </div>
+    <div class="table-wrap calgames-table-wrap">
+      <table class="table calgames-table" id="cg-years" data-stack data-sort-table>
+        <caption class="visually-hidden">{{ blocks.calgames_archive_caption }}</caption>
+        <thead>
+          <tr data-sort-label="{{ blocks.calgames_archive_sort_label }}">
+            <th scope="col" data-sort="number">{{ blocks.calgames_archive_col_year }}</th>
+            <th scope="col" data-sort="date">{{ blocks.calgames_archive_col_dates }}</th>
+            <th scope="col" data-sort>{{ blocks.calgames_archive_col_location }}</th>
+            <th scope="col" data-sort>{{ blocks.calgames_archive_col_game }}</th>
+            <th scope="col" data-sort="number">{{ blocks.calgames_archive_col_teams }}</th>
+            <th scope="col">{{ blocks.calgames_archive_col_winners }}</th>
+            <th scope="col">{{ blocks.calgames_archive_col_finalists }}</th>
+            <th scope="col" class="calgames-detail-head"><span class="visually-hidden">{{ blocks.calgames_archive_col_details }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in history %}
+          {%- set k = e.kind %}{% set off = k == 'cancelled' %}
+          <tr id="y{{ e.year }}" class="calgames-row is-{{ k }}" data-venue="{{ e.venue_key }}" data-decade="{{ e.decade }}" data-filter-text="{{ cg.search_text(e, S[k]) }}">
+            <th scope="row" data-label="{{ blocks.calgames_archive_col_year }}" data-sort-value="{{ e.year }}">
+              <span class="calgames-table-cell"><span class="calgames-table-year">{% if e.page|url_ok %}<a href="{{ e.page|url_ok }}">{{ e.year }}<span class="visually-hidden">: {{ blocks.calgames_archive_status_recap }}</span></a>{% else %}{{ e.year }}{% endif %}</span>
+              </span>
+            </th>
+            {#- a canceled year is ONE calm cell under its year (no row of empty columns): the cancellation, the planned dates, the reason -#}
+            {%- if off %}
+            <td class="calgames-cancel-cell" colspan="7" data-label="{{ S.cancelled }}" data-sort-value=""><p class="calgames-cancel-note">{{ icon('info') }}<span>{{ cg.cancelled(e, S.cancelled, blocks.calgames_archive_planned) }}</span></p></td>
+            {%- else %}
+            <td data-label="{{ blocks.calgames_archive_col_dates }}" data-sort-value="{{ e.start }}">
+              {%- if e.dates %}{% if e.start %}<time datetime="{{ e.start }}">{% endif %}{{ e.dates }}{% if e.start %}</time>{% endif %}{% endif -%}
+            </td>
+            <td data-label="{{ blocks.calgames_archive_col_location }}" data-sort-value="{{ e.location }}">
+              {%- if e.location %}<span class="calgames-loc"><span class="calgames-venue">{{ e.location }}</span>{% if e.place %} <span class="calgames-place">{{ e.place }}</span>{% endif %}</span>{% endif -%}
+            </td>
+            <td data-label="{{ blocks.calgames_archive_col_game }}" data-sort-value="{{ e.game }}">{{ cg.game(e) }}</td>
+            <td class="calgames-teams-count" data-label="{{ blocks.calgames_archive_col_teams }}" data-sort-value="{{ e.teams }}">{{ e.teams }}</td>
+            <td class="calgames-cell-teams" data-label="{{ blocks.calgames_archive_col_winners }}">{{ cg.numbers(e.winners) }}</td>
+            <td class="calgames-cell-teams" data-label="{{ blocks.calgames_archive_col_finalists }}">{{ cg.numbers(e.finalists) }}</td>
+            <td class="calgames-detail" data-label="">
+              {%- if e.has_results or e.notes or e.format or e.tba_url or e.frc_events_url or e.address %}
+              <details class="calgames-more">
+                <summary><span class="calgames-more-label">{{ blocks.calgames_archive_more if e.awards else blocks.calgames_archive_more_plain if e.has_results else blocks.calgames_archive_more_info }}</span><span class="visually-hidden">, {{ blocks.calgames_title }} {{ e.year }}</span>{{ icon('chevron-down', 18, 'calgames-more-icon') }}</summary>
+                <div class="calgames-more-body">
+                  {#- two balanced columns on wide screens: the alliances beside the team awards -#}
+                  <div class="calgames-more-main">
+                  {% if e.winners or e.finalists or e.semi_groups %}
+                  <div class="calgames-alliances">
+                    {% if e.winners %}<section class="calgames-alliance calgames-alliance--win"><h3 class="calgames-alliance-title">{{ icon('trophy') }}{{ blocks.calgames_archive_h_winners }}</h3>{{ cg.teams(e.winners) }}</section>{% endif %}
+                    {% if e.finalists %}<section class="calgames-alliance calgames-alliance--final"><h3 class="calgames-alliance-title">{{ icon('award') }}{{ blocks.calgames_archive_h_finalists }}</h3>{{ cg.teams(e.finalists) }}</section>{% endif %}
+                    {% if e.semi_groups %}<section class="calgames-alliance calgames-alliance--semis"><h3 class="calgames-alliance-title">{{ icon('flag-checkered') }}{{ blocks.calgames_archive_h_semis }}</h3>
+                      <div class="calgames-semi-groups">{% for g in e.semi_groups %}<div class="calgames-semi-group">{% if g.group %}<p class="calgames-semi-name">{{ g.group }}</p>{% endif %}{{ cg.teams(g.teams) }}</div>{% endfor %}</div>
+                    </section>{% endif %}
+                  </div>
+                  {% endif %}
+                  {% if e.awards %}
+                  <section class="calgames-awards-wrap"><h3 class="calgames-alliance-title">{{ icon('star') }}{{ blocks.calgames_archive_h_awards }}</h3>{{ cg.awards(e.awards, 'calgames-awards--panel') }}</section>
+                  {% endif %}
+                  </div>
+                  {%- set addr = [e.address, e.city, e.state]|select|join(', ') %}
+                  {% if (e.address and e.location) or e.format or e.notes or e.tba_url|url_ok or e.frc_events_url|url_ok or e.page|url_ok %}
+                  <div class="calgames-more-foot">
+                    {% if (e.address and e.location) or e.format or e.notes %}
+                    <dl class="calgames-more-facts">
+                      {% if e.address and e.location %}<div><dt>{{ blocks.calgames_archive_l_address }}</dt><dd>{{ e.location }}, {{ addr }}</dd></div>{% endif %}
+                      {% if e.format %}<div><dt>{{ blocks.calgames_archive_l_format }}</dt><dd>{{ e.format }}</dd></div>{% endif %}
+                      {% if e.notes %}<div><dt>{{ blocks.calgames_archive_col_notes }}</dt><dd>{{ e.notes|first_em }}</dd></div>{% endif %}
+                    </dl>
+                    {% endif %}
+                    <div class="btn-row calgames-more-links">
+                      {% if e.tba_url|url_ok %}<a class="btn btn--outline-purple btn--sm" href="{{ e.tba_url|url_ok }}" rel="noopener">{{ blocks.calgames_archive_link_tba }}<span class="visually-hidden">: {{ blocks.calgames_title }} {{ e.year }}</span>{{ cg.ext_mark(e.tba_url|url_ok) }}</a>{% endif %}
+                      {% if e.frc_events_url|url_ok %}<a class="btn btn--outline-purple btn--sm" href="{{ e.frc_events_url|url_ok }}" rel="noopener">{{ blocks.calgames_archive_link_frc }}<span class="visually-hidden">: {{ blocks.calgames_title }} {{ e.year }}</span>{{ cg.ext_mark(e.frc_events_url|url_ok) }}</a>{% endif %}
+                      {% if e.page|url_ok %}<a class="btn btn--purple btn--sm btn--arrow" href="{{ e.page|url_ok }}">{{ blocks.calgames_archive_status_recap }}<span class="visually-hidden">: {{ blocks.calgames_title }} {{ e.year }}</span></a>{% endif %}
+                    </div>
+                  </div>
+                  {% endif %}
+                </div>
+              </details>
+              {%- endif -%}
+            </td>
+            {%- endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {#- nothing matches the filters (calgames.css shows this in place of the table): the shared empty state, centered,
+        with the one button that clears every filter. The count above is the live region that announces "0 of N". -#}
+    <div class="empty calgames-empty" data-filter-empty>
+      <p class="empty-title">{{ blocks.calgames_archive_empty }}</p>
+      <button type="button" class="btn btn--outline-purple btn--sm" data-filter-reset="#cg-years" hidden>{{ blocks.calgames_archive_filter_reset }}</button>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="band band--white">
+  <div class="container"><div class="empty"><p class="empty-title">{{ blocks.calgames_archive_none }}</p></div></div>
+</section>
+{% endif %}
+
+{#- Most wins (worked out from the rows) beside the outside results links -#}
+{% set links = lists.calgames_archive_links %}
+{% if leaders or links %}
+<section class="band band--white band--art band--art-field band--art-sides calgames-archive-more">
+  <div class="container">
+    <div class="calgames-archive-closing{% if leaders and links %} has-both{% endif %}">
+      {% if leaders %}
+      <article class="card card--accent-gold calgames-leaders" data-reveal-on-scroll>
+        <header class="calgames-leaders-head">
+          {{ icon_tile('trophy', 'gold', 'lg') }}
+          <div>
+            <h2 class="calgames-leaders-title">{{ blocks.calgames_archive_leaders_title }}</h2>
+            <p class="caption">{{ blocks.calgames_archive_leaders_note }}</p>
+          </div>
+        </header>
+        <ol class="calgames-leader-list" role="list">
+          {% for w in leaders %}
+          <li class="calgames-leader">
+            <span class="calgames-leader-team"><span class="calgames-team-num">{{ w.team }}</span>{% if w.name %} <span class="calgames-team-name">{{ w.name }}</span>{% endif %}</span>
+            <span class="calgames-leader-bar" aria-hidden="true"><span style="--share: {{ w.share }}"></span></span>
+            <span class="calgames-leader-wins">{{ w.wins }} <small>{{ blocks.calgames_archive_leaders_unit }}</small></span>
+            <span class="calgames-leader-years">{{ w.years|join(', ') }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+      </article>
+      {% endif %}
+      {% if links %}
+      <div class="calgames-archive-links">
+        <h2 class="visually-hidden">{{ blocks.calgames_archive_h_more }}</h2>
+        {#- a fluid tile row: the link cards sit side by side where two fit (under the leaders card on a tablet) and
+            one above the other in the narrow column beside it -#}
+        <div class="grid grid--max-2 calgames-link-cards">
+          {% for l in links if l.label and l.url|url_ok %}
+          <article class="card card--compact calgames-link-card">
+            {{ icon_tile(l.icon or 'link', 'green-tint', 'lg') }}
+            <div>
+              <h3 class="card-title"><a class="card-link {{ cg.arrow(l.url|url_ok, 'link-arrow') }}" href="{{ l.url|url_ok }}" rel="noopener">{{ l.label }}{{ cg.ext_mark(l.url|url_ok, 18) }}</a></h3>
+              {% if l.note %}<p>{{ l.note }}</p>{% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% include "partials/language-help.html" %}
+{% endblock %}

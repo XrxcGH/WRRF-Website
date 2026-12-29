@@ -1,0 +1,17 @@
+/* Shared FAQ band (partials/faq.html). Only what the design system cannot do; every class is prefixed faq-. Tokens only. */
+
+/* The questions stay left-aligned and readable; the heading group and the closing action are centred. The list of
+   tiles is capped at a reading width (in ch, so it follows the font), never the answer inside a tile: an answer
+   fills its tile edge to edge and wraps greedily (tile rule R3). */
+.faq-band .faq-list { max-width: 76ch; margin-inline: auto; }
+/* VB-05: the staff preview note above the list (the shared staff-hint--preview) has the list's own edges at every
+   width: the full width up to the same 76ch, measured in the list's font (the note's small italic type moves to its
+   text: an italic face has a narrower ch). */
+.faq-band .staff-hint--preview { width: auto; max-width: 76ch; font-size: inherit; font-style: normal; }
+.faq-band .staff-hint--preview > span { font-size: var(--fs-sm); font-style: italic; }
+.faq-band .accordion > summary { text-align: start; }
+
+/* closing action: a short line and one button, centred and vertically aligned on one baseline */
+.faq-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); margin-top: var(--space-6); text-align: center; }
+.faq-more-text { color: var(--fg-muted); }
+

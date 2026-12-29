@@ -1,0 +1,172 @@
+{% extends "layout.html" %}
+{#- Safety and Reporting (/safety). Copy: app/content/safety.py (group About). The address comes from safety_contact()
+    (app/routes/trust.py): the dedicated safety address once 'safety_address_live' is on, the primary address while
+    'emails_live' is on, and no address at all (a contact form button) while no WRRF address is live. The Code of
+    Conduct is not retyped: its rule titles are read from About (about_conduct_rules).
+    Card and callout copy goes through |hold, so a hyphenated word ("Good-faith") or a date never breaks inside.
+    Order: page head with the 911 card and the policy status, the reporting steps first, the "not abuse" callout,
+    four principles, the standards strip (hidden until published), then the Code of Conduct and where reports go. -#}
+{% from "partials/ui.html" import icon, icon_tile, media with context %}
+{% from "pages/_about_parts.html" import about_subnav with context %}
+{#- about.css carries the About sections strip (about_subnav), which this page shares with About, Board, and Interns -#}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/trust.css') }}"><link rel="stylesheet" href="{{ asset('css/pages/about.css') }}">{% endblock %}
+{% block content %}
+{%- set sc = safety_contact() %}
+{%- set status = blocks.safety_status_adopted if feature_on('safety_policy_adopted') else blocks.safety_status_draft %}
+
+{#- 1. Page head: what the page is for, the policy status, and the one number to call first -#}
+<section class="page-head band--art band--art-network band--art-end trust-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {%- with crumbs = [(blocks.safety_crumb_home, '/'), (blocks.safety_crumb_about, '/about'), (blocks.safety_title, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks.safety_eyebrow %}<p class="eyebrow">{{ blocks.safety_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.safety_title }}</h1>
+      {%- if blocks.safety_summary %}<p class="page-head-summary">{{ blocks.safety_summary }}</p>{% endif %}
+      {%- if status %}<p class="trust-status">{{ icon('info', 18) }}<span>{{ status }}</span></p>{% endif %}
+    </div>
+    {%- if blocks.safety_emergency_number %}
+    <div class="page-head-aside trust-head-aside">
+      <div class="trust-emergency">
+        {{ icon_tile('phone', 'gold', 'lg', 'icon-tile--round') }}
+        {%- if blocks.safety_emergency_label %}<p class="trust-emergency-label">{{ blocks.safety_emergency_label }}</p>{% endif %}
+        {%- set em_href = blocks.safety_emergency_number|phone_href %}
+        <p class="trust-emergency-number">{% if em_href %}<a href="{{ em_href }}">{{ blocks.safety_emergency_number }}</a>{% else %}{{ blocks.safety_emergency_number }}{% endif %}</p>
+        {%- if blocks.safety_emergency_text %}<p class="trust-emergency-text">{{ blocks.safety_emergency_text }}</p>{% endif %}
+      </div>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{{ about_subnav() }}
+
+{#- 2. Reporting steps, in policy order (Youth Protection Policy section 5.2) -#}
+{%- if lists.safety_report_steps %}
+<section class="band band--white" id="report">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {%- if blocks.safety_steps_eyebrow %}<p class="eyebrow">{{ blocks.safety_steps_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.safety_steps_title }}</h2>
+      {%- if blocks.safety_steps_lead %}<p class="lead">{{ blocks.safety_steps_lead }}</p>{% endif %}
+    </header>
+    <ol class="trust-steps grid grid--even">
+      {%- for s in lists.safety_report_steps if s.title %}
+      <li class="trust-step">
+        <span class="trust-step-visual">{{ icon_tile(s.icon or 'check-circle', 'purple', 'lg') }}<span class="trust-step-num" aria-hidden="true">{{ loop.index }}</span></span>
+        {%- if s.when %}<p class="trust-step-when">{{ s.when }}</p>{% endif %}
+        <h3 class="trust-step-title">{{ s.title }}</h3>
+        {%- if s.text %}<p>{{ s.text|hold }}</p>{% endif %}
+        {%- if s.hotline == 'on' and blocks.safety_hotline %}
+        <p class="trust-step-extra">{{ blocks.safety_hotline_label }}: {% if blocks.safety_hotline|phone_href %}<a href="{{ blocks.safety_hotline|phone_href }}">{{ blocks.safety_hotline }}</a>{% else %}{{ blocks.safety_hotline }}{% endif %}</p>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ol>
+    {#- Where the "Tell WRRF" step sends people: one centred row under the cards, so the three cards stay one height.
+        It shows while a step has "Show the safety address" on. Three states (safety_contact()): the dedicated
+        address once live; the primary address while WRRF addresses are live; otherwise no address at all, only the
+        note and a contact form button (Safety topic picked). -#}
+    {%- set tell = lists.safety_report_steps|selectattr('title')|selectattr('address', 'equalto', 'on')|list %}
+    {%- if tell and sc.linked and sc.email %}
+    <div class="trust-tell trust-address" id="tell-wrrf" data-reveal-on-scroll>
+      <p><strong>{{ blocks.safety_address_label }} <a href="{{ sc.href }}">{{ sc.email }}</a></strong></p>
+      {%- if sc.dedicated and blocks.safety_contact_live_text %}<p class="caption">{{ blocks.safety_contact_live_text|hold }}</p>
+      {%- elif sc.note %}<p class="caption">{{ sc.note|hold }}</p>{% endif %}
+    </div>
+    {%- elif tell and sc.form_url %}
+    <div class="trust-tell trust-address trust-address--form" id="tell-wrrf" data-reveal-on-scroll>
+      {%- if sc.note %}<p class="caption">{{ sc.note|hold }}</p>{% endif %}
+      {%- if blocks.emails_form_button %}<p><a class="btn btn--outline-purple btn--sm" href="{{ sc.form_url }}">{{ icon('shield', 18) }}{{ blocks.emails_form_button }}</a></p>{% endif %}
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{%- endif %}
+
+{#- 3. Not abuse, but something felt wrong (Youth Protection Policy section 5.3) -#}
+{%- if blocks.safety_boundary_text %}
+<section class="band band--fog band--tight" id="concerns">
+  <div class="container">
+    <div class="split split--7-5 split--center trust-split trust-split--callout">
+      <div class="callout callout--gold trust-boundary">
+        {{ icon_tile('flag', 'white', '', 'icon-tile--round') }}
+        <div>
+          <h2 class="callout-title h3">{{ blocks.safety_boundary_title }}</h2>
+          <p>{{ blocks.safety_boundary_text|hold }}</p>
+        </div>
+      </div>
+      {{ media('safety_image', 'card-1', frame='4x3 plate') }}
+    </div>
+  </div>
+</section>
+{%- endif %}
+
+{#- 4. Four things every reporter can count on -#}
+{%- if lists.safety_principles %}
+<section class="band band--purple band--art band--art-network band--art-sides band--art-soft" id="principles">
+  <div class="container">
+    <header class="section-head section-head--center"><h2>{{ blocks.safety_principles_title }}</h2></header>
+    <ul class="grid trust-principles">
+      {%- for p in lists.safety_principles if p.title %}
+      <li class="card card--glass icon-card">
+        {{ icon_tile(p.icon or 'check-circle', 'gold', 'lg') }}
+        <h3 class="card-title">{{ p.title }}</h3>
+        {%- if p.text %}<p>{{ p.text|hold }}</p>{% endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+{%- endif %}
+
+{#- 5. Standards strip: hidden until 'safety_show_standards' is on (staff see a marked preview) -#}
+{%- set std = feature_state('safety_show_standards') %}
+{%- if std and lists.safety_standards %}
+<section class="band band--white" id="standards">
+  <div class="container">
+    {%- if std == 'preview' and blocks.staff_preview_note %}<p class="staff-hint trust-preview-note">{{ icon('eye-off', 16) }} {{ blocks.staff_preview_note }}</p>{% endif %}
+    <header class="section-head section-head--center"><h2>{{ blocks.safety_standards_title }}</h2></header>
+    <ul class="grid trust-standards">
+      {%- for c in lists.safety_standards if c.title %}
+      <li class="card card--accent-{{ ['gold', 'green', 'purple'][loop.index0 % 3] }}">
+        {{ icon_tile(c.icon or 'shield', 'gold-tint') }}
+        <h3 class="card-title">{{ c.title }}</h3>
+        {%- if c.text %}<p>{{ c.text|hold }}</p>{% endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+{%- endif %}
+
+{#- 6. Code of Conduct (rule titles read from About, never retyped), the full policy and printable guides -#}
+{%- set rules = lists.about_conduct_rules %}
+{%- set docs = folder_documents(blocks.safety_documents_category) %}
+<section class="band band--lavender band--art band--art-grid band--art-sides" id="conduct">
+  <div class="container">
+    {#- data-stagger: the block's parts rise in one after another when it scrolls into view (main.js) -#}
+    <div class="trust-conduct" data-stagger>
+      {{ icon_tile('shield', 'purple', 'lg', 'icon-tile--plate') }}
+      <h2>{{ blocks.safety_conduct_title }}</h2>
+      {%- if blocks.safety_conduct_text %}<p class="lead">{{ blocks.safety_conduct_text }}</p>{% endif %}
+      {%- if rules %}
+      <ul class="trust-rule-list">
+        {%- for r in rules if r.title %}<li>{{ icon('check', 16) }}<span>{{ r.title }}</span></li>{% endfor %}
+      </ul>
+      {%- endif %}
+      <div class="btn-row">
+        {%- if blocks.safety_conduct_url|url_ok and blocks.safety_conduct_link %}<a class="btn btn--purple btn--arrow" href="{{ blocks.safety_conduct_url|url_ok }}">{{ blocks.safety_conduct_link }}</a>{% endif %}
+        {%- if blocks.safety_policy_url|url_ok and blocks.safety_policy_link %}<a class="btn btn--outline-purple" href="{{ blocks.safety_policy_url|url_ok }}">{{ blocks.safety_policy_link }}</a>{% endif %}
+      </div>
+      {%- if blocks.safety_accessibility_link %}<p><a class="link-arrow" href="/accessibility#accommodations">{{ blocks.safety_accessibility_link }}</a></p>{% endif %}
+    </div>
+    {%- if docs %}
+    <div class="trust-docs" data-reveal-on-scroll>
+      <h3 class="trust-docs-title">{{ blocks.safety_documents_title }}</h3>
+      <ul class="doc-list">
+        {%- for d in docs %}{% include "pages/_trust_doc.html" %}{% endfor %}
+      </ul>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{% endblock %}

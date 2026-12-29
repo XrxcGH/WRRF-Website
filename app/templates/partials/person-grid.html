@@ -1,0 +1,23 @@
+{#- People cards (board, interns, leads). Needs `people`: rows with name, role, bio, photo, email, is_lead, kind.
+    Optional `person_heading` ('h2' when the cards sit directly under the page h1; default 'h3').
+    Intern cards never show an email address (name, released photo and an approved blurb only). -#}
+{%- set _tag = person_heading if person_heading is defined and person_heading in ('h2', 'h3', 'h4') else 'h3' -%}
+{% if people is defined and people %}
+<div class="person-grid">
+  {% for person in people %}
+  {%- set _photo = person.photo|media_ok if person.photo else '' -%}
+  {%- set _mail = role_email(person.email, person.name) if person.kind != 'intern' else '' -%}
+  <article class="person-card{% if person.is_lead %} person-lead{% endif %}">
+    {% if _photo %}
+    <img class="headshot" src="{{ _photo }}" alt="{{ person.name }}" width="148" height="148" loading="lazy" decoding="async">
+    {% else %}
+    <div class="headshot is-placeholder" aria-hidden="true">{{ person.name|initials }}</div>
+    {% endif %}
+    <{{ _tag }} class="person-name">{{ person.name }}</{{ _tag }}>
+    {% if person.role %}<p class="person-role">{{ person.role }}</p>{% endif %}
+    {% if person.bio %}<p class="person-bio">{{ person.bio|brand_text }}</p>{% endif %}
+    {% if _mail %}{{ email_link(_mail, cls='person-contact') }}{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endif %}

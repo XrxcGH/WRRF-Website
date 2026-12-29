@@ -1,0 +1,10 @@
+{% extends "errors/error.html" %}
+{#- 403: not allowed, or a form that expired (the message says which). Offers sign-in to visitors. -#}
+{% block primary_actions %}
+  {% if current_user %}
+  <a class="btn btn--gold btn--arrow" href="/staff">{{ blocks.layout_staff_area or 'Staff area' }}</a>
+  {% else %}
+  <a class="btn btn--gold btn--arrow" href="{{ url_for('auth.login', next=request.path if request.path.startswith('/staff') else None) }}">{{ blocks.layout_staff_login or 'Staff Sign-In' }}</a>
+  {% endif %}
+  <a class="btn btn--outline" href="{{ url_for('home.index') }}">{{ lists.error_help_links[0].label if lists.error_help_links else 'Home' }}</a>
+{% endblock %}

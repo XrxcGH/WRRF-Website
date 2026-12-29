@@ -1,0 +1,38 @@
+{#- Needs `page` (1-based), `pages` (total) and either `page_url` (callable: number -> url) or `page_base`
+    (a url; "page=N" is appended). Optional: pagination_label, prev_label, next_label, page_word (staff-editable
+    strings passed by the page). Renders nothing when there is one page.
+    Phones (under 420px) show previous, first, current, last, and next on one row: the pages between carry
+    .pagination-mid and fold into a gap there (.pagination-gap-li--sm is a gap only phones show). -#}
+{% from "partials/ui.html" import icon %}
+{%- set _page = (page if page is defined else 1)|int -%}
+{%- set _pages = (pages if pages is defined else 1)|int -%}
+{%- set _word = page_word if page_word is defined and page_word else blocks.layout_pagination_page -%}
+{%- macro _url(n) -%}
+{%- if page_url is defined and page_url -%}{{ page_url(n) }}
+{%- else -%}{%- set base = page_base if page_base is defined and page_base else request.path -%}{{ base }}{{ '&' if '?' in base else '?' }}page={{ n }}
+{%- endif -%}
+{%- endmacro -%}
+{% if _pages > 1 %}
+<nav class="pagination" aria-label="{{ pagination_label if pagination_label is defined and pagination_label else blocks.layout_pagination_label }}">
+  <ul>
+    <li>{% if _page > 1 %}<a href="{{ _url(_page - 1) }}" rel="prev" aria-label="{{ prev_label if prev_label is defined and prev_label else blocks.layout_pagination_prev }}">{{ icon('chevron-right', 18, 'icon--flip') }}</a>{% else %}<span class="is-disabled" aria-hidden="true">{{ icon('chevron-right', 18, 'icon--flip') }}</span>{% endif %}</li>
+    {% set shown = namespace(gap=false, since=1, gapped=false) %}
+    {% for n in range(1, _pages + 1) %}
+      {% set edge = (n == 1 or n == _pages) %}
+      {% if edge or (n - _page)|abs <= 1 or _pages <= 7 %}
+        {#- a gap only phones show: pages hidden there (.pagination-mid) lie between the last page a phone showed and this one -#}
+        {% if (edge or n == _page) and n - shown.since > 1 and not shown.gapped %}
+    <li class="pagination-gap-li--sm"><span class="pagination-gap" aria-hidden="true">&hellip;</span></li>
+        {% endif %}
+        {% if edge or n == _page %}{% set shown.since = n %}{% set shown.gapped = false %}{% endif %}
+        {% set shown.gap = false %}
+    <li{% if not edge and n != _page %} class="pagination-mid"{% endif %}>{% if n == _page %}<span aria-current="page"><span class="visually-hidden">{{ _word }} </span>{{ n }}</span>{% else %}<a href="{{ _url(n) }}"><span class="visually-hidden">{{ _word }} </span>{{ n }}</a>{% endif %}</li>
+      {% elif not shown.gap %}
+        {% set shown.gap = true %}{% set shown.gapped = true %}
+    <li><span class="pagination-gap" aria-hidden="true">&hellip;</span></li>
+      {% endif %}
+    {% endfor %}
+    <li>{% if _page < _pages %}<a href="{{ _url(_page + 1) }}" rel="next" aria-label="{{ next_label if next_label is defined and next_label else blocks.layout_pagination_next }}">{{ icon('chevron-right', 18) }}</a>{% else %}<span class="is-disabled" aria-hidden="true">{{ icon('chevron-right', 18) }}</span>{% endif %}</li>
+  </ul>
+</nav>
+{% endif %}

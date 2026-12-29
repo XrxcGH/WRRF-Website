@@ -1,0 +1,15 @@
+{#- One public document row for the Safety and Public Records pages. Expects `d` (a row from folder_documents()). -#}
+{%- set ext = (d.original_name or '').rsplit('.', 1)[-1]|lower if '.' in (d.original_name or '') else 'file' %}
+<li class="doc-row">
+  <span class="doc-badge" data-type="{{ ext }}">{{ ext|upper }}</span>
+  <div class="doc-body">
+    <a class="doc-title" href="{{ url_for('resources.download', doc_id=d.id) }}" data-prefetch="off">{{ d.title }}</a>
+    {#- size and status chip on ONE line: as two stacked lines the chip sat 2px under the size -#}
+    {%- if d.size or d.status in ('superseded', 'filed', 'draft') %}
+    <p class="doc-meta trust-doc-meta">
+      {%- if d.size %}<span class="nowrap">{{ d.size|file_size }}</span>{% endif %}
+      {%- if d.status == 'superseded' %}<span class="chip chip--past">{{ blocks.documents_status_superseded }}</span>{% elif d.status == 'filed' %}<span class="chip chip--info">{{ blocks.documents_status_filed }}</span>{% elif d.status == 'draft' %}<span class="chip chip--soon">{{ blocks.documents_status_draft }}</span>{% endif -%}
+    </p>
+    {%- endif %}
+  </div>
+</li>

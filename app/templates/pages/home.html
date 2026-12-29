@@ -1,0 +1,389 @@
+{% extends "layout.html" %}
+{#- Home page: the showcase. Sections follow the site order (Home, About, CalGames, Conference, Resources, Volunteer,
+    Calendar, Merch, Contact). Every string, link, list, statistic and image is a content block in app/content/home.py
+    (staff: Website content, Home); dates come from the events table through app/routes/home.py.
+    Context: next_tiles (CalGames then Conference: kind, event or None, status live|dated|tba|none, parts, countdown,
+    countdown_end, last = the most recent past event of that kind), calendar_rows ([{event, past}], upcoming only, at
+    most three), webcal_url (the calendar feed). Collections: get_gallery(), get_sponsors().
+    Compositions: split hero, centred tile strip, centred stat band, zig-zag splits, centred icon cards, centred
+    call to action, split section head with end-aligned action, centred closing band. -#}
+{% from "partials/ui.html" import icon, icon_tile, chip, media, art, divider with context %}
+{% from "partials/join-lists.html" import join_lists with context %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ asset('css/pages/home.css') }}">
+<link rel="stylesheet" href="{{ asset('css/pages/collateral.css') }}">
+{% endblock %}
+
+{% block content %}
+{%- set on = 'on' -%}
+{#- the colour of the band above, so the closing band's faceted edge always matches it -#}
+{%- set flow = namespace(prev='night') -%}
+
+{# ------------------------------------------------------------------ 1. Hero #}
+<section class="hero hero--art home-hero">
+  <canvas class="hero-art" data-hero-art aria-hidden="true"></canvas>
+  <div class="container hero-grid">
+    <div class="hero-main">
+      {% if blocks.home_hero_eyebrow %}<p class="eyebrow eyebrow--rule">{{ blocks.home_hero_eyebrow }}</p>{% endif %}
+      <h1 class="display">{{ blocks.home_hero_title }}{% if blocks.home_hero_title_accent %} <em>{{ blocks.home_hero_title_accent }}</em>{% endif %}</h1>
+      {% if blocks.home_hero_text %}<p class="lead">{{ blocks.home_hero_text|nl2br|keep_compounds }}</p>{% endif %}
+      {% set primary = blocks.home_hero_primary_url|url_ok %}
+      {% set secondary = blocks.home_hero_secondary_url|url_ok %}
+      {% if (primary and blocks.home_hero_primary_label) or (secondary and blocks.home_hero_secondary_label) %}
+      <div class="btn-row">
+        {% if primary and blocks.home_hero_primary_label %}<a class="btn btn--gold btn--lg btn--arrow" href="{{ primary }}">{{ blocks.home_hero_primary_label }}</a>{% endif %}
+        {% if secondary and blocks.home_hero_secondary_label %}<a class="btn btn--outline btn--lg" href="{{ secondary }}">{{ blocks.home_hero_secondary_label }}</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="hero-aside home-hero-aside">
+      <div class="media-frame media-frame--3x2 media-frame--plate home-hero-frame media--float">{{ media('home_hero_image', 'hero-home', cls='media--bare', eager=true) }}</div>
+    </div>
+  </div>
+  {{ divider('bottom', 'white') }}
+</section>
+
+{# ------------------------------------------------------------------ 2. Next events: sub-brand tiles from the events table #}
+{% if blocks.home_next_show == on %}
+{%- set tile_cfg = {
+  'calgames': {'logo': 'img/CalGames-Logo-Color.svg', 'w': 218, 'alt': blocks.layout_subbrand_calgames_alt,
+               'name': blocks.home_next_calgames_name, 'link': blocks.home_next_calgames_link, 'url': blocks.home_next_calgames_url,
+               'accent': 'card--accent-gold', 'art': 'card-2'},
+  'conference': {'logo': 'img/Conference-Logo-Color.svg', 'w': 245, 'alt': blocks.layout_subbrand_conference_alt,
+                 'name': blocks.home_next_conference_name, 'link': blocks.home_next_conference_link, 'url': blocks.home_next_conference_url,
+                 'accent': 'card--accent-green', 'art': 'card-3'},
+} -%}
+{%- set flow.prev = 'white' -%}
+<section class="band band--white home-next" id="next">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.home_next_eyebrow %}<p class="eyebrow">{{ blocks.home_next_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.home_next_title }}</h2>
+    </header>
+    <div class="grid grid--max-2 home-next-grid">
+      {% for t in next_tiles if t.kind in tile_cfg %}
+      {%- set cfg = tile_cfg[t.kind] -%}
+      {%- set ev = t.event -%}
+      {%- set href = (ev.url|url_ok if ev and ev.url else '') or cfg.url|url_ok -%}
+      {%- set counting = (t.status == 'dated' and t.countdown) -%}
+      {#- until an event has a start date the chip already says so: the tile adds the place and when the last one
+          was held, so it always says what is known -#}
+      {%- set dated = t.status in ('live', 'dated') -%}
+      {%- set when = (ev|date_label) if ev and dated else ('' if ev else blocks.home_next_none) -%}
+      {%- set where = ev.location if ev and ev.location else '' -%}
+      {%- set last = (t.last|date_label) if (t.last and not dated and blocks.home_next_last_label) else '' -%}
+      {%- set facts -%}
+        {% if when or where or last %}
+        <ul class="home-tile-facts">
+          {% if when %}<li>{{ icon('calendar', 18) }}<span>{{ when }}</span></li>{% endif %}
+          {% if where %}<li>{{ icon('map-pin', 18) }}<span>{{ where }}</span></li>{% endif %}
+          {% if last %}<li class="home-tile-last">{{ icon('clock', 18) }}<span>{{ blocks.home_next_last_label }} {{ last }}</span></li>{% endif %}
+        </ul>
+        {% endif %}
+      {%- endset -%}
+      <article class="card {{ cfg.accent }} home-tile home-tile--{{ t.kind }} {{ 'home-tile--counting' if counting else 'home-tile--quiet' }}">
+        <div class="home-tile-main">
+        <div class="home-tile-top">
+          <img class="plate-logo home-tile-plate" src="{{ asset(cfg.logo) }}" alt="{{ cfg.alt }}" width="{{ cfg.w }}" height="70">
+          {% if t.status == 'live' %}{{ chip(blocks.layout_event_live, 'live') }}
+          {%- elif t.status == 'dated' %}{{ chip(blocks.layout_event_save_date, 'soon') }}
+          {%- else %}{{ chip(blocks.layout_event_tba, 'past') }}{% endif %}
+        </div>
+        <h3 class="card-title home-tile-title">{{ ev.title if ev else cfg.name }}</h3>
+        {% if counting %}{{ facts }}{% endif %}
+        </div>
+        {% if counting %}
+        <div class="home-tile-side home-tile-countdown">
+          <p class="label home-tile-countdown-label">{{ blocks.home_next_countdown_label }}</p>
+          <p class="countdown" data-countdown="{{ t.countdown }}" data-countdown-end="{{ t.countdown_end }}" data-countdown-live="{{ blocks.layout_event_live }}" data-countdown-done="{{ blocks.home_next_countdown_done }}"></p>
+        </div>
+        {% else %}
+        {#- a quiet tile (no countdown) fills the same slot with one row: its illustration beside the facts. The row
+            takes the height the tile has to spare (pages/home.css), so the tile never holds an empty block -#}
+        <div class="home-tile-side home-tile-quiet">
+          <div class="home-tile-quiet-row">
+            {{ facts }}
+            <div class="media-frame home-tile-art">{{ art(cfg.art) }}</div>
+          </div>
+        </div>
+        {% endif %}
+        {#- the link is the tile's last child, so both tiles' actions sit on their bottom line -#}
+        {% if href and cfg.link %}<a class="card-link link-arrow" href="{{ href }}">{{ cfg.link }}</a>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------------ 3. About snapshot: one mission line, four numbers #}
+{% if blocks.home_about_show == on %}
+{%- set stats = lists.home_stats -%}
+{%- set flow.prev = 'purple' -%}
+<section class="band band--purple band--art band--art-network band--art-sides home-about" id="about">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.home_about_eyebrow %}<p class="eyebrow">{{ blocks.home_about_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.home_about_title }}</h2>
+      {% if blocks.home_intro_html %}<div class="lead home-about-mission">{{ blocks.home_intro_html|rich|keep_compounds }}</div>{% endif %}
+    </header>
+    {% if stats %}
+    <div class="grid grid--min-sm grid--max-4 home-stats">
+      {% for s in stats if s.number or s.label %}
+      {%- set digits = (s.number|string)|replace(',', '')|trim -%}
+      <div class="stat home-stat">
+        <span class="stat-number"{% if digits and digits[0] in '0123456789' %} data-count-to="{{ s.number }}"{% endif %}>{{ s.number }}</span>
+        <span class="stat-label">{{ s.label }}</span>
+        {% if s.note %}<span class="stat-note">{{ s.note }}</span>{% endif %}
+        {% if s.as_of %}<span class="stat-note stat-asof" data-nosearch>{{ blocks.asof_label }} {{ s.as_of }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if blocks.home_about_link_label and blocks.home_about_link_url|url_ok %}
+    <div class="btn-row home-center-row"><a class="btn btn--outline btn--arrow" href="{{ blocks.home_about_link_url|url_ok }}">{{ blocks.home_about_link_label }}</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------------ 4. CalGames and Conference panels, zig-zag #}
+{%- macro feature(slug, band, split, art_name, tile_kind) -%}
+{%- set points = lists['home_' ~ slug ~ '_points'] -%}
+{%- set url = blocks['home_' ~ slug ~ '_button_url']|url_ok -%}
+<section class="band {{ band }} home-feature home-feature--{{ slug }}" id="{{ slug }}">
+  <div class="container split split--center {{ split }}">
+    <div class="home-feature-copy">
+      {% if blocks['home_' ~ slug ~ '_eyebrow'] %}<p class="eyebrow">{{ blocks['home_' ~ slug ~ '_eyebrow'] }}</p>{% endif %}
+      <h2>{{ blocks['home_' ~ slug ~ '_title'] }}</h2>
+      {% if blocks['home_' ~ slug ~ '_text'] %}<div class="home-feature-text">{{ blocks['home_' ~ slug ~ '_text']|rich|keep_compounds }}</div>{% endif %}
+      {% if points %}
+      <ul class="icon-row grid home-points">
+        {% for p in points if p.title or p.text %}
+        <li>{{ icon_tile(p.icon or 'star', tile_kind) }}<div>{% if p.title %}<strong>{{ p.title }}</strong>{% endif %}{% if p.text %}<p>{{ p.text }}</p>{% endif %}</div></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if url and blocks['home_' ~ slug ~ '_button_label'] %}
+      <div class="btn-row"><a class="btn btn--purple btn--arrow" href="{{ url }}">{{ blocks['home_' ~ slug ~ '_button_label'] }}</a></div>
+      {% endif %}
+    </div>
+    <div class="media-frame media-frame--3x2 media-frame--plate media-frame--shadow home-feature-media">{{ media('home_' ~ slug ~ '_image', art_name) }}</div>
+  </div>
+</section>
+{%- endmacro -%}
+{% if blocks.home_calgames_show == on %}{{ feature('calgames', 'band--white', 'split--7-5', 'hero-calgames', 'gold-tint') }}{% set flow.prev = 'white' %}{% endif %}
+{% if blocks.home_conference_show == on %}{{ feature('conference', 'band--fog', 'split--5-7 split--reverse', 'hero-conference', 'green-tint') }}{% set flow.prev = 'fog' %}{% endif %}
+
+{# ------------------------------------------------------------------ From the Field: only when the gallery has photos #}
+{% set photos = get_gallery(limit=6) if (blocks.home_gallery_show == on and get_gallery is defined) else [] %}
+{% if photos %}
+{%- set flow.prev = 'white' -%}
+<section class="band band--white home-gallery" id="photos">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.home_gallery_eyebrow %}<p class="eyebrow">{{ blocks.home_gallery_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.home_gallery_title }}</h2>
+    </header>
+    <div class="home-photos" data-stagger>
+      {% for p in photos %}
+      <a class="gallery-item" href="{{ p.image|media_ok }}" data-lightbox="home-field" data-caption="{{ p.caption or '' }}"><img src="{{ p.image|media_ok }}" alt="{{ p.alt or '' }}" loading="lazy" decoding="async">{% if p.caption %}<span class="gallery-caption">{{ p.caption }}</span>{% endif %}</a>
+      {% endfor %}
+    </div>
+    {% include "partials/gallery-removal.html" %}
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------------ 5. Resources quick links #}
+{% set quick = lists.home_resources_links if blocks.home_resources_show == on else [] %}
+{% if quick %}
+{%- set flow.prev = 'lavender' -%}
+<section class="band band--lavender home-resources" id="resources">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.home_resources_eyebrow %}<p class="eyebrow">{{ blocks.home_resources_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.home_resources_title }}</h2>
+    </header>
+    <div class="grid grid--max-4 home-quick-grid">
+      {% for r in quick if r.title and r.url|url_ok %}
+      <a class="card card--hover icon-card home-quick" href="{{ r.url|url_ok }}">
+        {{ icon_tile(r.icon or 'document', 'purple', 'lg', 'icon-tile--plate') }}
+        <h3 class="card-title">{{ r.title }}</h3>
+        {% if r.text %}<p>{{ r.text }}</p>{% endif %}
+        <span class="home-quick-go" aria-hidden="true">{{ icon('arrow-right', 20) }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------------ 6. Volunteer call to action #}
+{% if blocks.home_volunteer_show == on %}
+{%- set roles = lists.home_volunteer_roles -%}
+{%- set flow.prev = 'green' -%}
+<section class="band band--green band--art band--art-facets band--art-sides home-cta home-volunteer" id="volunteer">
+  <div class="container container--narrow home-center">
+    {% if blocks.home_volunteer_eyebrow %}<p class="eyebrow" data-reveal-on-scroll>{{ blocks.home_volunteer_eyebrow }}</p>{% endif %}
+    <h2 data-reveal-on-scroll>{{ blocks.home_volunteer_title }}</h2>
+    {% if roles %}
+    <ul class="grid grid--center home-roles">
+      {% for r in roles if r.label %}
+      <li>{{ icon_tile(r.icon or 'hand-heart', 'white', '', 'icon-tile--round') }}<span>{{ r.label }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if blocks.home_volunteer_text %}<p class="lead">{{ blocks.home_volunteer_text }}</p>{% endif %}
+    {% if blocks.home_volunteer_button_label and blocks.home_volunteer_button_url|url_ok %}
+    <div class="btn-row home-center-row"><a class="btn btn--gold btn--lg btn--arrow" href="{{ blocks.home_volunteer_button_url|url_ok }}">{{ blocks.home_volunteer_button_label }}</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------------ 7. Calendar preview: the next dates from the events table #}
+{#- With dates beyond the strip: up to three date cards. Without: one compact row (icon, heading, subscribe and full
+    calendar buttons), never stale past-event cards (the tiles above already say when each event was last held). -#}
+{% if blocks.home_calendar_show == on %}
+{%- set cal_url = blocks.home_calendar_button_url|url_ok -%}
+{%- set flow.prev = 'white' -%}
+{% if calendar_rows %}
+<section class="band band--white home-calendar" id="calendar">
+  <div class="container">
+    <header class="section-head section-head--split">
+      {% if blocks.home_calendar_eyebrow %}<p class="eyebrow">{{ blocks.home_calendar_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.home_calendar_title }}</h2>
+      {% if cal_url and blocks.home_calendar_button_label %}<a class="btn btn--outline-purple btn--sm btn--arrow section-head-action" href="{{ cal_url }}">{{ blocks.home_calendar_button_label }}</a>{% endif %}
+    </header>
+    <ul class="grid grid--max-3 home-dates home-dates--{{ calendar_rows|length }}">
+      {% for row in calendar_rows %}
+      {%- set ev = row.event -%}
+      {%- set d = ev|event_date_parts -%}
+      {%- set href = ev.url|url_ok if ev.url else '' -%}
+      <li class="event-item home-date">
+        {% if d.tba %}
+        <div class="event-date"><span class="month">{{ blocks.layout_event_tba_short }}</span>{% if d.year %}<span class="year">{{ d.year }}</span>{% endif %}</div>
+        {% else %}
+        <time class="event-date" datetime="{{ d.iso }}">
+          <span class="month">{{ d.month }}</span>
+          <span class="day{% if d.is_range %} is-range{% endif %}">{{ d.day }}{% if d.is_range %} {{ blocks.layout_event_range_word }} {% if d.end_month %}{{ d.end_month }} {% endif %}{{ d.end_day }}{% endif %}</span>
+          <span class="year">{{ d.year }}</span>
+        </time>
+        {% endif %}
+        <div class="event-body">
+          <p class="home-date-chip">{% if d.tba %}{{ chip(blocks.layout_event_tba, 'past') }}{% else %}{{ chip(blocks.layout_event_save_date, 'soon') }}{% endif %}</p>
+          <h3 class="event-title">{% if href %}<a class="home-date-link" href="{{ href }}">{{ ev.title }}</a>{% else %}{{ ev.title }}{% endif %}</h3>
+          {% if ev.location %}<p class="event-meta">{{ ev.location }}</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% else %}
+{%- set sub_url = webcal_url if (webcal_url is defined and blocks.home_calendar_subscribe_label) else '' -%}
+<section class="band band--white band--tight home-calendar home-calendar--quiet" id="calendar">
+  <div class="container home-cal-quiet" data-stagger>
+    {{ icon_tile('calendar', 'purple', 'lg', 'icon-tile--plate home-cal-quiet-icon') }}
+    <div class="home-cal-quiet-copy">
+      {% if blocks.home_calendar_eyebrow %}<p class="eyebrow">{{ blocks.home_calendar_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.home_calendar_quiet_title or blocks.home_calendar_title }}</h2>
+    </div>
+    {% if sub_url or (cal_url and blocks.home_calendar_button_label) %}
+    <div class="btn-row home-cal-quiet-actions">
+      {% if sub_url %}<a class="btn btn--purple" href="{{ sub_url }}">{{ icon('calendar', 18) }}{{ blocks.home_calendar_subscribe_label }}</a>{% endif %}
+      {% if cal_url and blocks.home_calendar_button_label %}<a class="btn btn--outline-purple btn--arrow" href="{{ cal_url }}">{{ blocks.home_calendar_button_label }}</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endif %}
+
+{# ------------------------------------------------------------------ 8. Merch strip #}
+{% if blocks.home_merch_show == on %}
+{%- set flow.prev = 'fog' -%}
+<section class="band band--fog band--tight home-merch" id="merch">
+  <div class="container split split--center split--5-7 home-merch-split">
+    <div class="media-frame media-frame--21x9 media-frame--plate home-merch-media">{{ media('home_merch_image', 'hero-merch') }}</div>
+    <div class="home-merch-copy">
+      <div>
+        {% if blocks.home_merch_eyebrow %}<p class="eyebrow">{{ blocks.home_merch_eyebrow }}</p>{% endif %}
+        <h2>{{ blocks.home_merch_title }}</h2>
+        {% if blocks.home_merch_text %}<p>{{ blocks.home_merch_text }}</p>{% endif %}
+      </div>
+      {% if blocks.home_merch_button_label and blocks.home_merch_button_url|url_ok %}
+      <a class="btn btn--purple btn--arrow" href="{{ blocks.home_merch_button_url|url_ok }}">{{ blocks.home_merch_button_label }}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------------ Sponsors and partners: only when the collection has entries #}
+{% set sponsors = get_sponsors() if (blocks.home_sponsors_show == on and get_sponsors is defined) else [] %}
+{% if sponsors %}
+{%- set flow.prev = 'white' -%}
+<section class="band band--white band--tight home-sponsors" id="sponsors">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.home_sponsors_eyebrow %}<p class="eyebrow">{{ blocks.home_sponsors_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.home_sponsors_title }}</h2>
+    </header>
+    <ul class="sponsor-grid home-sponsor-grid">
+      {% for s in sponsors %}
+      <li>{% if s.url %}<a class="sponsor-logo" href="{{ s.url }}" rel="noopener">{% else %}<span class="sponsor-logo">{% endif %}
+        {%- if s.logo %}<img src="{{ s.logo }}" alt="{{ s.logo_alt or s.name }}" loading="lazy" decoding="async">{% else %}<span class="home-sponsor-name">{{ s.name }}</span>{% endif -%}
+      {% if s.url %}</a>{% else %}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------------ Follow WRRF: recent posts, off unless staff switch it on #}
+{% if blocks.home_social_show == on %}
+{% with social_band = 'band--lavender' %}{% include "partials/social-feeds.html" ignore missing %}{% endwith %}
+{#- the partial renders for visitors only when an account is linked (and for staff as a hint) -#}
+{% if (social is defined and social|selectattr('url')|list) or (current_user is defined and current_user) %}{% set flow.prev = 'lavender' %}{% endif %}
+{% endif %}
+
+{# ------------------------------------------------------------------ 9. Contact and join band #}
+{#- The closing band has two states. With no list in Mailing lists (Global group) set for Home it is the contact band:
+    a heading, one sentence, and the button to the contact form (owner: "keep a contact-only band by default that
+    links to the contact form"). Once staff add a list (a join link or a group address) it becomes the join band by
+    itself: the mailing list heading, the join button, and the same contact button. Nothing here links to a group
+    while no list is set. Both states open with the same decorative mail plate, so the band is never words alone. -#}
+{% if blocks.home_join_show == on %}
+{%- set home_lists = maillists('home') if maillists is defined else [] -%}
+{%- set contact_url = blocks.home_join_contact_url|url_ok -%}
+{%- set contact_on = contact_url and blocks.home_join_contact_label -%}
+{% if home_lists %}
+{#- the join buttons come from the mailing lists (list block maillists, Global group) through partials/join-lists.html -#}
+<section class="band band--gold-tint band--art band--art-grid band--art-sides home-cta home-join" id="contact">
+  {{ divider('top', flow.prev) }}
+  <div class="container container--narrow home-center" data-stagger>
+    {{ icon_tile('mail', 'purple', 'lg', 'icon-tile--plate home-band-icon') }}
+    {% if blocks.home_join_eyebrow %}<p class="eyebrow">{{ blocks.home_join_eyebrow }}</p>{% endif %}
+    <h2>{{ blocks.home_join_title }}</h2>
+    {% if blocks.home_join_text %}<p class="lead">{{ blocks.home_join_text }}</p>{% endif %}
+    {% call join_lists('home', 'band', 'home-center-row') %}
+      {% if contact_on %}<a class="btn btn--outline-purple btn--lg btn--arrow" href="{{ contact_url }}">{{ blocks.home_join_contact_label }}</a>{% endif %}
+    {% endcall %}
+  </div>
+</section>
+{% elif contact_on and blocks.home_contact_title %}
+<section class="band band--gold-tint band--art band--art-grid band--art-sides home-cta home-contact" id="contact">
+  {{ divider('top', flow.prev) }}
+  <div class="container container--narrow home-center" data-stagger>
+    {{ icon_tile('mail', 'purple', 'lg', 'icon-tile--plate home-band-icon') }}
+    {% if blocks.home_contact_eyebrow %}<p class="eyebrow">{{ blocks.home_contact_eyebrow }}</p>{% endif %}
+    <h2>{{ blocks.home_contact_title }}</h2>
+    {% if blocks.home_contact_text %}<p class="lead">{{ blocks.home_contact_text }}</p>{% endif %}
+    <div class="btn-row home-center-row"><a class="btn btn--purple btn--lg btn--arrow" href="{{ contact_url }}">{{ blocks.home_join_contact_label }}</a></div>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

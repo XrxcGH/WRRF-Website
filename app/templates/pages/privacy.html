@@ -1,0 +1,127 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon, icon_tile, stat, media with context %}
+{#- Privacy policy. Copy: app/content/privacy.py (group Privacy). Context from the route: sections [{n, id, title, body}].
+    The policy text is html (sanitised, printed with |rich). Exempt from the page word budget.
+    The sections are accordions listed in order, so there is no separate contents list (it would repeat every heading).
+    They sit beside a picture (block privacy_hero_image, brand artwork while it is empty): a column of its own where
+    the band has room for both, a small plate above the list otherwise (privacy.css, a container query).
+    Addresses: the policy text holds [email:<block>] placeholders that |email_tokens fills from the Global address
+    blocks; while WRRF email addresses are not live they print as plain text and a note with a contact form button
+    sits with the picture, ahead of the policy. Card copy goes through |hold, so a date or a hyphenated word
+    ("sign-in") never breaks inside; policy tables go through |stack_labels, so a table stacked on a phone still names
+    each cell's column. -#}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/privacy.css') }}">{% endblock %}
+{% block content %}
+{%- set crumbs = [(blocks.privacy_crumb_home, '/'), (blocks.privacy_title, None)] -%}
+{%- set points = lists.privacy_short_items or [] -%}
+{%- set facts = lists.privacy_facts or [] -%}
+{%- set stats = lists.privacy_stats or [] -%}
+{%- set feeds_text = blocks.privacy_short_feeds_auto if feed_loading == 'auto' else blocks.privacy_short_feeds_click -%}
+
+<section class="page-head privacy-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {% include "partials/breadcrumb.html" %}
+      {% if blocks.privacy_eyebrow %}<p class="eyebrow">{{ blocks.privacy_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.privacy_title }}</h1>
+      <p class="page-head-summary">{{ blocks.privacy_summary }}</p>
+    </div>
+    {% if facts %}
+    <div class="page-head-aside privacy-head-facts">
+      <dl class="facts facts--card">
+        {% for f in facts if f.term and f.text %}<div><dt>{{ f.term }}</dt><dd>{{ f.text }}</dd></div>{% endfor %}
+      </dl>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if points or feeds_text %}
+<section class="band band--white" id="summary">
+  <div class="container">
+    {% if blocks.privacy_draft_toggle == 'on' and blocks.privacy_draft_title %}
+    <div class="callout callout--gold privacy-draft">
+      {{ icon_tile('info', 'white', '', 'icon-tile--round') }}
+      <div><h2 class="callout-title h4">{{ blocks.privacy_draft_title }}</h2>{% if blocks.privacy_draft_text %}<p>{{ blocks.privacy_draft_text|hold }}</p>{% endif %}</div>
+    </div>
+    {% endif %}
+    <header class="section-head section-head--center">
+      {% if blocks.privacy_short_eyebrow %}<p class="eyebrow">{{ blocks.privacy_short_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.privacy_short_title }}</h2>
+      {% if blocks.privacy_short_text %}<p class="lead">{{ blocks.privacy_short_text }}</p>{% endif %}
+    </header>
+    <ul class="grid grid--center privacy-points">
+      {% for p in points %}
+      <li class="privacy-point">
+        {{ icon_tile(p.icon or 'check-circle', 'gold-tint', 'lg', 'icon-tile--round') }}
+        <h3 class="privacy-point-title">{{ p.title }}</h3>
+        <p>{{ p.text|hold }}</p>
+      </li>
+      {% if loop.index == 2 and blocks.privacy_short_feeds_title and feeds_text %}
+      <li class="privacy-point">
+        {{ icon_tile('globe', 'gold-tint', 'lg', 'icon-tile--round') }}
+        <h3 class="privacy-point-title">{{ blocks.privacy_short_feeds_title }}</h3>
+        <p>{{ feeds_text|hold }}</p>
+      </li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if stats %}
+<section class="band band--purple band--art band--art-grid band--art-sides band--tight privacy-stats-band">
+  <div class="container">
+    <div class="grid grid--min-sm stats privacy-stats">
+      {% for s in stats if s.number %}{{ stat(s.number, s.label, plain=true) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if sections %}
+<section class="band band--fog privacy-policy" id="policy">
+  <div class="container">
+    <div class="privacy-layout">
+      {#- the picture and the note rise in together; each section row then follows in turn (data-stagger, main.js) -#}
+      <aside class="privacy-aside" data-reveal-on-scroll>
+        {{ media('privacy_hero_image', 'card-4', frame='4x3 plate') }}
+        {%- if not emails_live() and blocks.privacy_emails_note %}
+        <div class="privacy-email-note">
+          {{ icon('info', 20) }}
+          <p>{{ blocks.privacy_emails_note }}</p>
+          {%- if blocks.emails_form_button %}<a class="btn btn--sm btn--outline-purple" href="{{ contact_form_url() }}">{{ blocks.emails_form_button }}</a>{% endif %}
+        </div>
+        {%- endif %}
+      </aside>
+      <div class="accordion-group privacy-sections" data-stagger>
+        {% for s in sections %}
+        <details class="accordion privacy-section" id="{{ s.id }}">
+          <summary><span class="privacy-section-title"><span class="privacy-num" aria-hidden="true">{{ s.n }}</span> {{ s.title }}</span></summary>
+          <div class="accordion-body prose privacy-body">
+            {{ s.body|email_tokens|rich|stack_labels }}
+            {% if s.id == 'cookies' %}{{ (blocks.privacy_feeds_auto if feed_loading == 'auto' else blocks.privacy_feeds_click)|rich }}{% endif %}
+          </div>
+        </details>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- The closing band is the same band that closes a staff-made page (pages/custom-page.html): lavender with the
+    network artwork at its sides, a round icon, an upright green h2, one line, and the button 24px under it. -#}
+<section class="band band--lavender band--art band--art-network band--art-sides privacy-cta">
+  <div class="container container--narrow privacy-cta-inner" data-stagger>
+    {{ icon_tile('shield', 'white', 'lg', 'icon-tile--round') }}
+    <h2>{{ blocks.privacy_cta_title }}</h2>
+    {% if blocks.privacy_cta_text %}<p>{{ blocks.privacy_cta_text }}</p>{% endif %}
+    <div class="btn-row privacy-cta-actions">
+      {% if blocks.privacy_cta_button and blocks.privacy_cta_button_url|url_ok %}<a class="btn btn--purple btn--arrow" href="{{ blocks.privacy_cta_button_url|url_ok }}">{{ blocks.privacy_cta_button }}</a>{% endif %}
+      {% if blocks.privacy_cta_policies and blocks.privacy_cta_policies_url|url_ok %}<a class="btn btn--outline-purple" href="{{ blocks.privacy_cta_policies_url|url_ok }}">{{ blocks.privacy_cta_policies }}</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
