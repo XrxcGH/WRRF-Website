@@ -135,9 +135,9 @@ def test_pre_commit_hook_runs_this_test():
     assert 'git config core.hooksPath .githooks' in readme
 
 
-def test_private_repository_notice_and_no_open_license():
-    """The repository is private: README carries the rights line and no open-source license file exists."""
+def test_rights_notice_and_no_open_license():
+    """All rights are reserved: README carries the rights line and no open-source license file exists."""
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     assert 'All rights reserved, Western Region Robotics Forum' in readme
     for name in ('LICENSE', 'LICENSE.md', 'LICENSE.txt', 'COPYING', 'LICENSE-CONTENT.md'):
-        assert not (ROOT / name).exists(), f'{name}: the repository is private; do not add an open license'
+        assert not (ROOT / name).exists(), f'{name}: all rights are reserved; do not add an open license'

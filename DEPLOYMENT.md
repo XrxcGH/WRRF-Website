@@ -43,7 +43,7 @@ password manager, never in Drive or the repository. `.env.example` documents eve
 
 ## First Deploy
 
-1. Copy the repository to the server (or connect the platform to the private GitHub repository).
+1. Copy the repository to the server (or connect the platform to the GitHub repository).
 2. `python -m venv .venv` then `.venv/bin/python -m pip install -r requirements.txt`.
 3. Set the environment above, with `DATA_DIR` on the persistent disk.
 4. `python -m app seed` (first deploy only; it creates the tables, content, and the first admin).
@@ -303,6 +303,7 @@ delete the service account key.
 `python -m app retention` counts what is past its period; `--apply --by "Name"` deletes it in one transaction,
 records who ran it in the audit log, and compacts the database. Periods (one table, `RETENTION` in
 `app/retention.py`): contact form messages 3 years, volunteer form sign-ups 3 years, the staff audit log 3 years.
+Confirmation email records need no command: the running site deletes them after 90 days.
 
 - **Cadence:** a dry run monthly; `--apply` quarterly, by a named admin, after a backup.
 - **Never** while a legal hold is in place or being considered (Document Retention and Destruction Policy,
