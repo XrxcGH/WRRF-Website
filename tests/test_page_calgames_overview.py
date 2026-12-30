@@ -103,19 +103,19 @@ def test_rules_show_no_documents_button_until_staff_add_its_link(app, client):
     t = plain(rules)
     for doc in ('Rule Changes', 'Event Schedule', 'Team Information Packet', 'Awards Slate'):
         assert doc in t, doc
-    assert 'calgames.org' not in rules and 'CalGames 2026 documents' not in t
+    assert 'calgames.org' not in rules and 'CalGames documents' not in t
     assert '/documents' not in rules and 'Coming soon' not in rules and 'download' not in rules.lower()
     assert 'plan' not in t.lower()                                               # never "the 2026 plan"
     set_block(app, 'calgames_docs_url', 'https://example.org/calgames-2026')
     rules = section(overview(client), 'rules')
-    assert 'href="https://example.org/calgames-2026"' in rules and 'CalGames 2026 documents' in plain(rules)
+    assert 'href="https://example.org/calgames-2026"' in rules and 'CalGames documents' in plain(rules)
 
 
 def test_rules_say_the_documents_are_not_posted_until_one_has_a_link(app, client):
     from app import content
-    note = 'The 2026 documents are not posted here yet. Ask us for a copy'
+    note = 'Documents for the next CalGames will be posted here.'
     rules = section(overview(client), 'rules')
-    assert note in plain(rules) and 'href="/contact?topic=calgames"' in rules
+    assert note in plain(rules) and 'Ask us for a copy' not in plain(rules)
     set_block(app, 'calgames_docs_url', 'https://example.org/calgames-2026')
     assert note not in plain(section(overview(client), 'rules'))
     set_block(app, 'calgames_docs_url', '')

@@ -312,3 +312,9 @@ def test_stat_macro_asof_argument(app):
 def test_page_word_budget_is_unchanged_by_the_new_fields(client):
     for path in ('/volunteer', '/about', '/resources'):
         assert word_count(get(client, path)) < 900     # a loose guard: the optional lines add nothing by default
+
+
+def test_the_faq_never_says_exhibition_matches_were_played_in_2026():
+    from app import content
+    row = next(r for r in content.LISTS['faq_items'] if r['question'] == 'Do eliminated teams keep playing?')
+    assert row['answer'].startswith('<p>Not at CalGames 2026.') and 'to be confirmed' in row['answer']
