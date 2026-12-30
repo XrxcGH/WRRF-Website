@@ -83,6 +83,9 @@ Every command is `python -m app <command>` (use the virtual environment's Python
 .venv/Scripts/python -m pytest -q tests/test_cli_smoke.py   # one file
 ```
 
+GitHub runs the whole suite and the site checks on every push and pull request (`.github/workflows/build.yml`, made-up
+settings only), so locally it is enough to run the files a change touches.
+
 Before the first commit of a clone, turn on the repository's pre-commit hook. It runs
 `tests/test_repo_hygiene.py`, which refuses a commit that would add a `.env`, a database, a backup, an export,
 a key, or anything that looks like a credential:
