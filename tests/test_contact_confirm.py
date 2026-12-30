@@ -386,6 +386,25 @@ def test_old_log_rows_are_removed_as_new_ones_are_written(mail_app):
     assert emails == ['ada@example.org']
 
 
+def test_old_log_rows_are_removed_without_a_new_confirmation(app, client):
+    from app import db
+    fresh = datetime.now(timezone.utc) - timedelta(days=89)
+    with app.app_context():
+        for when, email in ((fresh - timedelta(days=2), 'old@example.org'), (fresh, 'fresh@example.org')):
+            db.run("INSERT INTO confirmation_log (created_at, form, email, ip, status) VALUES (?,'contact',?,'1.1.1.1','sent')",
+                   [when.strftime('%Y-%m-%dT%H:%M:%S.000Z'), email])
+    app.extensions.pop('wrrf_confirm_pruned', None)          # as if an hour has passed
+    assert client.get('/healthz').status_code == 200
+    assert [r['email'] for r in log_rows(app)] == ['fresh@example.org']
+
+
+def test_the_privacy_page_states_the_confirmation_record_and_its_period(client):
+    from app import mailer
+    page = client.get('/privacy').get_data(as_text=True)
+    assert 'Confirmation emails.' in page
+    assert re.search(rf'Confirmation email records</t[hd]>\s*<td[^>]*>{mailer.CONFIRM_KEEP_DAYS} days<', page)
+
+
 def test_the_table_is_created_by_a_migration_and_is_idempotent(app):
     import importlib
     from app import db

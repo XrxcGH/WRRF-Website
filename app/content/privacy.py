@@ -129,6 +129,9 @@ BLOCKS = [
           'kept in server logs; one small cookie if you open a page with a form or sign in as staff</td>'
           '<td>To operate and secure the site</td></tr>'
           '</tbody></table>'
+          '<p><strong>Confirmation emails.</strong> When you send the Contact or Volunteer form, we may email you once '
+          'to confirm that we received it. We keep a record of that email (your address, your IP address, and '
+          'whether it was sent) for 90 days, to prevent abuse.</p>'
           '<p><strong>Signing up for a list here.</strong> Where a list offers sign-up on this website, we email you '
           'a confirmation link. The link holds your address in sealed form, so it cannot be read from the link or '
           'from server logs, and it expires after three days. We add you to the Google Group only after you confirm. '
@@ -179,6 +182,7 @@ BLOCKS = [
           '<p>Per our Document Retention Policy. In summary:</p>'
           '<table><caption class="visually-hidden">How long WRRF keeps each kind of data</caption><thead><tr><th scope="col">Data</th><th scope="col">Retention</th></tr></thead><tbody>'
           '<tr><td>Contact form messages</td><td>3 years</td></tr>'
+          '<tr><td>Confirmation email records</td><td>90 days</td></tr>'
           '<tr><td>Volunteer rosters (the days and roles each volunteer works)</td><td>3 years</td></tr>'
           '<tr><td>Event registration records</td><td>7 years (financial)</td></tr>'
           '<tr><td><strong>Student program records and guardian consents</strong></td><td><strong>3 years after the '
@@ -312,9 +316,36 @@ _GRANTS_PASS = [('(interns and student volunteers)', '(interns, student voluntee
 _HOURS_PASS = [('Volunteer rosters (the days and roles each volunteer works)', 'Volunteer rosters and shift records')]
 
 
-def _rows_before_hours() -> list[dict]:
-    """The current default rows with the retention table row as it read before the hours pass."""
+# Confirmation emails (owner, 2026-12-30): what the site records about them and for how long.
+# (new text, the text it replaced): every older default lacked both, so the helpers below start from them.
+_CONFIRM_PASS = [
+    ('<p><strong>Confirmation emails.</strong> When you send the Contact or Volunteer form, we may email you once '
+     'to confirm that we received it. We keep a record of that email (your address, your IP address, and '
+     'whether it was sent) for 90 days, to prevent abuse.</p>', ''),
+    ('<tr><td>Confirmation email records</td><td>90 days</td></tr>', ''),
+]
+
+
+def _rows_before_confirm() -> list[dict]:
+    """The current default rows without the confirmation email text."""
     rows = next(b['value'] for b in BLOCKS if isinstance(b, dict) and b['key'] == 'privacy_sections')
+    out = []
+    for row in rows:
+        body = row['body']
+        for new, old in _CONFIRM_PASS:
+            body = body.replace(new, old)
+        out.append({**row, 'body': body})
+    return out
+
+
+def _before_confirm_pass() -> list[str]:
+    """[the default before the policy described confirmation emails]"""
+    return [json.dumps(_rows_before_confirm(), ensure_ascii=False)]
+
+
+def _rows_before_hours() -> list[dict]:
+    """The rows before the confirmation pass, with the retention table row as it read before the hours pass."""
+    rows = _rows_before_confirm()
     out = []
     for row in rows:
         body = row['body']
@@ -388,5 +419,5 @@ SUPERSEDED = {
     # The v1.0 sections typed info@, media@ and safety@ by hand; they now read each address from its Global block.
     'privacy_sections': ([json.dumps(json.loads(_V1.read_text(encoding='utf-8')), ensure_ascii=False)] if _V1.is_file()
                          else []) + _before_lists_pass() + _before_title_case() + _before_grants_pass()
-                        + _before_hours_pass(),
+                        + _before_hours_pass() + _before_confirm_pass(),
 }

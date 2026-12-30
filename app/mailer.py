@@ -18,6 +18,7 @@ import smtplib
 import sqlite3
 import ssl
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid
@@ -108,7 +109,8 @@ def notify_contact(settings, msg: dict, fallback_to: str = '', wait: bool = Fals
 # Backscatter is the risk: the address was typed by a stranger and could belong to somebody else. So the mail is
 # short, never echoes the message or the name, goes to one address only (no CC, no BCC), is capped hard, and is
 # never sent to role or no-reply style addresses or to WRRF's own domain. Everything is logged in the table
-# confirmation_log (migration 164); rows older than CONFIRM_KEEP_DAYS are removed as new ones are written.
+# confirmation_log (migration 164); rows older than CONFIRM_KEEP_DAYS are removed as new ones are written and
+# hourly while the site gets any request (prune_confirmations), because the Privacy page promises 90 days.
 # ---------------------------------------------------------------------------------------------------------------
 CONFIRM_PER_ADDRESS = 1       # confirmations to one address in 24 hours
 CONFIRM_PER_IP = 5            # confirmations triggered from one IP address in 24 hours
@@ -239,11 +241,30 @@ def build_confirmation(parts: dict, to_addr: str, from_addr: str, reply_to: str)
     return em
 
 
+def _drop_old_confirmations(db) -> None:
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=CONFIRM_KEEP_DAYS)).strftime('%Y-%m-%dT%H:%M:%S')
+    db.run('DELETE FROM confirmation_log WHERE created_at < ?', [cutoff])
+
+
+def prune_confirmations() -> None:
+    """before_request: at most once an hour, drop log rows past the keep window. Never stops the page."""
+    from flask import current_app
+    from . import db
+    now = time.monotonic()
+    last = current_app.extensions.get('wrrf_confirm_pruned')
+    if last is not None and now - last < 3600:
+        return
+    current_app.extensions['wrrf_confirm_pruned'] = now
+    try:
+        _drop_old_confirmations(db)
+    except Exception as exc:
+        log.error('confirmation log clean-up failed: %s', exc.__class__.__name__)
+
+
 def _log_confirmation(db, form: str, email: str, ip: str, status: str, detail: str = '') -> int:
     """Insert one log row; also drops rows past the keep window. Returns the new row id."""
     from .db import now_iso
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=CONFIRM_KEEP_DAYS)).strftime('%Y-%m-%dT%H:%M:%S')
-    db.run('DELETE FROM confirmation_log WHERE created_at < ?', [cutoff])
+    _drop_old_confirmations(db)
     cur = db.run('INSERT INTO confirmation_log (created_at, form, email, ip, status, detail) VALUES (?,?,?,?,?,?)',
                  [now_iso(), form, email, ip or '', status, detail[:200]])
     return cur.lastrowid

@@ -100,6 +100,8 @@ def create_app(overrides: dict | None = None, settings: Settings | None = None, 
 
     from .redirects import bp as redirects_bp, host_redirect
     app.before_request(host_redirect)
+    from .mailer import prune_confirmations
+    app.before_request(prune_confirmations)
     app.register_blueprint(redirects_bp)
     try:  # /media/<name> (cms): lives in app/media.py rather than app/routes/
         from .media import bp as media_bp
