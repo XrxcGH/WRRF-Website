@@ -1,0 +1,226 @@
+/* ==========================================================================
+   WRRF site shell: header navigation for the nine items and the footer.
+   Loaded on every page, straight after styles.css (see app/templates/layout.html).
+   Tokens only, no colour literals, no letter-spacing, logical properties.
+   Order everywhere: Home, About, CalGames, Conference, Resources, Volunteer, Calendar, Merch, Contact.
+   ========================================================================== */
+
+/* 1. Header -------------------------------------------------------------- */
+
+/* Home is the first item in the bar. The logo already says "home" in words, so from 1100px the item is the
+   home icon alone (its word stays for screen readers); from 1600px there is room for the word instead. The header
+   breakpoints are written in em (68.75em is 1100px, 80em is 1280px, 100em is 1600px at a 16px browser font size), so
+   they follow a larger default font size: see the drawer note in styles.css. */
+.nav-home { display: inline-flex; align-items: center; gap: 8px; }
+.nav-home-icon { flex: none; }
+@media (max-width: 68.7488em) {
+  .nav-home-icon { display: none; }
+  /* drawer: sub-link groups are separated by a hairline, as in the desktop drop-down */
+  .nav-menu li.nav-menu-divider { margin-block-start: 6px; padding-block-start: 6px; border-block-start: 1px solid var(--line-dark); }
+  /* nine rows plus the two buttons fit a short phone without crowding */
+  .site-nav { gap: var(--space-4); }
+  .nav-link { min-height: 52px; }
+}
+@media (min-width: 68.75em) {
+  .nav-item--home { display: block; }
+  .nav-item--home .nav-link { padding-inline: clamp(7px, 0.75vw, 16px); }
+  .nav-item--home .nav-link::after { inset-inline: clamp(7px, 0.75vw, 16px); }
+}
+@media (min-width: 68.75em) and (max-width: 99.9988em) {
+  .nav-home-text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+}
+@media (min-width: 100em) {
+  .nav-home-icon { display: none; }
+}
+/* between 1100 and 1279px nine items share the bar with the logo and two buttons: tighten the rhythm a little */
+@media (min-width: 68.75em) and (max-width: 79.9988em) {
+  .header-inner { gap: 8px; }
+  .nav-list { gap: 0; }
+  .nav-link { padding-inline: 7px; gap: 4px; font-size: 0.9375rem; }
+  .nav-link::after { inset-inline: 7px; }
+  .nav-chevron { width: 14px; height: 14px; }
+  .header-actions { gap: 6px; }
+}
+
+/* 2. Footer --------------------------------------------------------------- */
+/* One slim band (owner direction): the small logo with the tagline, the few links the menu does not carry, the social
+   icons with the join button, and one legal line. No navigation columns: every page is already in the header.
+   Size budget (tests/test_footer_compact.py and the build notes): about 200px at most from 1024px wide, about
+   340px on phones. Markup: app/templates/partials/footer.html. */
+.site-footer { padding-block: 16px 14px; }
+.footer-inner { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: center; gap: 4px var(--space-5); }
+
+/* brand: the logo file carries its own clear space, so it is pulled in by that much */
+.footer-brand { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
+.footer-brand .site-logo-link { margin: -8px 0 -8px -10px; }
+.footer-logo { display: block; height: 72px; width: auto; max-width: none; }
+.site-footer .footer-tagline { margin: 0; max-width: 20ch; padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--gold); font-size: var(--fs-sm); font-weight: 600; font-style: italic; line-height: 1.25; color: var(--white); text-wrap: balance; }
+
+/* link row and connect row: plain wrapping rows, centred */
+.footer-links, .footer-connect { min-width: 0; }
+.footer-links ul, .footer-social { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin: 0; padding: 0; list-style: none; }
+.footer-links li, .footer-social li { display: inline-flex; align-items: center; min-width: 0; margin: 0; }
+.footer-links ul { gap: 0 var(--space-4); }
+.footer-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+/* the icon keeps its size when a long link (a staff-made page title) wraps beside it */
+.footer-links a > .icon { flex: none; }
+/* A long link (footer-links-wide, marked by the template) may need two lines. As a flex row its words took the
+   whole line box, so the icon sat alone at the far edge of the row, away from the centered words. Its icon is set
+   in the text instead: it leads the first line, and the lines are centered and even. The padding keeps one line
+   at the height of its neighbors. */
+.footer-links li.footer-links-wide > a { display: block; padding-block: 6px; text-align: center; text-wrap: balance; }
+.footer-links li.footer-links-wide > a > .icon { display: inline-block; margin-inline-end: 6px; vertical-align: -0.2em; }
+.footer-links a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.footer-email { gap: 2px; }
+/* each icon's focus ring (3px plus its 2px offset) keeps clear of the next control */
+.footer-social { gap: 0 var(--space-2); }
+.footer-social a:not(.btn) { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.footer-social a:not(.btn):hover .social-icon { background: var(--gold); color: var(--ink); transform: scale(1.08); }
+.footer-join { margin-inline-start: var(--space-3); }
+/* Home with a mailing list placed on it: the closing band holds the join button, so the footer leaves its own copy
+   out and the page asks once. The footer template sets the class (no :has() test on <body>). */
+.footer-inner--band-join .footer-join { display: none; }
+/* buttons keep their own text colours (the footer's link colours are for plain links) */
+.site-footer a.btn { color: var(--btn-fg); }
+.site-footer a.btn:hover { color: var(--btn-fg-hover, var(--btn-fg)); }
+
+/* Legal line: it uses the full width of the container (owner direction: no narrow centred column that wraps while
+   the row is half empty, and no cap on the notice). The copyright and the trademark notice are two separate
+   centred lines that sit side by side when both fit and stack when they do not, so the Tax ID never runs into the
+   notice. A paragraph that has to wrap breaks into even lines. The fixed back-to-top button rides up above the
+   footer (main.js), so nothing in the footer has to stop short of it. */
+.footer-legal { justify-self: stretch; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px var(--space-6); margin-block-start: 6px; padding-block-start: 10px; border-block-start: 1px solid var(--line-dark); font-size: var(--fs-xs); line-height: 1.45; text-align: center; color: rgb(var(--white-rgb) / 0.8); }
+.site-footer .footer-legal p { display: block; margin: 0; max-width: none; color: inherit; text-wrap: balance; }
+.footer-taxid { white-space: nowrap; }
+@media (min-width: 480px) { .footer-nonprofit { white-space: nowrap; } }
+.chrome-minimal .footer-legal { margin-block-start: 0; }
+
+/* phones: stacked and centred, with 44px touch targets. The link row is a two-column grid so four links sit two
+   and two (never three and a lone one). Three kinds of link take a centred row of their own: the contact email
+   with its copy button; a link too long for half a row, such as the title of a staff-made page (footer-links-wide);
+   and a short link that would otherwise sit alone beside an empty cell (footer-links-lone). The footer template
+   marks the last two, because it knows the order and the length of every link. The columns are as wide as their
+   links but never wider than the screen (minmax(0, max-content)): a long link wraps on balanced lines beside its
+   icon, inside the gutters, instead of pushing the whole row off both edges, and its lines are centered. */
+@media (max-width: 699.98px) {
+  .footer-links ul { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); justify-content: center; column-gap: var(--space-5); max-inline-size: 100%; }
+  .footer-links li.footer-email, .footer-links li.footer-links-wide, .footer-links li.footer-links-lone { grid-column: 1 / -1; justify-self: center; }
+  .footer-links li > a > span { text-wrap: balance; }
+  .footer-legal { row-gap: var(--space-1); }
+  .footer-brand .site-logo-link { margin-block: -10px; }
+  .footer-logo { height: 64px; }
+  .footer-links a { min-height: 44px; }
+  .footer-links li.footer-links-wide > a { padding-block: 10px; }
+  .footer-social a:not(.btn) { width: 44px; height: 44px; }
+  .footer-join .btn { min-height: 44px; }
+  .footer-legal { margin-block-end: 2px; line-height: 1.4; }
+}
+/* small phones: the fine print steps down one size so it stays within six lines */
+@media (max-width: 389.98px) {
+  .footer-legal { font-size: 0.75rem; }
+}
+/* the narrowest phones: the join button drops its icon so the icons and the button still share one row */
+@media (max-width: 359.98px) {
+  .footer-join { margin-inline-start: 2px; }
+  .footer-join .btn { padding-inline: 12px; }
+  .footer-join .btn .icon { display: none; }
+}
+/* tablets and small laptops: logo and tagline on the left, icons and join button on the right, the link row
+   under them across the full width, so extra links or accounts never squeeze the row into a tall stack */
+@media (min-width: 700px) and (max-width: 1199.98px) {
+  .footer-inner { grid-template-columns: auto minmax(0, 1fr); }
+  .footer-brand { justify-self: start; }
+  .footer-connect { justify-self: end; }
+  .footer-social { justify-content: flex-end; }
+  .footer-links, .footer-legal { grid-column: 1 / -1; }
+  .footer-links { grid-row: 2; }
+}
+@media (min-width: 700px) and (max-width: 1023.98px) {
+  .footer-links a { min-height: 44px; }
+  .footer-social a:not(.btn) { width: 44px; height: 44px; }
+}
+/* laptops and up: one row. Logo and tagline, the link row in the middle, icons and join button at the end. */
+@media (min-width: 1200px) {
+  .footer-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
+  /* No join button (no mailing list is set yet, the button is switched off, or Home leaves it to its join band, see
+     home.css): the icons alone are much narrower than the logo and tagline, which pushed the link row about 110px
+     right of the legal line under it. The two side columns then take equal shares, never less than their own
+     content, so the links sit on the page's center line. The footer template marks the Home case with
+     footer-inner--band-join (it reads the same mailing lists as the band): a :has() test on <body> here made every
+     node added or removed anywhere in a page restyle the whole document. */
+  .footer-inner:not(:has(.footer-join)), .footer-inner--band-join { grid-template-columns: 1fr auto 1fr; }
+  .footer-brand { justify-self: start; }
+  .footer-connect { justify-self: end; }
+  .footer-social { justify-content: flex-end; flex-wrap: nowrap; }
+  .footer-legal { grid-column: 1 / -1; }
+  .chrome-minimal .footer-inner { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1400px) {
+  .footer-links ul { gap: 0 var(--space-5); }
+}
+/* More links than the default four (custom pages staff mark "show in footer", the language link). Between the
+   logo and the icons the middle column has room for four, so a fifth would drop alone onto a second centred row.
+   Up to 1439px a longer row takes the full width on a line of its own under the logo and the icons (the tablet
+   layout); from 1440px five fit beside them once the gaps step down to 16px, and six or more take their own line.
+   Below 1280px the default four only fit between the logo and the icons once the column and link gaps step down
+   to 12px (at 16px and 24px the last one dropped alone onto a second row at 1200px). */
+@media (min-width: 1200px) and (max-width: 1279.98px) {
+  .footer-inner { column-gap: var(--space-3); }
+  .footer-links ul { column-gap: var(--space-3); }
+}
+@media (min-width: 1200px) and (max-width: 1439.98px) {
+  .footer-inner:has(.footer-links li:nth-child(5)) { grid-template-columns: auto minmax(0, 1fr); }
+  .footer-inner:has(.footer-links li:nth-child(5)) > .footer-links { grid-column: 1 / -1; grid-row: 2; }
+}
+/* A row with a long link (footer-links-wide: the title of a staff-made page, a reworded label) does not always fit
+   between the logo and the icons. As the middle column of one row it wrapped under the short links, and where
+   that column is sized by its content (no join button) it ran under the logo and off the screen. Where it does
+   not fit, the link row takes a full line of its own under the logo and the icons, where it reads as one
+   centered row; where it fits, it stays on the one line (a 17 character title is long for half a phone row, not
+   for a 1440px screen, and it used to add a row to the footer at every width up to 2560px). A stylesheet cannot
+   measure the words, so the footer template estimates the row and marks the list with footer-row-stack-<width>
+   for each layout below in which the row does not fit (app/templates/partials/footer.html). The widths are the
+   steps of the container: 1104px of room at 1200px, 1177px at 1280px, 1320px at 1440px, 1440px at 1600px,
+   1680px at 1920px, and 2080px at 2400px. The selector outranks the layouts above and below. */
+@media (min-width: 1200px) and (max-width: 1279.98px) {
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-1200) { grid-template-columns: auto minmax(0, 1fr); }
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-1200) > .footer-links { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-1280) { grid-template-columns: auto minmax(0, 1fr); }
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-1280) > .footer-links { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 1440px) and (max-width: 1599.98px) {
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-1440) { grid-template-columns: auto minmax(0, 1fr); }
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-1440) > .footer-links { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 1600px) and (max-width: 1919.98px) {
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-1600) { grid-template-columns: auto minmax(0, 1fr); }
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-1600) > .footer-links { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 1920px) and (max-width: 2399.98px) {
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-1920) { grid-template-columns: auto minmax(0, 1fr); }
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-1920) > .footer-links { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 2400px) {
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-2400) { grid-template-columns: auto minmax(0, 1fr); }
+  .site-footer .footer-inner:has(.footer-links > .footer-row-stack-2400) > .footer-links { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 1440px) {
+  .footer-links ul:has(> li:nth-child(5)) { column-gap: var(--space-4); }
+  .footer-inner:has(.footer-links li:nth-child(6)) { grid-template-columns: auto minmax(0, 1fr); }
+  .footer-inner:has(.footer-links li:nth-child(6)) > .footer-links { grid-column: 1 / -1; grid-row: 2; }
+}
+/* touch screens of any width keep 44px targets (the owner's rule; the phone and tablet blocks above cover narrow
+   windows on any device) */
+@media (pointer: coarse) {
+  .footer-links a { min-height: 44px; }
+  .footer-social a:not(.btn) { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-social a:not(.btn):hover .social-icon { transform: none; }
+}
+@media print {
+  .footer-brand, .footer-links, .footer-connect { display: none !important; }
+  .footer-legal { margin: 0; padding: 0; border: 0; }
+}

@@ -1,0 +1,158 @@
+{#- Shared form helpers for staff templates. Everything escapes by default; nothing here prints raw HTML. -#}
+{% from "partials/ui.html" import icon %}
+
+{% macro csrf() -%}
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{#- What the form was filled with, so a save can tell when somebody else saved the record first (cms_store.check_version). -#}
+{% macro version(table, id) -%}
+<input type="hidden" name="_version" value="{{ row_version(table, id) }}">
+{%- endmacro %}
+
+{% macro req() -%}<span class="req" aria-hidden="true">*</span>{%- endmacro %}
+
+{#- focus=True: the browser focuses the summary when the page loads (autofocus), which also scrolls it into view, so
+    a save the server refused never leaves the reader at the top of a long page with the errors out of sight. -#}
+{% macro error_summary(errors, prefix='', focus=False) -%}
+{% set items = [] %}{% for k, msg in (errors or {}).items() if k.startswith(prefix) %}{% set _ = items.append((k, msg)) %}{% endfor %}
+{% if items %}
+<div class="error-summary" role="alert" tabindex="-1"{% if focus %} autofocus{% endif %}>
+  <p class="error-summary-title"><strong>{{ 'Please fix this field' if items|length == 1 else 'Please fix ' ~ items|length ~ ' fields' }}</strong> (nothing was saved):</p>
+  <ul>
+    {% for k, msg in items %}<li><a href="#f-{{ k|replace('.', '-') }}">{{ msg }}</a></li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{#- The error under a field. The summary keeps "Email: enter a full email address."; under the field the label is
+    already printed, so a leading "Label: " is dropped ("Enter a full email address."). -#}
+{% macro field_error(errors, key, label='') -%}
+{% if errors and errors.get(key) %}{% set msg = errors.get(key) %}{% set stem = (label or '')|replace(' (optional)', '') %}
+{%- if stem and msg.startswith(stem ~ ': ') %}{% set msg = msg[stem|length + 2:] %}{% set msg = msg[:1]|upper ~ msg[1:] %}{% endif -%}
+<p class="field-error" id="e-{{ key|replace('.', '-') }}">{{ msg }}</p>{% endif %}
+{%- endmacro %}
+
+{# Text-like input. `key` is the error key and id stem; `name` the form field. #}
+{% macro input(name, label, value='', type='text', errors={}, key=None, hint='', required=False, maxlength=None,
+               autocomplete=None, placeholder=None, full=False, inputmode=None, pattern=None, min=None, max=None,
+               extra_class='', data_char_count=False, readonly=False, dirname=None, required_msg=None,
+               format_msg=None, show_when=None, attrs=None) -%}
+{#- required_msg / format_msg: the words the browser check uses for an empty or malformed value, the same sentence
+    the server sends back (data-error-plain: the summary lists the sentence alone, as the server's summary does).
+    show_when="kind=board,lead": the field shows only while the named field of the form holds one of the values. -#}
+{% set k = key or name %}{% set fid = 'f-' ~ k|replace('.', '-') %}{% set has_err = errors and errors.get(k) %}
+<div class="field{% if full %} field--full{% endif %}{% if extra_class %} {{ extra_class }}{% endif %}"{% if show_when %} data-show-when="{{ show_when }}"{% endif %}>
+  <label for="{{ fid }}">{{ label }}{% if required %} {{ req() }}{% endif %}</label>
+  <input id="{{ fid }}" name="{{ name }}" type="{{ type }}" value="{{ '' if value is none else value }}"
+    {%- if required %} required{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}
+    {%- if required_msg %} data-error-required="{{ required_msg }}" data-error-plain{% endif %}{% if format_msg %} data-error-format="{{ format_msg }}"{% endif %}
+    {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}
+    {%- if inputmode %} inputmode="{{ inputmode }}"{% endif %}{% if pattern %} pattern="{{ pattern }}"{% endif %}
+    {%- if min is not none %} min="{{ min }}"{% endif %}{% if max is not none %} max="{{ max }}"{% endif %}
+    {%- if data_char_count and maxlength %} data-char-count{% endif %}{% if readonly %} readonly{% endif %}
+    {%- if hint or has_err %} aria-describedby="{% if hint %}h-{{ fid }}{% endif %}{% if has_err %} e-{{ k|replace('.', '-') }}{% endif %}"{% endif %}
+    {%- if has_err %} aria-invalid="true"{% endif %}{% if attrs %} {{ attrs|xmlattr }}{% endif %}>
+  {{ field_error(errors, k, label) }}
+  {% if hint %}<p class="field-hint" id="h-{{ fid }}">{{ hint }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro textarea(name, label, value='', errors={}, key=None, hint='', required=False, maxlength=None, rows=4, full=True,
+                  mono=False) -%}
+{% set k = key or name %}{% set fid = 'f-' ~ k|replace('.', '-') %}{% set has_err = errors and errors.get(k) %}
+<div class="field{% if full %} field--full{% endif %}">
+  <label for="{{ fid }}">{{ label }}{% if required %} {{ req() }}{% endif %}</label>
+  <textarea id="{{ fid }}" name="{{ name }}" rows="{{ rows }}" data-autogrow{% if maxlength %} maxlength="{{ maxlength }}" data-char-count{% endif %}
+    {%- if required %} required{% endif %}{% if mono %} class="is-code"{% endif %}
+    {%- if hint or has_err %} aria-describedby="{% if hint %}h-{{ fid }}{% endif %}{% if has_err %} e-{{ k|replace('.', '-') }}{% endif %}"{% endif %}
+    {%- if has_err %} aria-invalid="true"{% endif %}>{{ '' if value is none else value }}</textarea>
+  {{ field_error(errors, k, label) }}
+  {% if hint %}<p class="field-hint" id="h-{{ fid }}">{{ hint }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{#- described_by: the id of a longer explanation printed by the caller (a list of what each choice means). -#}
+{% macro select(name, label, options, value='', errors={}, key=None, hint='', full=False, submit_on_change=False, described_by=None) -%}
+{% set k = key or name %}{% set fid = 'f-' ~ k|replace('.', '-') %}
+<div class="field{% if full %} field--full{% endif %}">
+  <label for="{{ fid }}">{{ label }}</label>
+  <select id="{{ fid }}" name="{{ name }}"{% if submit_on_change %} data-submit-on-change{% endif %}{% if hint %} aria-describedby="h-{{ fid }}"{% elif described_by %} aria-describedby="{{ described_by }}"{% endif %}>
+    {% for v, text in options.items() %}<option value="{{ v }}"{% if (value|string) == (v|string) %} selected{% endif %}>{{ text }}</option>{% endfor %}
+  </select>
+  {{ field_error(errors, k, label) }}
+  {% if hint %}<p class="field-hint" id="h-{{ fid }}">{{ hint }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro check(name, label, checked=False, hint='', key=None, switch=False) -%}
+{% set fid = 'f-' ~ (key or name)|replace('.', '-') %}
+<div class="field field--check">
+  {% if switch %}
+  <label class="switch" for="{{ fid }}"><input type="checkbox" id="{{ fid }}" name="{{ name }}" value="on"{% if checked %} checked{% endif %}{% if hint %} aria-describedby="h-{{ fid }}"{% endif %}><span class="switch-track" aria-hidden="true"></span><span>{{ label }}</span></label>
+  {% else %}
+  <label class="check" for="{{ fid }}"><input type="checkbox" id="{{ fid }}" name="{{ name }}" value="on"{% if checked %} checked{% endif %}{% if hint %} aria-describedby="h-{{ fid }}"{% endif %}> <span>{{ label }}</span></label>
+  {% endif %}
+  {% if hint %}<p class="field-hint" id="h-{{ fid }}">{{ hint }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{# A file input inside a dropzone. #}
+{% macro dropzone(name, label, accept, note, errors={}, key=None, required=False, hint='', required_msg=None) -%}
+{% set k = key or name %}{% set fid = 'f-' ~ k|replace('.', '-') %}{% set has_err = errors and errors.get(k) %}
+<div class="field field--full">
+  <span class="label-text field-label" id="l-{{ fid }}">{{ label }}{% if required %} {{ req() }}{% endif %}</span>
+  <div class="dropzone" data-dropzone>
+    <input type="file" id="{{ fid }}" name="{{ name }}" accept="{{ accept }}"{% if required %} required{% endif %} aria-labelledby="l-{{ fid }}"
+      {%- if required_msg %} data-error-required="{{ required_msg }}" data-error-plain{% endif %}
+      {%- if has_err %} aria-invalid="true" aria-describedby="e-{{ k|replace('.', '-') }}"{% endif %}>
+    <label for="{{ fid }}" class="dropzone-prompt"><strong>Choose a file</strong> or drop it here <span class="caption">{{ note }}</span></label>
+  </div>
+  {#- with required_msg an empty error line waits under the drop zone, so the browser check writes there (not inside it) -#}
+  {% if has_err %}{{ field_error(errors, k, label) }}{% elif required_msg %}<p class="field-error" id="e-{{ k|replace('.', '-') }}"></p>{% endif %}
+  {% if hint %}<p class="field-hint">{{ hint }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{# Up / down buttons that post to a move route; they work without JavaScript. #}
+{% macro move_buttons(action, label, first=False, last=False) -%}
+<form method="post" action="{{ action }}" class="inline-form admin-move">
+  {{ csrf() }}
+  <button type="submit" name="dir" value="up" class="btn btn--ghost btn--icon btn--sm" aria-label="Move {{ label }} up"{% if first %} disabled{% endif %}>{{ icon('chevron-down', 18, 'icon--flip') }}</button>
+  <button type="submit" name="dir" value="down" class="btn btn--ghost btn--icon btn--sm" aria-label="Move {{ label }} down"{% if last %} disabled{% endif %}>{{ icon('chevron-down', 18) }}</button>
+</form>
+{%- endmacro %}
+
+{#- The dialog's title asks the question once ('Delete "CalGames 2027"?'); its text says what follows: `note` (one
+    sentence on what the visitor stops seeing) and then that it cannot be undone. -#}
+{% macro delete_button(action, what, label='Delete', small=True, quiet=False, note='') -%}
+<form method="post" action="{{ action }}" class="inline-form" data-confirm="{{ (note ~ ' ') if note }}This cannot be undone." data-confirm-title="{{ label }} {{ what }}?" data-confirm-ok="{{ label }}" data-confirm-kind="danger">
+  {{ csrf() }}
+  {% if quiet %}
+  <button type="submit" class="btn btn--ghost btn--icon btn--sm admin-danger-quiet" aria-label="{{ label }} {{ what }}" data-tooltip="{{ label }}">{{ icon('trash', 18) }}</button>
+  {% else %}
+  <button type="submit" class="btn btn--danger{% if small %} btn--sm{% endif %}">{{ icon('trash', 16 if small else 20) }} {{ label }}<span class="visually-hidden"> {{ what }}</span></button>
+  {% endif %}
+</form>
+{%- endmacro %}
+
+{% macro savebar(label='Save changes', status='All changes saved', cancel=None) -%}
+<div class="admin-savebar">
+  <p class="admin-status" data-unsaved-status aria-live="polite">{{ status }}</p>
+  <div class="btn-row">
+    {% if cancel %}<a class="btn btn--ghost" href="{{ cancel }}">Cancel</a>{% endif %}
+    <button type="submit" class="btn btn--green">{{ label }}</button>
+  </div>
+</div>
+{%- endmacro %}
+
+{#- A date and time that breaks only between the date and the time ("November 12, 2026," then "3:23 p.m. PT"),
+    never inside the date: each half is one unbreakable piece (.admin-stamp, staff.css). -#}
+{% macro stamp(value) -%}
+{% if value %}{% set parts = (value|staff_time).rpartition(', ') %}<time class="admin-stamp" datetime="{{ value }}">{% if parts[0] %}<span>{{ parts[0] }},</span> {% endif %}<span>{{ parts[2] }}</span></time>{% endif %}
+{%- endmacro %}
+
+{% macro when(value) -%}
+{% if value %}<time datetime="{{ value }}">{{ value|staff_time }}</time>{% endif %}
+{%- endmacro %}

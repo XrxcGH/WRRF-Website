@@ -1,0 +1,295 @@
+{% extends "layout.html" %}
+{#- About WRRF: mission statement once, what we do, numbers, where we work, story, leadership, ways to give, policies.
+    Every string comes from blocks and lists (app/content/about.py). Data: board, interns, policy_docs. -#}
+{% from "partials/ui.html" import icon, icon_tile, chip, stat, empty_state, media, art with context %}
+{% from "pages/_about_parts.html" import about_head, about_subnav, icon_cards with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/about.css') }}">{% endblock %}
+{% block content %}
+{{ about_head('about', 'hero-about', [(blocks.about_crumb_home, '/'), (blocks.about_crumb_about, none)], lists.about_head_actions) }}
+{{ about_subnav() }}
+
+{#- 1. The mission, in full, once -#}
+{% if blocks.about_mission %}
+<section class="band band--night band--facets about-mission" id="mission">
+  <div class="container container--narrow about-mission-inner" data-stagger>
+    {%- if blocks.about_mission_eyebrow %}<p class="eyebrow">{{ blocks.about_mission_eyebrow }}</p>{% endif %}
+    <blockquote class="about-statement"><p>{{ blocks.about_mission }}</p></blockquote>
+    {%- if blocks.about_mission_note %}
+    <p class="about-mission-note">{{ blocks.about_mission_note|replace('{ein}', blocks.tax_id) }}</p>
+    {%- endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- 2. What we do: icon cards -#}
+{% if lists.about_do_cards %}
+<section class="band band--white" id="what-we-do">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {%- if blocks.about_do_eyebrow %}<p class="eyebrow">{{ blocks.about_do_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.about_do_title }}</h2>
+    </header>
+    {{ icon_cards(lists.about_do_cards) }}
+  </div>
+</section>
+{% endif %}
+
+{#- 3. Numbers WRRF can back up -#}
+{% if blocks.about_stats_show == 'on' and lists.about_stats %}
+<section class="band band--purple band--tight about-numbers" id="numbers">
+  <div class="container">
+    {%- if blocks.about_stats_title %}<h2 class="about-numbers-title" data-reveal-on-scroll>{{ blocks.about_stats_title }}</h2>{% endif %}
+    <div class="grid grid--min-sm stats stats--band about-stats">
+      {%- for s in lists.about_stats if s.number and s.label %}
+      {{ stat(s.number, s.label, s.note, plain=false, asof=(blocks.asof_label ~ ' ' ~ s.as_of) if s.as_of else '') }}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 4. Where we work: map-style panel beside the facts -#}
+{% set reach = lists.about_reach_facts %}
+{% if blocks.about_reach_big or reach %}
+<section class="band band--fog" id="where-we-work">
+  <div class="container">
+    <div class="split split--even split--center">
+      <div class="about-plate">
+        {{ media('about_reach_image', 'motif-network-dark', 'about-plate-bg') }}
+        <div class="about-plate-body">
+          <span class="about-plate-icon" aria-hidden="true">{{ icon('map-pin', 40) }}</span>
+          {%- if blocks.about_reach_big %}<p class="about-plate-big">{{ blocks.about_reach_big }}</p>{% endif %}
+          {%- if blocks.about_reach_small %}<p class="about-plate-small">{{ blocks.about_reach_small }}</p>{% endif %}
+        </div>
+      </div>
+      <div>
+        <h2 class="rule">{{ blocks.about_reach_title }}</h2>
+        {%- if reach %}
+        <dl class="facts about-facts">
+          {%- for f in reach if f.term and f.text %}
+          <div><dt>{{ f.term }}</dt><dd>{{ f.text }}</dd></div>
+          {%- endfor %}
+        </dl>
+        {%- endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 5. Story timeline beside an illustration -#}
+{% if lists.about_story %}
+<section class="band band--white" id="story">
+  <div class="container">
+    <div class="split split--even split--center about-story-split">
+      <div class="about-story-text">
+        <header class="section-head">
+          {%- if blocks.about_story_eyebrow %}<p class="eyebrow">{{ blocks.about_story_eyebrow }}</p>{% endif %}
+          <h2>{{ blocks.about_story_title }}</h2>
+        </header>
+        <ol class="timeline about-timeline">
+          {%- for s in lists.about_story if s.title %}
+          <li class="timeline-item {{ 'is-current' if s.current == 'on' else 'is-done' }}">
+            <p class="timeline-time">{{ s.year }}</p>
+            <h3 class="timeline-title">{{ s.title }}</h3>
+            {%- if s.text %}<p>{{ s.text|brand_text }}</p>{% endif %}
+          </li>
+          {%- endfor %}
+        </ol>
+      </div>
+      <div class="about-story-art">
+        {{ media('about_story_image', 'card-9', 'about-story-img', frame='4x3 plate') }}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 6. Leadership: two link cards with avatar stacks -#}
+<section class="band band--lavender" id="leadership">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {%- if blocks.about_people_eyebrow %}<p class="eyebrow">{{ blocks.about_people_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.about_people_title }}</h2>
+    </header>
+    {#- with no intern listed the interns card links to a page without a roster, so its link names the program -#}
+    {%- set interns_link = blocks.about_interns_card_link if interns else (blocks.about_interns_card_link_empty or blocks.about_interns_card_link) %}
+    <div class="grid grid--max-2 about-people-cards">
+      {%- for kind, rows, t, x, l, n, u, blank in [
+          ('board', board, blocks.about_board_card_title, blocks.about_board_card_text, blocks.about_board_card_link, blocks.about_board_card_count, url_for('about.board'), ['users', 'team', 'star']),
+          ('interns', interns, blocks.about_interns_card_title, blocks.about_interns_card_text, interns_link, blocks.about_interns_card_count, url_for('about.interns'), ['school', 'users', 'bulb'])] %}
+      <article class="card about-people-card">
+        <div class="about-people-card-in">
+          <div class="about-avatars" aria-hidden="true">
+            {%- for p in rows[:5] %}
+            {%- set photo = p.photo|media_ok if p.photo else '' %}
+            {%- if photo %}<img class="about-avatar" src="{{ photo }}" alt="" width="56" height="56" loading="lazy">{% else %}<span class="about-avatar">{{ p.name|initials }}</span>{% endif %}
+            {%- else %}
+            {%- for name in blank %}<span class="about-avatar about-avatar--empty">{{ icon(name, 24) }}</span>{% endfor %}
+            {%- endfor %}
+          </div>
+          <div class="about-people-card-body">
+            <h3 class="card-title">{{ t }}</h3>
+            <p>{% if rows %}<strong class="about-count">{{ rows|length }}</strong> {{ n }}. {% endif %}{{ x }}</p>
+            <a class="card-link link-arrow" href="{{ u }}">{{ l }}</a>
+          </div>
+        </div>
+      </article>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+{#- 7. Ways to give or partner: compact call to action -#}
+{% if blocks.about_give_show == 'on' and lists.about_give %}
+<section class="band band--night band--facets about-give" id="give">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {%- if blocks.about_give_eyebrow %}<p class="eyebrow">{{ blocks.about_give_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.about_give_title }}</h2>
+    </header>
+    <div class="grid grid--center about-give-grid">
+      {%- for g in lists.about_give if g.title %}
+      <article class="card card--glass about-give-tile">
+        <span class="about-icon about-icon--gold" aria-hidden="true">{{ icon(g.icon or 'heart', 28) }}</span>
+        <h3 class="card-title">{{ g.title }}</h3>
+        {%- if g.text %}<p>{{ g.text|brand_text }}</p>{% endif %}
+        {%- if g.url|url_ok and g.link_label %}<a class="card-link link-arrow" href="{{ g.url|url_ok }}">{{ g.link_label }}</a>{% endif %}
+      </article>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 8. Policies and filings: nonprofit facts with the agency status links, the policies list with status chips, public
+    filings from the library (only once files exist), then the Code of Conduct and non-discrimination text -#}
+<section class="band band--white" id="policies">
+  <div class="container">
+    <header class="section-head section-head--split">
+      {%- if blocks.about_policies_eyebrow %}<p class="eyebrow">{{ blocks.about_policies_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.about_policies_title }}</h2>
+      {%- if blocks.about_policies_text %}<p class="lead">{{ blocks.about_policies_text }}</p>{% endif %}
+      {%- if blocks.about_policies_url|url_ok and blocks.about_policies_button %}
+      <a class="btn btn--outline-purple btn--sm btn--arrow section-head-action" href="{{ blocks.about_policies_url|url_ok }}">{{ blocks.about_policies_button }}</a>
+      {%- endif %}
+      {#- Public Records (/records, app/routes/trust.py) is linked only once 'financials_open' is published -#}
+      {%- if feature_on('financials_open') and blocks.records_title %}<p class="about-records-link"><a class="link-arrow" href="/records">{{ blocks.records_title }}</a></p>{% endif %}
+    </header>
+    {%- set legal = [] %}
+    {%- for f in lists.about_legal_facts if f.term and f.text %}
+    {%- set text = f.text|replace('{ein}', blocks.tax_id) %}
+    {%- if text|trim %}{% set _ = legal.append((f.term, text)) %}{% endif %}
+    {%- endfor %}
+    {%- set checks = lists.records_verify|selectattr('agency')|selectattr('url')|list %}
+    {%- set policies = lists.about_policy_list|selectattr('title')|list %}
+    {%- if legal or policies %}
+    <div class="split split--5-7 about-records">
+      {%- if legal %}
+      <div class="card card--tint about-facts-card" id="facts">
+        <h3 class="card-title">{{ blocks.about_facts_title }}</h3>
+        {%- if legal %}
+        <dl class="facts about-legal">
+          {%- for term, text in legal %}<div><dt>{{ term }}</dt><dd>{{ text }}</dd></div>{% endfor %}
+        </dl>
+        {%- endif %}
+      </div>
+      {%- endif %}
+      {%- if policies %}
+      <div class="about-policy-col" id="policy-list">
+        <h3 class="card-title about-policy-title">{{ blocks.about_policy_list_title }}</h3>
+        {#- Adopted and dated policies carry their own chip; drafts share one draft label (the document library's status chips) -#}
+        {%- set ns = namespace(settled=[], drafts=[]) %}
+        {%- for p in policies %}
+        {%- set st = (p.status or 'draft')|trim|lower %}
+        {%- if st in ('adopted', 'dated') and p.date %}{% set _ = ns.settled.append((p, st)) %}{% else %}{% set _ = ns.drafts.append(p) %}{% endif %}
+        {%- endfor %}
+        {%- if ns.settled %}
+        <ul class="about-policy-list">
+          {%- for p, st in ns.settled %}
+          <li class="about-policy">
+            {{ icon_tile(p.icon or 'document', 'green-tint' if st == 'adopted' else '', 'sm') }}
+            <span class="about-policy-name">{% if p.url|url_ok %}<a href="{{ p.url|url_ok }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</span>
+            {%- if st == 'adopted' %}{{ chip(blocks.documents_status_adopted ~ ' ' ~ p.date, 'open') }}{% else %}{{ chip(blocks.about_policy_status_dated ~ ' ' ~ p.date, 'info') }}{% endif %}
+          </li>
+          {%- endfor %}
+        </ul>
+        {%- endif %}
+        {%- if ns.drafts %}
+        <div class="about-policy-drafts">
+          <p class="about-policy-group">{{ chip(blocks.documents_status_draft, 'soon', true) }}</p>
+          <ul class="about-policy-list about-policy-list--drafts">
+            {%- for p in ns.drafts %}
+            <li class="about-policy">
+              {{ icon_tile(p.icon or 'document', '', 'sm') }}
+              <span class="about-policy-name">{% if p.url|url_ok %}<a href="{{ p.url|url_ok }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</span>
+            </li>
+            {%- endfor %}
+          </ul>
+        </div>
+        {%- endif %}
+      </div>
+      {%- endif %}
+    </div>
+    {%- endif %}
+    {%- if checks %}
+    <div class="about-verify-block" id="verify">
+      <h3 class="card-title about-verify-title">{{ blocks.records_verify_title }}</h3>
+      <ul class="grid grid--min-sm about-verify">
+        {%- for c in checks if c.url|url_ok %}
+        <li class="card card--compact card--accent-green about-verify-tile">
+          {#- the icon follows the name in the source so the link reads "agency, external site"; about.css shows it first -#}
+          <a class="card-link about-verify-link" href="{{ c.url|url_ok }}" rel="noopener"><span class="about-verify-agency">{{ c.agency }}</span><span class="about-verify-ext"{% if blocks.about_status_external_note %} role="img" aria-label="{{ blocks.about_status_external_note }}"{% else %} aria-hidden="true"{% endif %}>{{ icon('external', 18) }}</span></a>
+          {%- if c.status %}{{ chip(c.status, 'open', true) }}{% endif %}
+        </li>
+        {%- endfor %}
+      </ul>
+      {%- if blocks.records_verify_asof %}<p class="caption about-verify-asof">{{ blocks.about_verify_checked_label }}: {{ blocks.records_verify_asof }}</p>{% endif %}
+    </div>
+    {%- endif %}
+    {%- if policy_docs %}
+    {%- if blocks.about_filings_text %}<p class="about-filings-text">{{ blocks.about_filings_text }}</p>{% endif %}
+    <ul class="grid grid--min-lg about-docs">
+      {%- for d in policy_docs %}
+      {%- set ext = (d.original_name or '').rsplit('.', 1)[-1]|lower if '.' in (d.original_name or '') else 'file' %}
+      <li>
+        <a class="about-doc" href="{{ url_for('resources.download', doc_id=d.id) }}">
+          <span class="doc-badge" data-type="{{ ext }}">{{ ext|upper }}</span>
+          <span class="about-doc-title">{{ d.title }}</span>
+          {%- if d.size %}<span class="about-doc-meta">{{ d.size|file_size }}</span>{% endif %}
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+    <div class="accordion-group grid about-commitments" data-accordion-group>
+      {%- if lists.about_conduct_rules %}
+      <details class="accordion" id="code-of-conduct">
+        <summary>{{ blocks.about_conduct_title }}</summary>
+        <div class="accordion-body">
+          {%- if blocks.about_conduct_intro %}<p>{{ blocks.about_conduct_intro|brand_text }}</p>{% endif %}
+          <ol class="steps about-rules">
+            {%- for r in lists.about_conduct_rules if r.title %}
+            {#- a rule's link sits on the words named in link_label when the text contains them; otherwise on the whole text -#}
+            {%- set u = r.url|url_ok %}
+            {%- set words = (r.link_label or '')|trim %}
+            <li><h3>{{ r.title }}</h3>{% if r.text %}<p>
+              {%- if u and words and words in r.text %}{% set cut = r.text.split(words, 1) %}{{ cut[0]|brand_text }}<a href="{{ u }}">{{ words|brand_text }}</a>{{ cut[1]|brand_text }}
+              {%- elif u %}<a href="{{ u }}">{{ r.text|brand_text }}</a>
+              {%- else %}{{ r.text|brand_text }}{% endif -%}
+            </p>{% endif %}</li>
+            {%- endfor %}
+          </ol>
+        </div>
+      </details>
+      {%- endif %}
+      {%- if blocks.about_nondisc_text %}
+      <details class="accordion" id="non-discrimination">
+        <summary>{{ blocks.about_nondisc_title }}</summary>
+        <div class="accordion-body"><p>{{ blocks.about_nondisc_text|brand_text }}</p></div>
+      </details>
+      {%- endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

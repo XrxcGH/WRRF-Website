@@ -1,0 +1,25 @@
+{#- Site header: logo, primary navigation (drop-downs from 1100px, drawer below) and search. Staff sign-in lives only in
+    the footer legal row (IA); signed-in staff reach the staff area from the staff bar above the header. -#}
+{% from "partials/ui.html" import icon %}
+<header class="site-header" data-header>
+  <div class="container header-inner">
+    <a class="site-logo-link" href="/" aria-label="{{ blocks.layout_home_label }}"{% if here == '/' %} aria-current="page"{% endif %}>
+      <img class="site-logo" src="{{ asset('img/WRRF-Logo-Horizontal-Reverse.svg') }}" alt="{{ blocks.layout_logo_alt }}" width="143" height="72">
+    </a>
+    {% if not minimal %}
+    <div class="nav-wrap" data-nav-wrap>
+      {% include "partials/nav.html" %}
+    </div>
+    <div class="header-actions">
+      <a class="header-btn header-search" href="/search" data-search-open data-prefetch="off" aria-haspopup="dialog" aria-label="{{ blocks.layout_search_button }}">
+        {{ icon('search', 20) }}<span class="header-btn-label" aria-hidden="true">{{ blocks.layout_search_button }}</span><kbd aria-hidden="true">/</kbd>
+      </a>
+      <button class="header-btn nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle data-label-open="{{ blocks.layout_menu_open }}" data-label-close="{{ blocks.layout_menu_close }}">
+        <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="visually-hidden" data-nav-toggle-label>{{ blocks.layout_menu_open }}</span>
+      </button>
+    </div>
+    {% endif %}
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>

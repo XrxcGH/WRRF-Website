@@ -1,0 +1,261 @@
+/* Resources, Document Library and the plain page. Design-system classes first; this file only adds what they
+   cannot do. Prefixes: resources-, documents-, simple-. Tokens only, logical properties, no letter-spacing. */
+
+/* ---- page heads: text and picture share one centre line ---- */
+.resources-head .page-head-inner, .documents-head .page-head-inner { align-items: center; }
+.resources-head-art, .documents-head-art { display: grid; place-items: center; }
+.resources-head-art .media, .documents-head-art .media { display: block; width: min(100%, 560px); height: auto; margin-inline: auto; }
+.resources-head-art .media:not(.media--art), .documents-head-art .media:not(.media--art) { aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow-3); }
+@media (max-width: 899.98px) { .resources-head-art .media, .documents-head-art .media { width: min(100%, 380px); } }
+@media (min-width: 1920px) { .resources-head-art .media, .documents-head-art .media { width: min(100%, 700px); } }
+/* the brand illustration drifts a few pixels, slowly (the idle float of styles.css, .media--float): transform only,
+   off for readers who ask for less motion; an uploaded photo stays still */
+@media (prefers-reduced-motion: no-preference) { .resources-head-art .media--art, .documents-head-art .media--art { animation: media-float 9s var(--ease-in-out) infinite alternate; } }
+
+/* ---- latest downloads strip ---- */
+.resources-featured-intro > :last-child { margin-bottom: 0; }
+/* ul[class] in the base sheet resets list padding with higher specificity than one class, so name both classes */
+.doc-list.resources-featured-list { padding: var(--space-2) var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow-2); }
+.resources-featured-list .doc-row { padding-inline: 0; }
+.resources-featured-list .doc-row:last-child { border-bottom: 0; }
+.resources-featured-list .doc-row:hover { background: none; }
+/* the icon button keeps the third column on phones too (the shared row moves its action under the text there) */
+.resources-featured-list .doc-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+.resources-featured-list .doc-action { grid-column: auto; }
+/* folder, size, and date with a dot between them. A dot never starts or ends a line: each item carries its dot in
+   its own leading space, and the row hides that space at the start of every line. */
+.resources-featured-list .doc-meta, .documents-facts { display: flex; flex-wrap: wrap; margin-inline-start: -1em; clip-path: inset(0 0 0 1em); }
+.resources-featured-list .doc-meta > span, .documents-facts > span { position: relative; padding-inline-start: 1em; }
+.resources-featured-list .doc-meta > span::before, .documents-facts > span::before { content: "\00B7"; position: absolute; inset-inline-start: 0; width: 1em; text-align: center; font-style: normal; }
+[dir="rtl"] .resources-featured-list .doc-meta, [dir="rtl"] .documents-facts { clip-path: inset(0 1em 0 0); }
+
+/* ---- live filter bars (resources and documents): centred stack, hidden without JavaScript ---- */
+.resources-filter, .documents-filter { flex-direction: column; align-items: center; gap: var(--space-3); margin-bottom: var(--space-6); }
+.resources-filter .field--search, .documents-filter .field--search { flex: none; width: min(100%, 480px); }
+.resources-filter .chip-group, .documents-filter .chip-group { justify-content: center; }
+.resources-filter .filter-count, .documents-filter .filter-count { margin: 0; text-align: center; }
+html:not(.js) .resources-filter, html:not(.js) .documents-filter { display: none; }
+/* phones: each chip group is one swipeable row instead of a tall wrapped stack */
+@media (max-width: 639.98px) {
+  .resources-filter, .documents-filter { flex-wrap: nowrap; align-items: stretch; gap: var(--space-2); margin-bottom: var(--space-5); }
+  .resources-filter .field--search, .documents-filter .field--search { width: 100%; }
+  .resources-filter .chip-group, .documents-filter .chip-group { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; padding-block: var(--space-2); margin-block: calc(-1 * var(--space-2)); margin-inline: calc(-1 * var(--gutter, 16px)); padding-inline: var(--gutter, 16px) calc(var(--gutter, 16px) + 20px); scroll-padding-inline: var(--gutter, 16px); -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--ink) 14px, var(--ink) calc(100% - 36px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, var(--ink) 14px, var(--ink) calc(100% - 36px), transparent 100%); }
+  .resources-filter .chip-group::-webkit-scrollbar, .documents-filter .chip-group::-webkit-scrollbar { display: none; }
+  .resources-filter .chip-filter, .documents-filter .chip-filter { flex: none; white-space: nowrap; scroll-snap-align: start; }
+}
+.chip-filter .doc-count { margin-inline-start: 2px; }
+
+/* ---- resource cards ---- */
+/* A row on the fluid tile engine (styles.css): the column count follows the width of the container, never the
+   viewport. --tile-text is the one-sentence description a card promises on ONE line ("Free browser-based CAD for
+   student teams."); a longer sentence fills each line and wraps at the edge. grid--center in the template keeps every
+   card at the column width: a short last row, a lone last card, and a lone filter result are centered, never
+   stretched across the page. While a filter hides cards, every card that shows has one width (the engine's
+   filtered-state rule). This rule sets only the text column; the centering is grid--center's job alone. */
+.resources-grid { --tile-text: 32ch; }
+.resources-card-group { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.resources-card-group .icon-tile { flex: none; }
+.resources-card .card-title { margin-bottom: 0.3em; }
+/* One card per row (a phone, browser zoom, a large base font): the topic icon shares a line with the title instead of
+   standing above it, and the sentence and the link keep the full width of the card. Thirteen cards are then a list a
+   thumb can scan. The row of cards is a query container, and the query repeats the engine's own sum for two columns:
+   two cards of --tile-text (32ch) with their padding (--pad-card each side) and one gap (--grid-gap). No viewport
+   breakpoint. */
+.resources-grid { container: resources-cards / inline-size; }
+@container resources-cards (width < calc(64ch + 4 * clamp(18px, 1.7vw, 30px) + clamp(14px, 1.6vw, 28px))) {
+  .resources-card:has(> .resources-card-group) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; column-gap: var(--space-3); row-gap: var(--space-2); }
+  .resources-card > .resources-card-group { grid-column: 1; grid-row: 1; margin: 0; }
+  .resources-card:has(> .resources-card-group) > .card-title { grid-column: 2; grid-row: 1; margin: 0; }
+  .resources-card:has(> .resources-card-group) > :not(.resources-card-group, .card-title) { grid-column: 1 / -1; margin-block: 0; }
+}
+/* a link that leaves the site carries the up-right arrow (the Merch store buttons do too); a page of this site the right arrow */
+.resources-card .card-link { display: inline-flex; align-items: center; gap: 0.4em; }
+.resources-out > .icon { flex: none; }
+.resources-out--link { display: inline-flex; align-items: center; gap: 0.4em; min-height: 44px; font-weight: 700; color: var(--accent-text); text-decoration: none; }
+.resources-out--link:hover { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 0.1em; }
+@media (prefers-reduced-motion: no-preference) {
+  .resources-out > .icon { transition: transform var(--dur) var(--ease-out); }
+  .resources-card:hover .resources-out > .icon, a.resources-out:hover > .icon { transform: translate(3px, -3px); }
+}
+/* FIRST is always italic: inside a caption that is italic already it is set heavier, so the name still stands out */
+.resources-notes .caption em, .resources-costs-note em, .resources-card .caption em, .resources-program .caption em, .documents-first-note em { font-weight: 700; }
+/* Text inside the cards, steps, and boxes of this page wraps greedily (tile rule R3): no balance, no pretty. Only the
+   centered one-line notes that stand outside every tile balance when a phone breaks them in two, and they read the
+   shared switch, so the same note inside a tile would wrap greedily too. */
+.resources-first-note, .documents-first-note { text-wrap: var(--wrap-display, balance); }
+
+/* ---- the filter's "nothing matches" message (built by main.js after the list): centred, with a picture ---- */
+.empty[data-filter-empty] { flex-direction: column; justify-content: center; gap: var(--space-3); max-width: 60ch; margin: var(--space-5) auto 0; padding: var(--space-5) var(--space-4); text-align: center; }
+.empty[data-filter-empty]::before { content: ""; width: 88px; height: 88px; border-radius: var(--radius); background: var(--lavender) url("../../img/art/card-4.svg") center / cover no-repeat; }
+.resources-notes { display: grid; gap: var(--space-2); justify-items: center; margin-top: var(--space-6); }
+.resources-notes > p { max-width: 72ch; margin: 0; text-align: center; }
+
+/* ---- FIRST programs at a glance: three centred icon cards ---- */
+/* --tile-text: the program name in its larger type ("FIRST Robotics Competition"), the grades, the ages, and a short
+   note each fit on one line. Three across as soon as the container holds three such cards; no breakpoint sets it. */
+.resources-programs { --tile-text: 28ch; }
+.resources-program-who { display: grid; gap: 2px; margin: 0 0 var(--space-2); font-size: var(--fs-lg); line-height: 1.3; }
+.resources-program-who span { color: var(--slate); font-size: var(--fs-base); }
+.resources-program .caption { margin: 0; }
+.resources-center { margin: var(--space-6) 0 0; text-align: center; }
+
+/* ---- start or join a team: steps beside the join card, costs as tiles below ---- */
+/* The layout follows the width of its own box (container queries in ch, so a narrow window, browser zoom, and a large
+   base font count as well), never the viewport:
+   narrow: the steps as a list, the join card full width below;
+   from 60ch plus the number column and the gap: the list beside the join card (7 to 5), every step on one line;
+   wide enough for the steps to run across (up to four: the template adds resources-start--row): the steps in three of
+   four columns and the join card in the fourth, on the same gap as the cost tiles below, so both blocks share their
+   left and right edges.
+   The steps are a row on the fluid tile engine (<ol class="steps grid">). Its ceiling is one column until the box is
+   wide enough for all of them, so three steps never sit two and one. The widths are those of the engine at its
+   largest padding and gap: three tiles of --tile-text (22ch) plus the number column (84px) and two gaps (28px), in
+   three quarters of the box. */
+.resources-start-box { container: resources-start / inline-size; }
+.resources-start-steps .steps { --tile-text: 22ch; --tile-max-cols: 1; row-gap: var(--space-5); margin-block: 0 var(--space-5); }
+.resources-start-steps > p { margin: 0; }
+.split.resources-start { grid-template-columns: minmax(0, 1fr); }
+@container resources-start (min-width: calc(60ch + 120px)) {
+  .split.resources-start:has(> .resources-join) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+}
+@container resources-start (min-width: calc(88ch + 440px)) {
+  .split.resources-start--row:has(> .resources-join) { grid-template-columns: calc(75% - var(--grid-gap) / 4) minmax(0, 1fr); gap: var(--grid-gap); }
+  .resources-start--row:has(> .resources-join) .steps { --tile-max-cols: 4; }
+}
+/* no join card: the steps have the whole box */
+@container resources-start (min-width: calc(66ch + 310px)) {
+  .resources-start--row:not(:has(> .resources-join)) .steps { --tile-max-cols: 4; }
+}
+.resources-join { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+.resources-join > * { margin: 0; }
+.resources-join > p + .btn { margin-block-start: var(--space-2); }
+.resources-costs { container: resources-costs / inline-size; display: grid; justify-items: center; gap: var(--space-4); margin-top: var(--space-8); }
+.resources-costs-title { margin: 0; font-size: var(--fs-h3); font-style: normal; text-align: center; color: var(--purple); }
+/* A cost tile promises its program name on one line in its small capitals ("FIRST LEGO LEAGUE CHALLENGE") and its
+   "As of" line under it (--tile-text); a row of stat tiles is also never narrower than its figures (styles.css).
+   Four tiles sit four across, two and two, or stacked. */
+.resources-costs-grid { width: 100%; --tile-text: 22ch; }
+/* the cost tiles answer the pointer like the cards above them */
+.resources-costs-grid > .stat { transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+.resources-costs-grid > .stat:hover { box-shadow: var(--shadow-2), inset 0 0 0 1px var(--line-strong); }
+@media (prefers-reduced-motion: no-preference) { .resources-costs-grid > .stat:hover { transform: translateY(-3px); } }
+/* Stacked: one tile per row with the figure beside its program, instead of a tall centered tile. This is the state
+   in which two tiles no longer fit the box, so the query repeats the engine's own sum for two columns: two tiles of
+   --tile-text (22ch) with their padding (clamp(12px, 1.2vw, 20px) each side) and one gap (--grid-gap). */
+@container resources-costs (width < calc(44ch + 4 * clamp(12px, 1.2vw, 20px) + clamp(14px, 1.6vw, 28px))) {
+  .resources-costs-grid { --tile-max-cols: 1; }
+  .resources-costs-grid > .stat { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); align-items: center; justify-items: start; column-gap: var(--space-4); row-gap: var(--space-1); text-align: start; }
+  .resources-costs-grid .stat-number { grid-row: 1 / span 3; font-size: var(--fs-h2); }
+  .resources-costs-grid .stat-label, .resources-costs-grid .stat-note { grid-column: 2; }
+}
+.resources-costs-note { max-width: min(100%, 110ch); margin: 0; text-align: center; text-wrap: var(--wrap-display, balance); }
+.resources-costs-note a { white-space: nowrap; }
+
+/* ---- team grants proposal (hidden until the Board approves it) ---- */
+/* --tile-text: a check line of typical length on one line ("School, community, and independent teams"); the check
+   icon and its gap (28px) count as chrome, so the promise holds for the text beside the icon. */
+.resources-grants-grid { --tile-text: 34ch; --tile-chrome: calc(2 * var(--pad-card) + 28px); }
+.resources-checks { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.resources-checks li { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; }
+.resources-checks li::marker { content: none; }
+.resources-checks .icon { flex: none; margin-block-start: 2px; color: var(--green); }
+.resources-grants .caption { margin: 0; }
+/* The facts card is the shortest of the three. It carries a heading like its neighbors, and its rows share the
+   height the taller cards leave over (equal rows, each fact centered in its row), so the button sits on the card's
+   bottom edge with the usual space-5 above it, never under an empty gap.
+   The labels share one column as wide as the longest of them (half the card at most), so "Limit per Team" stays on
+   one line in a narrow card instead of breaking in a fixed 34 percent column. */
+.resources-grants-facts { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 1fr); margin: 0 0 var(--space-5); grid-template-columns: fit-content(50%) minmax(0, 1fr); column-gap: var(--space-4); }
+.resources-grants-facts > div { align-content: center; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.resources-grants-grid > .card > p:last-child:has(> .btn) { margin-block-start: auto; }
+.resources-grants .section-head > p { margin-inline: auto; }
+
+/* ---- closing band ---- */
+.resources-help-inner { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+.resources-help-inner > * { margin: 0; }
+.resources-help-inner > .icon-tile { margin-block-end: var(--space-1); }
+.resources-help-actions { justify-content: center; margin-top: var(--space-2); }
+
+/* ---- document library ---- */
+/* the two head figures share a row that grows with the type (52ch holds two stat tiles at every font size) */
+.documents-head-stats { max-width: 52ch; margin-block-start: var(--space-5); }
+.documents-preview, .resources-preview { display: block; margin: 0 auto var(--space-5); text-align: center; }
+.documents-preview .icon, .resources-preview .icon { display: inline-block; vertical-align: -3px; margin-inline-end: var(--space-2); }
+.documents-first-note { max-width: 72ch; margin: var(--space-6) auto 0; text-align: center; }
+.documents-empty-steps { display: grid; gap: var(--space-3); margin: var(--space-5) 0; text-align: start; }
+.documents-empty-steps h2 { margin: 0 0 0.25em; font-size: var(--fs-h4); font-style: normal; color: var(--fg); }
+.documents-staff-note { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; color: rgb(var(--white-rgb) / 0.9); }
+/* One group per folder: the folder name is the heading and its files sit under it, so no row repeats the folder.
+   Two or more groups run in two balanced columns once the list itself holds two columns of 70ch (about 1900px of
+   window at the default type size; a narrower window, browser zoom, or a larger base font keeps one column), so a
+   short list no longer stretches across a very wide screen. No breakpoint: "columns: 2 70ch" is two columns at most,
+   each at least 70ch wide. A single group (one folder, or a folder filter) keeps the full width. */
+.documents-list { display: grid; gap: var(--space-7); }
+.documents-group { min-width: 0; }
+.documents-group-title { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding: 0 var(--space-2) var(--space-2); border-block-end: 2px solid var(--green); font-size: var(--fs-h3); font-style: normal; }
+.documents-group-title > .icon { flex: none; }
+.documents-list:has(> .documents-group:not(.is-filtered-out) ~ .documents-group:not(.is-filtered-out)) { display: block; columns: 2 70ch; column-gap: var(--space-8); }
+.documents-list:has(> .documents-group:not(.is-filtered-out) ~ .documents-group:not(.is-filtered-out)) > .documents-group { break-inside: avoid; margin-block-end: var(--space-7); }
+/* the last group that shows ends the list: no space under it (the note below brings its own) */
+.documents-list:has(> .documents-group:not(.is-filtered-out) ~ .documents-group:not(.is-filtered-out)) > .documents-group:not(:has(~ .documents-group:not(.is-filtered-out))) { margin-block-end: 0; }
+/* A row: file type, title (a status chip beside it only where it says something the heading does not), one-line
+   description, then size and date, and one icon button that downloads. Phones: size and date share a line under
+   the title ("193 B · November 13, 2026") and the button sits at the end of the row; from 640px they stand in a
+   column of their own, right-aligned for scanning. */
+.documents-list .doc-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "badge body get" "badge facts get"; row-gap: var(--space-1); padding-block: var(--space-3); }
+.documents-list .doc-badge { grid-area: badge; }
+.documents-list .doc-body { grid-area: body; align-self: end; }
+.documents-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; }
+/* the long chip is wider than the text column of a 320px phone: there it wraps on two lines (it ran under the
+   download button), and everywhere else it keeps one line. Row text wraps greedily (tile rule R3): the title, the
+   chip, and the description fill each line to the edge of their column, with no cap narrower than the row. */
+.documents-name .chip { max-inline-size: 100%; white-space: normal; }
+/* a one-line description: up to four lines on a phone (two cut a sentence of 70 characters at 390px and three at
+   320px), two from 640px, where the line is long */
+.documents-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-style: normal; }
+.documents-facts { grid-area: facts; align-self: start; margin-block: 0; font-size: var(--fs-sm); line-height: 1.3; color: var(--slate); font-variant-numeric: tabular-nums; }
+/* a size or a date never breaks inside ("November / 13, / 2026") */
+.documents-facts span { white-space: nowrap; }
+.documents-get { grid-area: get; }
+/* Touch screens and phones: the title is the obvious thing to tap, and it is one 24px line of text. Its link takes the
+   whole row as its target (the .card-link pattern), so the target is the row, 80px tall or more, and nothing moves.
+   The download button stays its own 44px target above it. The same rows under "New in the Library" on Resources
+   behave the same way. */
+@media (pointer: coarse), (max-width: 767.98px) {
+  :is(.documents-list, .resources-featured-list) .doc-row { position: relative; isolation: isolate; }
+  :is(.documents-list, .resources-featured-list) .doc-title::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .documents-list .documents-get, .resources-featured-list .doc-action { position: relative; z-index: 2; }
+}
+@media (min-width: 640px) {
+  .documents-list .doc-row { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "badge body facts get"; }
+  .documents-list .doc-body { align-self: center; }
+  .documents-desc { -webkit-line-clamp: 2; }
+  .documents-facts { display: grid; align-self: center; min-inline-size: 7.5em; margin-inline-start: 0; clip-path: none; text-align: end; }
+  .documents-facts > span { padding-inline-start: 0; }
+  .documents-facts > span::before { content: none; }
+}
+.documents-manage { margin: var(--space-5) 0 0; text-align: end; }
+.documents-empty { display: grid; justify-items: center; gap: var(--space-4); }
+/* VB-10: above an empty library the staff preview notice has the empty box's width (68ch in the box's own font: the
+   notice's small italic type moves to its text: an italic face has a narrower ch), so the two stacked boxes share
+   their edges at every width */
+.documents-preview:has(~ .documents-empty) { width: min(100%, 68ch); font-size: inherit; font-style: normal; }
+.documents-preview:has(~ .documents-empty) > span { font-size: var(--fs-sm); font-style: italic; }
+.documents-empty-box { flex-direction: column; justify-content: center; gap: var(--space-2); text-align: center; width: min(100%, 68ch); }
+.documents-empty-box .btn { margin: var(--space-2) 0 0; }
+/* after the "upload a file" steps the button keeps a full space-5 (24px) from the text: its margin plus the box gap */
+.documents-empty-box .documents-empty-steps + .btn { margin-block-start: calc(var(--space-5) - var(--space-2)); }
+.documents-missing-inner { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+.documents-missing-inner > * { margin: 0; }
+/* the button keeps a full space-5 under the line of text: its margin plus the grid gap */
+.documents-missing-inner > .btn { margin-block-start: calc(var(--space-5) - var(--space-3)); }
+
+/* ---- plain page ---- */
+.simple-head-inner { display: grid; justify-items: center; gap: var(--space-3); padding-block: var(--space-6); text-align: center; }
+.simple-head-inner > * { margin: 0; }
+.simple-head-inner .page-head-summary { margin-inline: auto; }
+.simple-code { font-size: var(--fs-display); line-height: 1; }
+.simple-actions { justify-content: center; margin-top: var(--space-3); }
+
+/* anchors land just under the sticky header: the page already has scroll-padding-top, so no extra scroll-margin */
+section[id] { scroll-margin-top: 0; }

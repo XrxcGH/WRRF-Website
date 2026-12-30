@@ -1,0 +1,416 @@
+/* About, Board and Interns. Only what the design system cannot do; every class is prefixed about-. Tokens only. */
+
+/* ---------------------------------------------------------------- page head illustration */
+.about-head .page-head-inner { align-items: center; }
+.about-head-aside { display: flex; align-items: center; justify-content: flex-end; }
+.about-head-aside .media { display: block; width: 100%; max-width: var(--page-head-art-max, 480px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-lg); }
+@media (min-width: 640px) and (max-width: 899.98px) {
+  /* tablets: the picture stays beside the heading (two columns) instead of dropping under it at the far right */
+  .about-head .page-head-inner:has(> .page-head-aside) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+@media (max-width: 639.98px) {
+  /* phones: the picture runs the width of the text column as a shorter banner, so both share their edges. The shared
+     page-head rule pushes the art to the end with an auto start margin; both margins are auto here so it stays centred. */
+  .about-head-aside { justify-content: center; }
+  .about-head-aside .media { max-width: none; margin-inline: auto; aspect-ratio: var(--ratio-16-9); }
+}
+
+/* ---------------------------------------------------------------- About sections strip */
+.about-subbar { background: var(--white); border-block-end: 1px solid var(--hairline); }
+.about-subnav ul { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); margin: 0; padding: var(--space-3) 0; list-style: none; }
+.about-subnav li { flex: none; }
+@media (max-width: 767.98px) {
+  /* one swipeable row instead of two wrapped rows; the auto margins centre it when it fits and let it scroll when it does
+     not. Both ends fade while there is more to scroll to on that side: main.js (scroll-edges) sets data-at-start and
+     data-at-end, which zero the matching fade, so the first, the last and the current pill are never washed out or cut
+     hard at the screen edge. The strip carries data-scroll-current, so the current pill is centred on load. */
+  .about-subnav ul { flex-wrap: nowrap; justify-content: flex-start; gap: var(--space-1); margin-inline-start: calc(-1 * var(--space-2)); padding: var(--space-2) var(--space-6) var(--space-2) var(--space-2); scroll-padding-inline: var(--space-2); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent 0, var(--ink) var(--fade-start, var(--space-5)), var(--ink) calc(100% - var(--fade-end, var(--space-6))), transparent 100%); mask-image: linear-gradient(to right, transparent 0, var(--ink) var(--fade-start, var(--space-5)), var(--ink) calc(100% - var(--fade-end, var(--space-6))), transparent 100%); }
+  .about-subnav ul::-webkit-scrollbar { display: none; }
+  .about-subnav li:first-child { margin-inline-start: auto; }
+  .about-subnav li:last-child { margin-inline-end: auto; }
+}
+.about-subnav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: 600; color: var(--purple); text-decoration: none; background: transparent; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.about-subnav-link:hover { background: var(--lavender); color: var(--purple); }
+.about-subnav-link[aria-current="page"] { background: var(--purple); color: var(--white); }
+/* phones: tighter pills, so more of the strip shows before it scrolls (taps stay 44px high) */
+@media (max-width: 479.98px) { .about-subnav-link { padding-inline: var(--space-3); } }
+
+/* ---------------------------------------------------------------- mission statement */
+.about-mission-inner { text-align: center; }
+.about-statement { margin: 0 auto; padding: 0; border: 0; }
+.about-statement::before { content: ""; display: block; width: 72px; height: 6px; margin: 0 auto var(--space-5); background: var(--gold); }
+.about-statement p { margin: 0; font-size: clamp(1.5rem, 1.05rem + 1.9vw, 3.25rem); font-weight: 800; line-height: 1.16; color: var(--white); text-wrap: balance; }
+.about-mission-note { max-width: 52ch; margin: var(--space-5) auto 0; font-size: var(--fs-sm); font-style: italic; color: var(--fg-muted); }
+
+@media (max-width: 599.98px) {
+  /* phones: the full statement is 7 to 8 lines, past the 6 lines Chromium balances; the smaller size fits and pretty stops a one-word last line
+     (display text outside any tile, so the tile wrapping rule does not apply to it) */
+  .about-statement p { font-size: var(--fs-h3); text-wrap: pretty; }
+}
+
+/* ---------------------------------------------------------------- icon cards (what we do, what interns get, give) */
+.about-icon { display: inline-grid; place-items: center; flex: none; width: 56px; height: 56px; margin-block-end: var(--space-3); border-radius: 50%; background: var(--lavender); color: var(--purple); }
+.about-icon--gold { background: var(--gold); color: var(--ink); }
+/* the icon circle answers its card the way a shared icon tile does (styles.css 16.3): a small lift and tilt */
+.about-icon { transition: transform var(--dur) var(--ease-spring); }
+.card:hover > .about-icon { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+/* fluid tiles: a card promises 30ch of text, so the row shows as many cards as fit its container (the band on About,
+   the text column beside the picture on Interns) and the text wraps at the card's edge, never before it */
+.about-icon-cards { --tile-text: 30ch; }
+.about-icon-card { align-items: center; }
+.about-icon-card .card-title { text-align: center; }
+.about-icon-card > p { align-self: stretch; text-align: center; }
+.about-icon-card .card-link { margin-block-start: auto; align-self: center; }
+.about-icon-cards.grid > .about-icon-card:nth-child(3n + 2) .about-icon { background: var(--green-tint); color: var(--green); }
+.about-icon-cards.grid > .about-icon-card:nth-child(3n + 3) .about-icon { background: var(--gold-tint); color: var(--purple); }
+
+/* ---------------------------------------------------------------- numbers */
+.about-numbers-title { margin: 0 0 var(--space-5); text-align: center; font-size: var(--fs-h3); }
+/* the tiles are the shared .stats--band treatment (styles.css); nothing here restyles them. They only answer the
+   pointer the way the Home number tiles do: a small lift and a lighter face */
+.about-stats > .stat { transition: transform var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out); }
+.about-stats > .stat:hover { transform: translateY(-4px); background-color: rgb(var(--white-rgb) / 0.14); }
+
+/* ---------------------------------------------------------------- where we work: map-style panel */
+.about-plate { position: relative; isolation: isolate; display: grid; place-items: center; min-height: clamp(220px, 18vw, 320px); overflow: hidden; background: var(--night); color: var(--white); clip-path: var(--plate-clip); }
+.about-plate-bg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.about-plate-body { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-6) var(--space-5); text-align: center; }
+.about-plate-icon { position: relative; display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--gold); color: var(--ink); }
+/* the pin is alive: a ring leaves it every few seconds (transform and opacity only), and the network behind the
+   panel eases closer under the pointer. Both stop under reduced motion (end of this sheet) */
+.about-plate-icon::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--gold); border-radius: 50%; opacity: 0; pointer-events: none; }
+.about-plate-bg { transition: transform var(--dur-enter) var(--ease-out); }
+.about-plate:hover .about-plate-bg { transform: scale(1.05); }
+@keyframes about-pin-ring { from { transform: scale(1); opacity: 0.7; } 70%, to { transform: scale(1.9); opacity: 0; } }
+.about-plate-big { margin: 0; font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem); font-weight: 800; line-height: 1; color: var(--gold); }
+.about-plate-small { margin: 0; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; color: var(--white); }
+.about-facts dd { font-size: var(--fs-lg); }
+.about-facts > div:only-child { grid-template-columns: minmax(0, 1fr); }
+.about-facts > div:only-child dd { font-size: var(--fs-h3); }
+
+/* ---------------------------------------------------------------- story timeline */
+/* ol[class] in the base sheet zeroes the list padding, so the rail needs the element in the selector */
+ol.about-timeline { padding-inline-start: 34px; }
+.about-timeline .timeline-time { margin-block-end: 0; font-size: var(--fs-h3); font-weight: 800; line-height: 1.1; text-transform: none; color: var(--purple); }
+.about-story-art, .about-perks-art { align-self: center; }
+.about-story-img, .about-perks-img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 900px) {
+  /* Story and intern perks: the picture fills its column edge to edge and matches the height of the text beside it,
+     so no empty strip opens between the two on wide screens and the picture never floats in the middle of its half. */
+  .about-story-art, .about-perks-art { align-self: stretch; display: flex; flex-direction: column; contain: size; min-height: 320px; }
+  .about-story-art > .media-frame, .about-perks-art > .media-frame { flex: 1; width: 100%; aspect-ratio: auto; min-height: 320px; }
+}
+/* the timeline is a short list: from 1200px it takes the narrow side (5 of 12) and the picture the wide one, so the
+   text column is no wider than its longest line needs; between 900 and 1200px the two halves are even */
+@media (min-width: 1200px) { .about-story-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+/* tablets: the timeline keeps its picture beside it (stacked, the picture was a 705 by 530px block, half a screen of
+   decoration under a short list); the text side is wide enough for the longest entry on one line */
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .about-story-split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+}
+/* large monitors: three columns (heading, timeline, picture), so the band is used edge to edge and the picture keeps
+   a shape close to square instead of stretching into a wide strip. The text wrapper is unboxed for this. The heading
+   column is as wide as the heading needs for two lines (11em of its own size) and the timeline column as wide as its
+   longest entry, so neither wraps early; the picture takes the rest. */
+@media (min-width: 1600px) {
+  .about-story-split { grid-template-columns: auto minmax(max-content, 1fr) minmax(0, 1.4fr); }
+  .about-story-split > .about-story-text { display: contents; }
+  .about-story-text > .section-head { margin-block-end: 0; }
+  .about-story-text > .section-head h2 { max-inline-size: 11em; }
+  .about-story-text > .about-timeline { margin-block-start: 0; max-inline-size: 36rem; }
+}
+
+/* ---------------------------------------------------------------- leadership cards with avatar stacks */
+/* The card is a size container: avatars sit above the text (centred) until the card itself is wide enough for a row.
+   Judged on the card, not the viewport, because the two cards share a row of the page at 740 to 1000px. */
+.about-people-card { container-type: inline-size; justify-content: flex-start; }
+.about-people-card-in { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); text-align: center; }
+.about-people-card-in .card-link { align-self: auto; }
+.about-avatars { display: flex; flex: none; padding-inline-start: 14px; }
+.about-avatar { display: grid; place-items: center; flex: none; width: 56px; height: 56px; margin-inline-start: -14px; border: 3px solid var(--white); border-radius: 50%; background: var(--lavender); font-size: var(--fs-sm); font-weight: 800; color: var(--purple); object-fit: cover; }
+.about-avatar:nth-child(3n + 2) { background: var(--gold-tint); }
+.about-avatar:nth-child(3n + 3) { background: var(--green-tint); }
+.about-avatar--empty { background: var(--lavender); }
+/* the avatars rise one after another when their card is under the pointer or holds the focus */
+.about-avatar { transition: transform var(--dur) var(--ease-spring); }
+.about-avatar:nth-child(2) { transition-delay: 40ms; }
+.about-avatar:nth-child(3) { transition-delay: 80ms; }
+.about-avatar:nth-child(4) { transition-delay: 120ms; }
+.about-avatar:nth-child(5) { transition-delay: 160ms; }
+.about-people-card:hover .about-avatar, .about-people-card:focus-within .about-avatar { transform: translateY(-5px); }
+.about-people-card-body { display: flex; flex-direction: column; align-items: inherit; min-width: 0; flex: 1; align-self: stretch; }
+.about-people-card-body .card-link { margin-block-start: auto; align-self: auto; }
+.about-people-card-body > :last-child { margin-block-end: 0; }
+/* line-height 0: the larger figure must not make its line taller, or the text of the two cards sits on different lines */
+.about-count { font-size: var(--fs-h3); font-weight: 800; line-height: 0; color: var(--purple); }
+/* These follow the base rules above so they win. From 640px of card width the avatars sit beside the text and the pair
+   is centred in the card (no half-empty card); from 880px the card reads edge to edge, with the link at the far end
+   on the centre line. Below 640px the avatars sit above the centred text. */
+@container (min-width: 640px) {
+  .about-people-card-in { flex-direction: row; align-items: center; justify-content: center; gap: var(--space-5); text-align: start; }
+  .about-people-card-in .about-people-card-body { flex: 0 1 auto; align-self: center; align-items: flex-start; }
+  .about-people-card-in .about-people-card-body .card-link { margin-block-start: 0; }
+}
+@container (min-width: 880px) {
+  .about-people-card-in { justify-content: flex-start; }
+  .about-people-card-in .about-people-card-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-5); align-items: center; }
+  .about-people-card-in .about-people-card-body > :not(.card-link) { grid-column: 1; }
+  .about-people-card-in .about-people-card-body > .card-link { grid-column: 2; grid-row: 1 / span 2; padding-block-start: 0; white-space: nowrap; }
+}
+
+/* ---------------------------------------------------------------- leadership cards, give or partner */
+/* fluid tiles: two leadership cards side by side once each has a 30ch text column; the give tiles are a centered row
+   of up to three, each 22ch of text or wider */
+.about-people-cards { --tile-text: 30ch; }
+.about-give-grid { --tile-text: 22ch; --tile-max-cols: 3; }
+.about-give-tile { align-items: center; text-align: center; }
+.about-give-tile .card-link { margin-block-start: auto; align-self: center; justify-content: center; }
+
+/* ---------------------------------------------------------------- policies and filings */
+.about-docs { margin: 0; padding: 0; list-style: none; }
+.about-doc { display: flex; align-items: center; gap: var(--space-4); min-height: 64px; padding: var(--space-2) var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--white); color: var(--ink); text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur) var(--ease-out); }
+.about-doc:hover { background: var(--lavender); border-color: var(--line-strong); transform: translateX(3px); }
+.about-doc .doc-badge { flex: none; }
+.about-doc-title { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.about-doc-meta { margin-inline-start: auto; font-size: var(--fs-xs); font-style: italic; color: var(--slate); white-space: nowrap; }
+.about-docs-empty { justify-content: center; text-align: center; }
+.about-docs-empty .empty-title { margin: 0; }
+/* a fluid tile row (class "accordion-group grid"): the two commitments sit side by side once each has room for 44ch of
+   text inside its box, and stack in a narrower container; an open one never stretches its neighbor */
+.about-commitments { --tile-text: 44ch; --tile-chrome: calc(2 * var(--space-4) + 2px); --tile-max-cols: 2; row-gap: var(--space-2); align-items: start; margin-block-start: var(--space-6); }
+.about-docs + .about-commitments, .about-docs-empty + .about-commitments { margin-block-start: var(--space-5); }
+.about-commitments > .accordion + .accordion { margin-top: 0; }
+.about-rules.steps { gap: var(--space-4); margin: var(--space-4) 0 0; }
+.about-rules.steps > li { min-height: 0; padding-inline-start: 44px; }
+.about-rules.steps > li::before { font-size: var(--fs-h3); }
+.about-rules.steps > li > h3 { margin-block-end: 0.1em; }
+
+/* ---------------------------------------------------------------- people (Board and Interns) */
+.about-leads { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--grid-gap); margin-block-end: var(--space-6); }
+.about-leads:last-child { margin-block-end: 0; }
+.about-person-body { display: flex; flex-direction: column; align-items: center; flex: 1; width: 100%; min-width: 0; }
+.about-person .person-name { text-align: center; }
+.about-person .person-role { text-align: center; }
+.about-bio { align-self: stretch; margin-block-end: var(--space-2); }
+.about-bio > summary { display: inline-flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 44px; justify-content: center; font-size: var(--fs-sm); font-weight: 600; color: var(--link); cursor: pointer; list-style: none; }
+.about-bio > summary::-webkit-details-marker { display: none; }
+.about-bio > summary::after { content: ""; flex: none; width: 1.1em; height: 1.1em; background: currentColor; -webkit-mask: var(--icon-chevron) center / contain no-repeat; mask: var(--icon-chevron) center / contain no-repeat; transition: transform var(--dur) var(--ease-out); }
+.about-bio[open] > summary::after { transform: rotate(180deg); }
+.about-bio > summary:hover { color: var(--purple); }
+.about-bio .person-bio { margin: var(--space-2) 0 0; text-align: start; }
+/* a lead's card is as wide as its bio needs to read well (76ch, so it follows the font), never a fixed pixel width */
+.about-person--lead { width: min(100%, 76ch); }
+@media (min-width: 640px) {
+  .about-person--lead { flex-direction: row; align-items: center; gap: var(--space-6); text-align: start; }
+  .about-person--lead .headshot { width: clamp(132px, 12vw, 200px); height: clamp(132px, 12vw, 200px); margin-block-end: 0; }
+  .about-person--lead .about-person-body { align-items: flex-start; }
+  .about-person--lead .person-name, .about-person--lead .person-role { text-align: start; }
+  .about-person--lead .person-name { font-size: var(--fs-h3); }
+  .about-person--lead .about-bio > summary { justify-content: flex-start; width: auto; }
+}
+/* fluid tiles: a director or intern card holds a name, a role and a "Read bio" toggle (the bio opens as a sheet below
+   the card), so 24ch of text is enough for the longest name on one line. At 26ch three intern cards missed one row of
+   a 960px window by 8px and sat two plus one full-width card */
+.about-people { --tile-text: 24ch; margin: 0; }
+@media (min-width: 640px) {
+  /* A row of cards never changes when a bio opens. Closed, the cards of a row are equal height and every "Read bio"
+     toggle sits on the bottom edge (so toggles line up whatever the length of a name or a role). Open, the card grows
+     downward as a sheet laid over what is below it: the bio is out of the flow, so no neighbour moves, shrinks or
+     stretches. One bio is open at a time (the details share a name). Leads and phones keep the bio in the flow. */
+  .about-people .about-bio { margin-block: auto 0; }
+  .about-people .about-person:has(.about-bio[open]) { z-index: 3; border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: var(--shadow-2); }
+  .about-people .about-bio[open] .person-bio { position: absolute; inset-block-start: 100%; inset-inline-start: -1px; inline-size: calc(100% + 2px); max-inline-size: none; box-sizing: border-box; z-index: 1; margin: 0; padding: var(--space-3) var(--pad-card) var(--pad-card); border: 1px solid var(--hairline); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--white); box-shadow: var(--shadow-2); clip-path: inset(0 -40px -40px -40px); animation: about-bio-in var(--dur) var(--ease-out); }
+}
+/* the roster band sits above the band after it, so a bio that opens on the last row is never covered */
+.about-roster { z-index: 1; }
+/* the address sits with the name and role; the bio toggle is the last thing in the card */
+.about-person .person-contact { margin-block-start: 0; }
+@keyframes about-bio-in { from { opacity: 0; transform: translateY(calc(-1 * var(--space-2))); } }
+@media (prefers-reduced-motion: reduce) { .about-people .about-bio[open] .person-bio { animation: none; } }
+@media (max-width: 639.98px) {
+  /* phones, up to the width where two columns of cards fit beside a scrollbar: a compact row per person (photo left)
+     so seven directors are not five screens of identical cards */
+  .about-people, .about-leads { gap: var(--space-3); }
+  .about-leads { margin-block-end: var(--space-3); }
+  .about-person, .about-person--lead { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; column-gap: var(--space-4); width: 100%; padding: var(--space-4); text-align: start; }
+  .about-person .headshot, .about-person--lead .headshot { width: 72px; height: 72px; margin: 0; border-width: 3px; font-size: var(--fs-h4); }
+  .about-person-body, .about-person--lead .about-person-body { align-items: flex-start; }
+  .about-person .person-name, .about-person .person-role { text-align: start; }
+  .about-person .person-role { margin-block-end: 0.2em; }
+  .about-bio > summary, .about-person--lead .about-bio > summary { justify-content: flex-start; width: auto; }
+  .about-bio { margin-block-end: 0; }
+  /* a card with no bio is only a name and a role: they sit on the photo's centre line instead of leaving a gap under them */
+  .about-person:not(:has(.about-bio)) { align-items: center; }
+  /* an open bio runs under the photo instead of staying in the narrow text column; the toggle keeps its place beside the name */
+  .about-person .about-bio .person-bio { margin-inline-start: calc(-72px - var(--space-4)); }
+  /* the shared .person-bio is width: 100% with a 60ch cap; here the negative margin must widen the box to the card */
+  .about-person .about-bio .person-bio { width: auto; max-width: none; }
+}
+.about-empty { display: grid; justify-items: center; gap: var(--space-5); text-align: center; }
+.about-empty-art { display: block; width: min(100%, 240px); height: auto; }
+.about-empty .empty { justify-content: center; text-align: center; max-width: 68ch; }
+.about-empty .empty-title { margin: 0; font-weight: 700; }
+
+/* ---------------------------------------------------------------- interns: perks beside a picture */
+.about-roster-note { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--fs-sm); font-weight: 600; color: var(--purple); }
+.about-perks .about-note { align-items: flex-start; justify-content: flex-start; text-align: start; }
+.about-perks .about-note .icon { margin-block-start: 0.15em; }
+@media (max-width: 899.98px) {
+  .about-perks-art { display: grid; place-items: center; }
+  .about-perks-art > .media-frame { width: min(100%, 260px); }
+}
+/* the perks sit in the text column beside the picture. A perk is one sentence of about 38ch, so the cards go two
+   across (four make 2 x 2, never three and one) only where each has that line whole; in a narrower column they are
+   one per row, icon beside the text (the container rule at the end of this file), which also keeps the column short
+   enough for the picture beside it to stay near its own shape */
+.about-perks .about-icon-cards { --tile-text: 38ch; --tile-max-cols: 2; }
+
+/* ---------------------------------------------------------------- closing bands */
+.about-close-art { display: grid; place-items: center; }
+.about-close-img { display: block; width: min(100%, 400px); height: auto; }
+@media (max-width: 899.98px) {
+  /* stacked: the picture is centred, so the heading, the text and the buttons are centred with it (one block, not two) */
+  .about-close-img { width: min(100%, 220px); }
+  .about-close-split > div { text-align: center; }
+  .about-close-split h2.rule::after { left: 50%; margin-inline-start: -1.2em; }
+  .about-close-split .lead { margin-inline: auto; }
+  .about-close-split .btn-row { justify-content: center; }
+}
+@media (max-width: 479.98px) {
+  /* stacked buttons share one width instead of ending on a ragged edge */
+  .about-close .btn-row .btn, .about-apply-actions .btn { flex: 1 1 100%; }
+}
+.about-apply-inner { text-align: center; }
+/* the round plate above the heading tilts when the band is under the pointer, as an icon tile does inside a card */
+.about-apply-icon { margin-block-end: var(--space-4); }
+.about-apply:hover .about-apply-icon { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+.about-apply-inner h2.rule::after { left: 50%; margin-inline-start: -1.2em; }
+/* about 48 characters a line: two balanced lines at every width instead of one line of 100 characters on a laptop */
+.about-apply-inner .lead { max-inline-size: 48ch; margin-inline: auto; text-wrap: balance; }
+.about-close .lead { text-wrap: balance; }
+.about-apply-actions { justify-content: center; }
+.about-note { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin: var(--space-5) 0 0; text-align: center; }
+
+/* one card per row: icon beside the text, so a few cards do not stack into a tall column of centered cards. The row
+   itself is the container, never the viewport: the layout holds for as long as the row is narrower than two cards
+   and their gap, 2 x (the family's --tile-text + 2 x --pad-card) + --grid-gap (the two tokens are written out because
+   a container query cannot read a custom property; tests/test_about_visual_pass.py holds them equal to styles.css).
+   So a phone, a small tablet, the text column beside the Interns picture, a narrow window, and a zoomed page all get
+   it. In the narrowest rows (under 21.75rem) the icon goes back above the title so the text keeps the full card width */
+.about-icon-cards { container: about-cards / inline-size; }
+.about-perks .about-icon-cards { container-name: about-perks; }
+.about-give-grid { container: about-give / inline-size; }
+@container about-cards (min-width: 21.75rem) and (max-width: calc(60ch + 4 * clamp(18px, 1.7vw, 30px) + clamp(14px, 1.6vw, 28px) - 0.02px)) {
+  .about-give-tile .about-icon, .about-icon-card .about-icon { width: 44px; height: 44px; }
+  .about-give-tile, .about-icon-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-4); row-gap: 2px; text-align: start; }
+  .about-give-tile .about-icon, .about-icon-card .about-icon { grid-row: 1 / span 3; margin: 0; }
+  .about-give-tile .card-title, .about-icon-card .card-title { margin: 0; text-align: start; }
+  .about-give-tile p, .about-icon-card > p { margin: 0; text-align: start; }
+  .about-give-tile .card-link, .about-icon-card .card-link { margin-block-start: var(--space-2); align-self: start; justify-self: start; justify-content: flex-start; }
+}
+@container about-perks (min-width: 21.75rem) and (max-width: calc(76ch + 4 * clamp(18px, 1.7vw, 30px) + clamp(14px, 1.6vw, 28px) - 0.02px)) {
+  .about-give-tile .about-icon, .about-icon-card .about-icon { width: 44px; height: 44px; }
+  .about-give-tile, .about-icon-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-4); row-gap: 2px; text-align: start; }
+  .about-give-tile .about-icon, .about-icon-card .about-icon { grid-row: 1 / span 3; margin: 0; }
+  .about-give-tile .card-title, .about-icon-card .card-title { margin: 0; text-align: start; }
+  .about-give-tile p, .about-icon-card > p { margin: 0; text-align: start; }
+  .about-give-tile .card-link, .about-icon-card .card-link { margin-block-start: var(--space-2); align-self: start; justify-self: start; justify-content: flex-start; }
+}
+@container about-give (min-width: 21.75rem) and (max-width: calc(44ch + 4 * clamp(18px, 1.7vw, 30px) + clamp(14px, 1.6vw, 28px) - 0.02px)) {
+  .about-give-tile .about-icon, .about-icon-card .about-icon { width: 44px; height: 44px; }
+  .about-give-tile, .about-icon-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-4); row-gap: 2px; text-align: start; }
+  .about-give-tile .about-icon, .about-icon-card .about-icon { grid-row: 1 / span 3; margin: 0; }
+  .about-give-tile .card-title, .about-icon-card .card-title { margin: 0; text-align: start; }
+  .about-give-tile p, .about-icon-card > p { margin: 0; text-align: start; }
+  .about-give-tile .card-link, .about-icon-card .card-link { margin-block-start: var(--space-2); align-self: start; justify-self: start; justify-content: flex-start; }
+}
+@media (max-width: 599.98px) { .about-empty-art { width: min(100%, 150px); } }
+
+/* ---------------------------------------------------------------- nonprofit facts and the policies list (#facts, #policy-list) */
+.about-records { align-items: start; margin-block-end: var(--space-6); }
+.about-facts-card .card-title { margin-block-end: var(--space-3); }
+.about-legal { margin: 0; }
+.about-legal dd { font-weight: 600; overflow-wrap: anywhere; }
+.about-verify-block { margin-block-end: var(--space-6); text-align: center; }
+/* the three sub-headings of this band (facts, policies, status checks) share the card-title role; only the status
+   heading is centred, because its tiles are */
+.about-verify-title { margin: 0 0 var(--space-4); }
+/* fluid tiles: a status tile promises 24ch of text (the longest agency name on one line) beside its external-link
+   mark, so the four sit in one row where the container has room, two by two in a narrower one, and one per row on a
+   phone. No breakpoint sets the count */
+.about-verify { --tile-text: 24ch; --tile-chrome: calc(2 * clamp(14px, 1.1vw, 20px) + 18px + var(--space-2)); --tile-max-cols: 4; margin: 0; padding: 0; list-style: none; }
+/* each tile is a shared .card whose agency name is its .card-link: the whole tile is the hit area and it lifts,
+   shows the accent bar and takes the focus ring like every other card on the page. The status chip sits on the bottom
+   edge, so the chips of a row share a line even when one agency name wraps. */
+.about-verify-tile { align-items: center; justify-content: flex-start; gap: var(--space-2); margin: 0; text-align: center; }
+.about-verify-link.card-link { display: inline-flex; align-items: flex-start; align-self: center; gap: var(--space-2); min-height: 0; margin-block-start: 0; padding-block: var(--space-2); font-weight: 700; color: var(--purple); text-decoration: none; }
+/* the external-link mark: after the name in the source (it carries the words "external site" for screen readers),
+   before it on screen */
+.about-verify-ext { order: -1; display: inline-flex; flex: none; margin-block-start: 0.2em; color: var(--green); }
+.about-verify-tile:hover .about-verify-agency, .about-verify-link:focus-visible .about-verify-agency { text-decoration: underline; }
+.about-verify-tile .chip { margin-block-start: auto; }
+.about-verify-asof { margin: var(--space-3) 0 0; }
+.about-policy-title { margin-block-end: var(--space-3); }
+.about-policy-col { container-type: inline-size; }
+.about-policy-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.about-policy { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; padding: var(--space-2) var(--space-3); border-block-end: 1px solid var(--hairline); border-radius: var(--radius) var(--radius) 0 0; transition: background-color var(--dur-fast) var(--ease-out); }
+.about-policy::before { content: none; }
+/* a row whose name is a link is one hit area: the link covers the row, the row tints and its icon tilts */
+.about-policy-name a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.about-policy:has(a):hover { background-color: var(--lavender); }
+.about-policy:has(a):hover .icon-tile { transform: translateY(-2px) rotate(-4deg) scale(1.06); background-color: var(--white); }
+.about-policy-name { flex: 1 1 180px; min-width: 0; font-weight: 700; }
+.about-policy .chip { margin-inline-start: auto; }
+@media (max-width: 479.98px) { .about-policy .chip { margin-inline-start: calc(36px + var(--space-3)); } }
+.about-filings-text { margin: 0 0 var(--space-3); font-weight: 600; }
+.about-policy-drafts { margin-block-start: var(--space-6); }
+.about-policy-group { margin: 0 0 var(--space-5); }
+/* The draft list is sized from its own column, not from the viewport: one column in a narrow one, two from 30rem,
+   three from 56rem and never four (six names in four columns left two empty slots and wrapped the longest names). In
+   the narrowest two-column case every policy name steps down one size so the longest stays on one line. */
+.about-policy-list--drafts { grid-template-columns: minmax(0, 1fr); column-gap: var(--space-4); }
+@container (min-width: 30rem) { .about-policy-list--drafts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 30rem) and (max-width: 35.99rem) {
+  .about-policy-list--drafts .about-policy { padding-inline: var(--space-2); }
+  .about-policy-list--drafts .about-policy-name { flex-basis: 150px; }
+  .about-policy-name { font-size: var(--fs-sm); }   /* every name in the column, so the dated row and the drafts match */
+}
+@container (min-width: 56rem) { .about-policy-list--drafts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 599.98px) {
+  /* phones (the row is one tile wide here): name at the start and its status at the end */
+  .about-verify-tile { flex-direction: row; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-3); text-align: start; }
+  .about-verify-link.card-link { align-self: center; }
+  .about-verify-tile .chip { flex: none; margin-block-start: 0; }
+}
+
+/* ---------------------------------------------------------------- motion: idle ring, and what stops under reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .about-plate-icon::after { animation: about-pin-ring 3.2s var(--ease-out) infinite; }
+  /* story timeline: the scroll reveal (main.js) brings in the text column as one block, so its entries would arrive
+     all at once. While the column settles in, the rail draws from the top and the entries step in one after another,
+     oldest first. Keyframes that run only while main.js marks the column as arriving: a jump down the page (which
+     shows the column at once) shows the entries at once too, and every entry has landed (240ms + 500ms) before the
+     state is cleared at 760ms. Opacity and transform only; nothing here ever hides anything by itself, so the page
+     reads the same with JavaScript off or under reduced motion. On the widest screens the column is unboxed
+     (display: contents) and main.js reveals each entry itself */
+  .js .about-story-text[data-reveal-state="in"] .timeline-item { animation: about-entry-in 500ms var(--ease-out) backwards; }
+  .js .about-story-text[data-reveal-state="in"] .timeline-item:nth-child(2) { animation-delay: 60ms; }
+  .js .about-story-text[data-reveal-state="in"] .timeline-item:nth-child(3) { animation-delay: 120ms; }
+  .js .about-story-text[data-reveal-state="in"] .timeline-item:nth-child(4) { animation-delay: 180ms; }
+  .js .about-story-text[data-reveal-state="in"] .timeline-item:nth-child(n + 5) { animation-delay: 240ms; }
+  .js .about-story-text[data-reveal-state="in"] .about-timeline::before { transform-origin: top; animation: about-rail-in 700ms var(--ease-out) backwards; }
+  @keyframes about-entry-in { from { opacity: 0; transform: translateX(-14px); } }
+  @keyframes about-rail-in { from { transform: scaleY(0); } }
+  /* intern perks: the same for the cards in the text column beside the picture, when that column starts below the
+     fold (a roster above it). The cards keep their shared hover transition; every card has landed (180ms + 520ms)
+     before the state is cleared */
+  .js .about-perks [data-reveal-state="in"] .about-icon-card { animation: about-card-in 520ms var(--ease-out) backwards; }
+  .js .about-perks [data-reveal-state="in"] .about-icon-card:nth-child(2) { animation-delay: 60ms; }
+  .js .about-perks [data-reveal-state="in"] .about-icon-card:nth-child(3) { animation-delay: 120ms; }
+  .js .about-perks [data-reveal-state="in"] .about-icon-card:nth-child(n + 4) { animation-delay: 180ms; }
+  @keyframes about-card-in { from { opacity: 0; transform: translateY(14px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-plate-icon::after { animation: none; }
+  .card:hover > .about-icon, .about-stats > .stat:hover, .about-plate:hover .about-plate-bg, .about-people-card:hover .about-avatar, .about-people-card:focus-within .about-avatar, .about-policy:has(a):hover .icon-tile, .about-doc:hover, .about-apply:hover .about-apply-icon { transform: none !important; }
+}

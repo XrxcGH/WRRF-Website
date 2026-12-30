@@ -1,0 +1,225 @@
+{% extends "layout.html" %}
+{#- Sponsor WRRF (/contact/sponsor). Every string comes from app/content/sponsor.py; the EIN is the Global block tax_id.
+    Public: the page head with the tax ID card, where a gift goes (icons beside artwork), ways to give, the closing band.
+    Four sections are hidden until ready (sponsor_costs_show, sponsor_commitments_show, sponsor_levels_show,
+    sponsor_why_show, all off): visitors never see them while off; signed-in staff see each one with a preview note.
+    A tile or level row with a feature_key (grants_show for team grants) shows only while that switch is on.
+    Data: sponsors (active sponsor rows). -#}
+{% from "partials/ui.html" import icon, icon_tile, chip, stat, media with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/sponsor.css') }}">{% endblock %}
+
+{% macro preview_note(on) -%}
+{%- if not on %}<p class="staff-hint sponsor-preview">{{ icon('eye-off', 18) }} {{ blocks.sponsor_preview_note }}</p>{% endif %}
+{%- endmacro %}
+
+{% block content %}
+{% set staff = current_user is not none %}
+{% set costs_on = feature_on('sponsor_costs_show') %}
+{% set levels_on = feature_on('sponsor_levels_show') %}
+{% set commitments_on = feature_on('sponsor_commitments_show') %}
+{% set why_on = feature_on('sponsor_why_show') %}
+
+{#- 1. Page head: what the page is for, one action, and the tax ID card -#}
+<section class="page-head band--art band--art-facets band--art-end sponsor-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {%- with crumbs = [(blocks.contact_crumb_home, '/'), (blocks.contact_crumb, '/contact'), (blocks.sponsor_crumb, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks.sponsor_eyebrow %}<p class="eyebrow">{{ blocks.sponsor_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.sponsor_title }}</h1>
+      {%- if blocks.sponsor_summary %}<p class="page-head-summary">{{ blocks.sponsor_summary }}</p>{% endif %}
+      {%- if blocks.sponsor_head_button and blocks.sponsor_head_url|url_ok %}
+      <div class="btn-row"><a class="btn btn--gold btn--arrow" href="{{ blocks.sponsor_head_url|url_ok }}">{{ blocks.sponsor_head_button }}</a></div>
+      {%- endif %}
+    </div>
+    {%- if blocks.tax_id %}
+    <div class="page-head-aside sponsor-head-aside">
+      <div class="card card--glass sponsor-taxcard">
+        {{ icon_tile('shield', 'gold', 'lg', 'icon-tile--plate') }}
+        <p class="sponsor-taxcard-label">{{ blocks.sponsor_taxid_label }}</p>
+        <p class="sponsor-taxcard-number">{{ blocks.tax_id }}</p>
+        {%- if blocks.sponsor_receipt_note %}<p class="sponsor-taxcard-note">{{ blocks.sponsor_receipt_note }}</p>{% endif %}
+        {%- if blocks.sponsor_facts_label and blocks.sponsor_facts_url|url_ok %}
+        <a class="link-arrow sponsor-taxcard-link" href="{{ blocks.sponsor_facts_url|url_ok }}">{{ blocks.sponsor_facts_label }}</a>
+        {%- endif %}
+      </div>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+
+{#- 1b. Where a gift goes: three short labels with icons beside brand artwork (list sponsor_uses). No costs here. While
+    the cost tiles below are published the band steps aside, because they name the same things with their costs. -#}
+{% set uses = lists.sponsor_uses|selectattr('label')|list %}
+{% if uses and not costs_on %}
+<section class="band band--fog sponsor-uses-band" id="uses">
+  <div class="container">
+    {#- the picture and the list sit side by side as one centered pair wherever the row holds both (the row decides by
+        its own width), and the picture sits above the list where it does not; both settle in as they scroll into view -#}
+    <div class="sponsor-uses-row" data-stagger>
+      <div class="sponsor-uses-art">{{ media('sponsor_uses_image', 'card-10', frame='1x1 plate') }}</div>
+      <div class="sponsor-uses-body">
+        {%- if blocks.sponsor_uses_title %}<h2 class="rule">{{ blocks.sponsor_uses_title }}</h2>{% endif %}
+        <ul class="icon-row icon-row--stack sponsor-uses">
+          {%- for u in uses %}
+          <li>{{ icon_tile(u.icon or 'heart', ['gold-tint', 'green-tint', ''][loop.index0 % 3], 'lg') }}<div><strong>{{ u.label }}</strong></div></li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 2. What a gift funds: cost tiles (hidden until the owner approves the ranges). Never volunteer screening: WRRF
+    volunteers complete AB 506 through their robotics program, and WRRF does not cover that cost (owner, 2026-11-11). -#}
+{% set funds = [] %}
+{% for f in lists.sponsor_funds if f.number and (not f.feature_key or feature_on(f.feature_key)) %}{% set _ = funds.append(f) %}{% endfor %}
+{% if funds and (costs_on or staff) %}
+<section class="band band--fog sponsor-funds" id="funds">
+  <div class="container">
+    {{ preview_note(costs_on) }}
+    <header class="section-head section-head--center"><h2>{{ blocks.sponsor_funds_title }}</h2></header>
+    <div class="grid grid--min-sm stats stats--tiles sponsor-funds-grid">
+      {%- for f in funds %}
+      {{ stat(f.number, f.label, f.text, plain=true, asof=(blocks.asof_label ~ ' ' ~ f.as_of) if f.as_of else '') }}
+      {%- endfor %}
+    </div>
+    {%- if blocks.sponsor_funds_note %}<p class="caption sponsor-funds-note">{{ blocks.sponsor_funds_note }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- 3. Ways to give and in-kind help: icon cards -#}
+{% set ways = lists.sponsor_ways|selectattr('title')|list %}
+{% if ways %}
+<section class="band band--white sponsor-ways" id="ways">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <h2>{{ blocks.sponsor_ways_title }}</h2>
+      {%- if blocks.sponsor_ways_lead %}<p class="lead">{{ blocks.sponsor_ways_lead }}</p>{% endif %}
+    </header>
+    <div class="grid sponsor-ways-grid">
+      {%- for w in ways %}
+      <article class="card icon-card card--accent-{{ ['gold', 'green', 'purple'][loop.index0 % 3] }} sponsor-way">
+        {{ icon_tile(w.icon or 'heart', ['gold-tint', 'green-tint', ''][loop.index0 % 3]) }}
+        <h3 class="card-title">{{ w.title }}</h3>
+        {%- if w.text %}<p>{{ w.text }}</p>{% endif %}
+      </article>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 4. What sponsors get, and what they never get (the single source of these commitments). Hidden until the Board
+    adopts the draft Prospectus (sponsor_commitments_show); the printable one-pager follows the same switch. -#}
+{% set gets = lists.sponsor_get|selectattr('text')|list %}
+{% set nevers = lists.sponsor_never|selectattr('text')|list %}
+{% if (gets or nevers) and (commitments_on or staff) %}
+<section class="band band--lavender sponsor-promise" id="promise">
+  <div class="container">
+    {{ preview_note(commitments_on) }}
+    <div class="split split--5-7 split--center">
+      <div class="sponsor-promise-art">{{ media('sponsor_image', 'card-3', 'sponsor-promise-img', frame='1x1 plate') }}</div>
+      <div>
+        <h2 class="rule">{{ blocks.sponsor_promise_title }}</h2>
+        <div class="grid grid--max-2 sponsor-promise-grid">
+          {%- if gets %}
+          <div class="card card--accent-green sponsor-list">
+            <h3 class="card-title">{{ blocks.sponsor_get_title }}</h3>
+            <ul class="sponsor-checks">
+              {%- for g in gets %}<li>{{ icon('check', 20, 'sponsor-check-icon') }}<span>{{ g.text }}</span></li>{% endfor %}
+            </ul>
+          </div>
+          {%- endif %}
+          {%- if nevers %}
+          <div class="card card--accent-purple sponsor-list sponsor-list--never">
+            <h3 class="card-title">{{ blocks.sponsor_never_title }}</h3>
+            <ul class="sponsor-checks">
+              {%- for n in nevers %}<li>{{ icon('close', 20, 'sponsor-never-icon') }}<span>{{ n.text }}</span></li>{% endfor %}
+            </ul>
+          </div>
+          {%- endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 5. Proposed sponsor levels (hidden until a Board resolution) -#}
+{% set levels = [] %}
+{% for lv in lists.sponsor_levels if lv.name and (not lv.feature_key or feature_on(lv.feature_key)) %}{% set _ = levels.append(lv) %}{% endfor %}
+{% if levels and (levels_on or staff) %}
+<section class="band band--white sponsor-levels" id="levels">
+  <div class="container container--narrow">
+    {{ preview_note(levels_on) }}
+    <header class="section-head section-head--center">
+      <h2>{{ blocks.sponsor_levels_title }}</h2>
+      {%- if blocks.sponsor_levels_status %}<p>{{ chip(blocks.sponsor_levels_status, 'soon', true) }}</p>{% endif %}
+    </header>
+    <div class="table-wrap">
+      <table class="table table--zebra sponsor-levels-table" data-stack>
+        <caption class="visually-hidden">{{ blocks.sponsor_levels_title }}</caption>
+        <thead><tr>
+          <th scope="col">{{ blocks.sponsor_levels_col_name }}</th>
+          <th scope="col">{{ blocks.sponsor_levels_col_amount }}</th>
+          <th scope="col">{{ blocks.sponsor_levels_col_benefits }}</th>
+        </tr></thead>
+        <tbody>
+          {%- for lv in levels %}
+          <tr>
+            <th scope="row" data-label="{{ blocks.sponsor_levels_col_name }}">{{ lv.name }}</th>
+            <td data-label="{{ blocks.sponsor_levels_col_amount }}" class="sponsor-levels-amount">{{ lv.amount }}</td>
+            <td data-label="{{ blocks.sponsor_levels_col_benefits }}">{{ lv.benefits }}</td>
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 6. Why robotics: one cited outcome line (hidden: the research verdict corrected it) -#}
+{% if blocks.sponsor_why_text and (why_on or staff) %}
+<section class="band band--night band--facets sponsor-why" id="why">
+  <div class="container container--narrow sponsor-why-inner">
+    {{ preview_note(why_on) }}
+    <blockquote class="pull-quote sponsor-why-quote"><p>{{ blocks.sponsor_why_text|rich }}</p></blockquote>
+    {%- if blocks.sponsor_why_source %}<p class="caption sponsor-why-source">{{ blocks.sponsor_why_source|rich }}</p>{% endif %}
+    {%- if blocks.sponsor_why_url|url_ok and blocks.sponsor_why_link_label %}
+    <a class="link-arrow" href="{{ blocks.sponsor_why_url|url_ok }}" rel="noopener">{{ blocks.sponsor_why_link_label }}</a>
+    {%- endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- 7. Thank-you row: active sponsors from Staff > Sponsors (nothing when there are none) -#}
+{% if sponsors %}
+<section class="band band--fog band--tight sponsor-thanks" id="thanks">
+  <div class="container">
+    <header class="section-head section-head--center"><h2>{{ blocks.sponsor_thanks_title }}</h2></header>
+    <ul class="sponsor-grid">
+      {%- for s in sponsors %}
+      <li>{% if s.url %}<a class="sponsor-logo" href="{{ s.url }}" rel="noopener">{% else %}<span class="sponsor-logo">{% endif %}
+        {%- if s.logo %}<img src="{{ s.logo }}" alt="{{ s.logo_alt or s.name }}" loading="lazy">{% else %}<span>{{ s.name }}</span>{% endif %}
+      {%- if s.url %}</a>{% else %}</span>{% endif %}</li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{#- 8. Closing call to action: the one conversation button -#}
+{% if blocks.sponsor_cta_label and blocks.sponsor_cta_url|url_ok %}
+<section class="band band--purple band--art band--art-network band--art-sides sponsor-cta" id="talk">
+  <div class="container container--narrow sponsor-cta-inner" data-reveal-on-scroll>
+    {{ icon_tile('handshake', 'gold', 'xl', 'icon-tile--round') }}
+    <h2>{{ blocks.sponsor_cta_title }}</h2>
+    {%- if blocks.sponsor_cta_text %}<p class="lead">{{ blocks.sponsor_cta_text }}</p>{% endif %}
+    <div class="btn-row sponsor-cta-actions"><a class="btn btn--gold btn--lg btn--arrow" href="{{ blocks.sponsor_cta_url|url_ok }}">{{ blocks.sponsor_cta_label }}</a></div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

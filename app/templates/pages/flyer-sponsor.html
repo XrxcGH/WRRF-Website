@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+{#- Printable sponsor one-pager (/sponsor/one-pager), hidden until `flyer_open` is on (app/routes/collateral.py).
+    Context: sheet {stats (Home number tiles), ways, promises, limits (Sponsor WRRF lists), code {svg, display} or None}.
+    Text comes from the Sponsor WRRF page (app/content/sponsor.py), the mission line (About), the tax ID (Global) and
+    the few paper-only blocks in app/content/collateral.py. No sponsor levels, gift costs or revenue figures (Board
+    decision pending). Styles: css/pages/collateral.css. -#}
+{% from "partials/ui.html" import icon, icon_tile with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/collateral.css') }}">{% endblock %}
+
+{% block content %}
+{% include "partials/preview-notice.html" %}
+<section class="band band--fog sheet-band">
+  <div class="container">
+    <div class="sheet-tools">
+      <div class="sheet-tools-row">
+        <p class="sheet-tools-help">{{ icon('info', 18) }} <span>{{ blocks.collateral_print_help }}</span></p>
+      </div>
+    </div>
+
+    <article class="sheet sheet--full sheet--sponsor">
+      <header class="sheet-head">
+        <img class="sheet-logo" src="{{ asset('img/WRRF-Logo-Horizontal-Color.svg') }}" alt="{{ blocks.layout_logo_alt }}" width="200" height="101">
+        {%- if blocks.sponsor_eyebrow %}<p class="sheet-eyebrow">{{ blocks.sponsor_eyebrow }}</p>{% endif %}
+        <h1 class="sheet-title">{{ blocks.sponsor_title }}</h1>
+        {%- if blocks.sponsor_summary %}<p class="sheet-lead">{{ blocks.sponsor_summary }}</p>{% endif %}
+        {%- set sheet_uses = (lists.sponsor_uses or [])|selectattr('label')|list %}
+        {%- if sheet_uses %}<p class="sheet-lead">{% for u in sheet_uses %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      </header>
+
+      {%- if blocks.onepager_show_stats == 'on' and sheet.stats %}
+      <section class="sheet-section">
+        <h2 class="sheet-h2">{{ blocks.onepager_stats_title }}</h2>
+        {%- if blocks.onepager_show_mission == 'on' and blocks.about_mission %}<p class="sheet-mission">{{ blocks.about_mission }}</p>{% endif %}
+        <ul class="sheet-stats grid">
+          {%- for s in sheet.stats %}
+          <li><span class="sheet-stat-number">{{ s.number }}</span><span class="sheet-stat-label">{{ s.label }}</span>{% if s.note %}<span class="sheet-stat-note">{{ s.note }}</span>{% endif %}</li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endif %}
+
+      <div class="sheet-split">
+        {%- if sheet.ways %}
+        <section class="sheet-section sheet-ways">
+          <h2 class="sheet-h2">{{ blocks.sponsor_ways_title }}</h2>
+          <ul class="grid">
+            {%- for w in sheet.ways %}
+            <li>{{ icon_tile(w.icon or 'heart', 'outline', 'sm') }}<span><strong>{{ w.title }}</strong>{% if w.text %}<span class="sheet-way-text">{{ w.text }}</span>{% endif %}</span></li>
+            {%- endfor %}
+          </ul>
+        </section>
+        {%- endif %}
+        {%- if sheet.promises or sheet.limits %}
+        <section class="sheet-section sheet-promise">
+          {%- if sheet.promises %}
+          <h2 class="sheet-h2">{{ blocks.sponsor_get_title }}</h2>
+          <ul class="sheet-checks">
+            {%- for r in sheet.promises %}<li>{{ icon('check', 16) }}<span>{{ r.text }}</span></li>{% endfor %}
+          </ul>
+          {%- endif %}
+          {%- if sheet.limits %}
+          <h2 class="sheet-h2">{{ blocks.sponsor_never_title }}</h2>
+          <ul class="sheet-checks sheet-checks--never">
+            {%- for r in sheet.limits %}<li>{{ icon('close', 16) }}<span>{{ r.text }}</span></li>{% endfor %}
+          </ul>
+          {%- endif %}
+        </section>
+        {%- endif %}
+      </div>
+      {#- the tax note runs the full sheet width under the lists, so it never leaves a narrow column half empty -#}
+      {%- if blocks.tax_id %}<p class="sheet-note">{{ icon('document', 18) }} <span>{{ blocks.sponsor_taxid_label }}: {{ blocks.tax_id }}{% if blocks.sponsor_receipt_note %}. {{ blocks.sponsor_receipt_note }}{% endif %}</span></p>{% endif %}
+
+      <footer class="sheet-foot">
+        {%- if sheet.code %}
+        <div class="sheet-qr">{{ sheet.code.svg }}</div>
+        <div class="sheet-scan">
+          <p class="sheet-scan-text">{{ icon('arrow-right', 18, 'icon--flip') }} {{ blocks.onepager_scan_text }}</p>
+          <p class="sheet-url">{{ sheet.code.display }}</p>
+        </div>
+        {%- endif %}
+        <p class="sheet-org">{{ site.name }}</p>
+      </footer>
+    </article>
+  </div>
+</section>
+{% endblock %}

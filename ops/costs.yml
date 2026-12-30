@@ -1,0 +1,36 @@
+# WRRF website running costs: a ledger the website owner keeps current.
+#
+# All rights reserved, Western Region Robotics Forum.
+#
+# EMPTY ON PURPOSE. Add a row only for a cost WRRF has actually committed to (a Board-approved host, a domain
+# renewal, an email service), copied from the vendor's own pricing page or invoice on the day you checked it.
+# Never estimate, never copy a price from a comparison article, never carry over another organization's numbers.
+# The Board brief "Website Hosting Options" (06 Technology / 03 Website) holds the options under consideration;
+# this file records only what WRRF pays once a decision is made.
+#
+# Keep account numbers, sign-in emails, card details and billing contacts OUT of this file (the password manager
+# and the Workspace Admin Registry hold those). Prices change: re-check every row at the June annual review and
+# update verified_on.
+#
+# Fields of each row:
+#   name         what the cost is for, for example "Web hosting" or "wrrf.org domain renewal"
+#   vendor       the company billed
+#   amount_usd   the amount per period, a number in US dollars (0 for a free plan WRRF relies on)
+#   period       month | year | one-time
+#   source_url   the vendor's pricing page or the invoice location in Drive (no account identifiers)
+#   verified_on  the date you checked the price, YYYY-MM-DD
+#   volatile     true when the bill varies with usage (metered hosting, email volume), else false
+#   note         anything a successor needs: plan name, what changes the price, who approved it
+#
+# Row shape (copy, uncomment and fill in; all values below are blanks, not prices):
+#
+# - name: ""
+#   vendor: ""
+#   amount_usd:
+#   period: ""
+#   source_url: ""
+#   verified_on: ""
+#   volatile: false
+#   note: ""
+
+costs: []

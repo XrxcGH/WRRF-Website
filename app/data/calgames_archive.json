@@ -1,0 +1,2813 @@
+[
+ {
+  "year": 2026,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2026",
+  "dates_label": "October 16 to 18, 2026",
+  "start": "2026-10-16",
+  "end": "2026-10-18",
+  "venue": "Woodside High School",
+  "address": "199 Churchill Ave",
+  "city": "Woodside",
+  "state": "CA",
+  "game": "REBUILT",
+  "teams": 35,
+  "playoff_format": "Eight four-team alliances, double elimination, then best of three finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "3045",
+    "name": "Gear Gremlins"
+   },
+   {
+    "role": "first pick",
+    "team": "5940",
+    "name": "BREAD"
+   },
+   {
+    "role": "second pick",
+    "team": "4990",
+    "name": "Basement Bots"
+   },
+   {
+    "role": "third pick",
+    "team": "6418",
+    "name": "The Missfits"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "670",
+    "name": "Homestead Robotics"
+   },
+   {
+    "role": "first pick",
+    "team": "841",
+    "name": "The BioMechs"
+   },
+   {
+    "role": "second pick",
+    "team": "100B",
+    "name": "The Wildhats"
+   },
+   {
+    "role": "third pick",
+    "team": "2643",
+    "name": "Dark Matter 2643"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "third place, alliance 4",
+    "team": "6962",
+    "name": "Antares"
+   },
+   {
+    "role": "third place, alliance 4",
+    "team": "115",
+    "name": "MVRT"
+   },
+   {
+    "role": "third place, alliance 4",
+    "team": "6884",
+    "name": "Deep-Space Robotics"
+   },
+   {
+    "role": "third place, alliance 4",
+    "team": "4159",
+    "name": "CardinalBotics"
+   },
+   {
+    "role": "fourth place, alliance 3",
+    "team": "1967",
+    "name": "The Janksters"
+   },
+   {
+    "role": "fourth place, alliance 3",
+    "team": "8033",
+    "name": "Highlander Robotics"
+   },
+   {
+    "role": "fourth place, alliance 3",
+    "team": "751",
+    "name": "barn2robotics"
+   },
+   {
+    "role": "fourth place, alliance 3",
+    "team": "6619",
+    "name": "GravitechX"
+   }
+  ],
+  "awards": [
+   {
+    "award": "Founder's Award",
+    "team": "4904",
+    "name": "Bot-Provoking",
+    "source": "https://www.thebluealliance.com/event/2026cacg"
+   },
+   {
+    "award": "Autonomous Award",
+    "team": "115",
+    "name": "MVRT",
+    "source": "https://www.thebluealliance.com/event/2026cacg"
+   },
+   {
+    "award": "Director's Award",
+    "team": "100",
+    "name": "Woodside High School and Team 100 The Wildhats",
+    "source": "https://www.thebluealliance.com/event/2026cacg"
+   },
+   {
+    "award": "Entrepreneurship Award",
+    "team": "10252",
+    "name": "Mecha Lions",
+    "source": "https://www.thebluealliance.com/event/2026cacg"
+   },
+   {
+    "award": "Imagery Award",
+    "team": "6962",
+    "name": "Antares",
+    "source": "https://www.thebluealliance.com/event/2026cacg"
+   },
+   {
+    "award": "Innovation Award",
+    "team": "6036",
+    "name": "Peninsula Robotics",
+    "source": "https://www.thebluealliance.com/event/2026cacg"
+   },
+   {
+    "award": "Judges' Award",
+    "team": "4159",
+    "name": "CardinalBotics",
+    "source": "https://www.thebluealliance.com/event/2026cacg"
+   },
+   {
+    "award": "System Design Award",
+    "team": "846",
+    "name": "The Funky Monkeys",
+    "source": "https://www.thebluealliance.com/event/2026cacg"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2026cacg"
+  },
+  "wrrf_url": null,
+  "tba_url": "https://www.thebluealliance.com/event/2026cacg",
+  "tba_event_key": "2026cacg",
+  "field_sources": {
+   "dates": [
+    "https://www.thebluealliance.com/event/2026cacg",
+    "http://www.calgames.org/event-information"
+   ],
+   "venue": [
+    "https://www.thebluealliance.com/event/2026cacg",
+    "http://www.calgames.org/event-information"
+   ],
+   "address": [
+    "http://www.calgames.org/event-information",
+    "https://www.thebluealliance.com/event/2026cacg"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2026cacg"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2026cacg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2026cacg"
+   ],
+   "awards": [
+    "https://www.thebluealliance.com/event/2026cacg"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://www.firstinspires.org/about/press-room/first-robotics-competition-launches-2026-season-rebuilt-presented-by-haas",
+    "https://www.chiefdelphi.com/t/calgames-2026-oct-16-18/522436",
+    "WRRF library: CalGames 2026 Event Brief",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "city": [
+    "https://www.thebluealliance.com/event/2026cacg"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2026cacg",
+    "Owner decision, November 11, 2026"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2026cacg"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "100B has no name of its own on TBA; the base name The Wildhats is shown under owner decision 7.",
+   "TBA's 2026 team list gives team 6248 the name Peninsula Robotics, the same as team 6036 (6248 is not in any stored alliance)."
+  ],
+  "notes": "Alliance 1 swept alliance 2 in the finals. The 35 teams include two demo teams.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2025,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2025",
+  "dates_label": "October 3 to 5, 2025",
+  "start": "2025-10-03",
+  "end": "2025-10-05",
+  "venue": "Woodside High School",
+  "address": "199 Churchill Ave",
+  "city": "Woodside",
+  "state": "CA",
+  "game": "REEFSCAPE",
+  "teams": 39,
+  "playoff_format": "Eight-alliance double elimination, then best of three finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "1072",
+    "name": "Harker Robotics"
+   },
+   {
+    "role": "first pick",
+    "team": "841",
+    "name": "The BioMechs"
+   },
+   {
+    "role": "second pick",
+    "team": "2643",
+    "name": "Dark Matter 2643"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "3045",
+    "name": "Gear Gremlins"
+   },
+   {
+    "role": "first pick",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   },
+   {
+    "role": "second pick",
+    "team": "4765",
+    "name": "PWRUP"
+   }
+  ],
+  "semifinalists": [],
+  "awards": [
+   {
+    "award": "Autonomous Award",
+    "team": "1351",
+    "name": "TKO",
+    "source": "https://www.thebluealliance.com/event/2025cacg"
+   },
+   {
+    "award": "Imagery Award",
+    "team": "253",
+    "name": "Boba Bots",
+    "source": "https://www.thebluealliance.com/event/2025cacg"
+   },
+   {
+    "award": "Innovation Award",
+    "team": "4904",
+    "name": "Bot-Provoking",
+    "source": "https://www.thebluealliance.com/event/2025cacg"
+   },
+   {
+    "award": "Judges' Award",
+    "team": "4990",
+    "name": "Basement Bots",
+    "source": "https://www.thebluealliance.com/event/2025cacg"
+   },
+   {
+    "award": "System Design Award",
+    "team": "846",
+    "name": "The Funky Monkeys",
+    "source": "https://www.thebluealliance.com/event/2025cacg"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2025cacg"
+  },
+  "wrrf_url": null,
+  "tba_url": "https://www.thebluealliance.com/event/2025cacg",
+  "tba_event_key": "2025cacg",
+  "field_sources": {
+   "dates": [
+    "https://www.thebluealliance.com/event/2025cacg"
+   ],
+   "venue": [
+    "https://www.thebluealliance.com/event/2025cacg"
+   ],
+   "address": [
+    "https://www.thebluealliance.com/event/2025cacg"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://chiefdelphi.com/t/calgames-2025-save-the-date-oct-3-5/502690",
+    "https://harkeraquila.com/91506/science-and-technology/harker-robotics-dominates-calgames-competition-en-route-to-historic-victory/",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2025cacg"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2025cacg",
+    "https://harkeraquila.com/91506/science-and-technology/harker-robotics-dominates-calgames-competition-en-route-to-historic-victory/"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2025cacg"
+   ],
+   "awards": [
+    "https://www.thebluealliance.com/event/2025cacg"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "No FRC Events link is stored. Owner decision 9 allows one only for an entry verified as CalGames 2025; this pass did not use FRC Events."
+  ],
+  "notes": "Alliance 2 swept alliance 1 in the finals. The 39 teams include two demo teams.",
+  "frc_events_url": "https://frc-events.firstinspires.org/2025/CAWOO"
+ },
+ {
+  "year": 2024,
+  "held": false,
+  "status": "cancelled",
+  "cancelled_reason": "The original venue became unavailable.",
+  "name": "CalGames 2024",
+  "dates_label": "Planned for October 11 to 13, 2024",
+  "start": null,
+  "end": null,
+  "venue": "Pittsburg High School",
+  "address": null,
+  "city": "Pittsburg",
+  "state": "CA",
+  "game": null,
+  "teams": null,
+  "playoff_format": "Not held",
+  "winners": [],
+  "finalists": [],
+  "semifinalists": [],
+  "awards": [],
+  "results_source": null,
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2024",
+  "tba_url": null,
+  "tba_event_key": null,
+  "field_sources": {
+   "status": [
+    "https://wrrf.org/calgames/calgames-2024"
+   ],
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2024"
+   ],
+   "tba_event": [
+    "https://www.thebluealliance.com/events/2024"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2024",
+    "https://form.jotform.com/241359262797165"
+   ],
+   "city": [
+    "https://wrrf.org/calgames/calgames-2022"
+   ],
+   "cancelled_reason": [
+    "https://wrrf.org/calgames/calgames-2024"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "City Pittsburg is carried over from the WRRF 2022 page (same school and host Team 5430); no 2024 source states the city."
+  ],
+  "notes": "Canceled after the original venue became unavailable and no replacement could be found.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2023,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2023",
+  "dates_label": "October 6 to 8, 2023",
+  "start": "2023-10-06",
+  "end": "2023-10-08",
+  "venue": "Woodside High School",
+  "address": "199 Churchill Ave",
+  "city": "Woodside",
+  "state": "CA",
+  "game": "CHARGED UP",
+  "teams": 41,
+  "playoff_format": "Eight-alliance double elimination, then best of three finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "581",
+    "name": "Blazing Bulldogs"
+   },
+   {
+    "role": "first pick",
+    "team": "6036",
+    "name": "Peninsula Robotics"
+   },
+   {
+    "role": "second pick",
+    "team": "4186",
+    "name": "Alameda Aztechs Robotics"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   },
+   {
+    "role": "first pick",
+    "team": "8033",
+    "name": "Highlander Robotics"
+   },
+   {
+    "role": "second pick",
+    "team": "841",
+    "name": "The BioMechs"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "third place, alliance 5",
+    "team": "100",
+    "name": "The Wildhats"
+   },
+   {
+    "role": "third place, alliance 5",
+    "team": "670",
+    "name": "Homestead Robotics"
+   },
+   {
+    "role": "third place, alliance 5",
+    "team": "766",
+    "name": "M-A Bears"
+   },
+   {
+    "role": "fourth place, alliance 2",
+    "team": "8",
+    "name": "Paly Robotics"
+   },
+   {
+    "role": "fourth place, alliance 2",
+    "team": "1868",
+    "name": "Space Cookies"
+   },
+   {
+    "role": "fourth place, alliance 2",
+    "team": "4904",
+    "name": "Bot-Provoking"
+   }
+  ],
+  "awards": [
+   {
+    "award": "Founder's Award",
+    "team": "1868",
+    "name": "Space Cookies",
+    "source": "https://www.thebluealliance.com/event/2023cacg"
+   },
+   {
+    "award": "Autonomous Action Award",
+    "team": "6036",
+    "name": "Peninsula Robotics",
+    "source": "https://www.thebluealliance.com/event/2023cacg"
+   },
+   {
+    "award": "Entrepreneurship Award",
+    "team": "6059",
+    "name": "System Overload Robotics",
+    "source": "https://www.thebluealliance.com/event/2023cacg"
+   },
+   {
+    "award": "Highest Seeded Rookie",
+    "team": "9143",
+    "name": "Armor Robotics",
+    "source": "https://www.thebluealliance.com/event/2023cacg"
+   },
+   {
+    "award": "Imagery Award",
+    "team": "5430",
+    "name": "Pirate Robolution",
+    "source": "https://www.thebluealliance.com/event/2023cacg"
+   },
+   {
+    "award": "Innovation Award",
+    "team": "841",
+    "name": "The BioMechs",
+    "source": "https://www.thebluealliance.com/event/2023cacg"
+   },
+   {
+    "award": "Judge's Award",
+    "team": "670",
+    "name": "Homestead Robotics",
+    "source": "https://www.thebluealliance.com/event/2023cacg"
+   },
+   {
+    "award": "Rookie Inspiration Award",
+    "team": "9400",
+    "name": "BagelBytes",
+    "source": "https://www.thebluealliance.com/event/2023cacg"
+   },
+   {
+    "award": "System Design Award",
+    "team": "3256",
+    "name": "WarriorBorgs",
+    "source": "https://www.thebluealliance.com/event/2023cacg"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2023cacg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2023",
+  "tba_url": "https://www.thebluealliance.com/event/2023cacg",
+  "tba_event_key": "2023cacg",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2023",
+    "https://www.thebluealliance.com/event/2023cacg"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2023",
+    "https://www.thebluealliance.com/event/2023cacg"
+   ],
+   "city": [
+    "https://www.thebluealliance.com/event/2023cacg"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2023cacg",
+    "https://wrrf.org/calgames/calgames-2023"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2023cacg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2023cacg"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2023cacg"
+   ],
+   "awards": [
+    "https://www.thebluealliance.com/event/2023cacg"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://www.flickr.com/photos/chsr/sets/72177720311912851/",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "address": [
+    "https://www.thebluealliance.com/event/2023cacg"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2023cacg"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "Game: only a team photo album states CHARGED UP was played at CalGames 2023; WRRF and Chief Delphi do not name it.",
+   "Team count: TBA 41 (used, owner decision 1); WRRF lists 42.",
+   "Alliance 2 fourth place is read from bracket structure; the extracted bracket had no scores."
+  ],
+  "notes": "Alliance 1 won the first two finals matches. Hosted with Team 100.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2022,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2022",
+  "dates_label": "October 7 to 9, 2022",
+  "start": "2022-10-07",
+  "end": "2022-10-09",
+  "venue": "Pittsburg High School",
+  "address": "1750 Harbor Street",
+  "city": "Pittsburg",
+  "state": "CA",
+  "game": "RAPID REACT",
+  "teams": 35,
+  "playoff_format": "Eight-alliance bracket; quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "670",
+    "name": "Homestead Robotics"
+   },
+   {
+    "role": "first pick",
+    "team": "5419",
+    "name": "Berkelium"
+   },
+   {
+    "role": "second pick",
+    "team": "841",
+    "name": "The BioMechs"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "2813",
+    "name": "Gear Heads"
+   },
+   {
+    "role": "first pick",
+    "team": "8",
+    "name": "Paly Robotics"
+   },
+   {
+    "role": "second pick",
+    "team": "766B",
+    "name": "M-A Bears"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "6036",
+    "name": "Peninsula Robotics"
+   },
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   },
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "2813B",
+    "name": "Gear Heads"
+   },
+   {
+    "role": "semifinalist, alliance 2",
+    "team": "649",
+    "name": "MSET Fish"
+   },
+   {
+    "role": "semifinalist, alliance 2",
+    "team": "9143",
+    "name": "Armor Robotics"
+   },
+   {
+    "role": "semifinalist, alliance 2",
+    "team": "840",
+    "name": "Aragon Robotics Team"
+   },
+   {
+    "role": "semifinalist, alliance 2 substitute in one match",
+    "team": "4186",
+    "name": "Alameda Aztechs Robotics"
+   }
+  ],
+  "awards": [
+   {
+    "award": "Founder's Award",
+    "team": "115",
+    "name": "MVRT",
+    "source": "https://www.thebluealliance.com/event/2022cacg"
+   },
+   {
+    "award": "Autonomous Action Challenge",
+    "team": "649",
+    "name": "MSET Fish",
+    "source": "https://www.thebluealliance.com/event/2022cacg"
+   },
+   {
+    "award": "Entrepreneurship Award",
+    "team": "846",
+    "name": "The Funky Monkeys",
+    "source": "https://www.thebluealliance.com/event/2022cacg"
+   },
+   {
+    "award": "Highest Seeded Rookie",
+    "team": "9143",
+    "name": "Armor Robotics",
+    "source": "https://www.thebluealliance.com/event/2022cacg"
+   },
+   {
+    "award": "Imagery Award",
+    "team": "253",
+    "name": "Boba Bots",
+    "source": "https://www.thebluealliance.com/event/2022cacg"
+   },
+   {
+    "award": "Innovation Award",
+    "team": "4904",
+    "name": "Bot-Provoking",
+    "source": "https://www.thebluealliance.com/event/2022cacg"
+   },
+   {
+    "award": "Judge's Award",
+    "team": "5430",
+    "name": "Pirate Robolution",
+    "source": "https://www.thebluealliance.com/event/2022cacg"
+   },
+   {
+    "award": "System Design Award",
+    "team": "6036",
+    "name": "Peninsula Robotics",
+    "source": "https://www.thebluealliance.com/event/2022cacg"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2022cacg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2022",
+  "tba_url": "https://www.thebluealliance.com/event/2022cacg",
+  "tba_event_key": "2022cacg",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2022",
+    "https://www.thebluealliance.com/event/2022cacg"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2022",
+    "https://www.thebluealliance.com/event/2022cacg"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2022cacg"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2022cacg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2022cacg"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2022cacg"
+   ],
+   "awards": [
+    "https://www.thebluealliance.com/event/2022cacg"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://sites.google.com/view/frc5430robotics/info/first-overview/event-info",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "address": [
+    "https://pittsburgusd.net/documents/Departments/Educational-Services/Educational-Services-Home/SARC-OVERVIEW/22-SARC_Pittsburg-USD_Pittsburg-HS.pdf"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2022cacg",
+    "Owner decision, November 11, 2026"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "Address comes from the school district's report card, not a CalGames, WRRF, or TBA page.",
+   "TBA does not say 766B and 2813B are second robots of 766 and 2813; inferred from the B suffix."
+  ],
+  "notes": "Alliance 3 swept the finals. Hosted with Team 5430.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2021,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2021",
+  "dates_label": "October 1 to 3, 2021",
+  "start": "2021-10-01",
+  "end": "2021-10-03",
+  "venue": "Lynbrook High School",
+  "address": "1280 Johnson Ave",
+  "city": "San Jose",
+  "state": "CA",
+  "game": "INFINITE RECHARGE",
+  "teams": 29,
+  "playoff_format": "Eight-alliance bracket; quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "2135",
+    "name": "Presentation Invasion"
+   },
+   {
+    "role": "first pick",
+    "team": "1868",
+    "name": "Space Cookies"
+   },
+   {
+    "role": "second pick",
+    "team": "840",
+    "name": "Aragon Robotics Team"
+   },
+   {
+    "role": "backup",
+    "team": "6059",
+    "name": "System Overload Robotics"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   },
+   {
+    "role": "first pick",
+    "team": "5026",
+    "name": "Iron Panthers"
+   },
+   {
+    "role": "second pick",
+    "team": "852",
+    "name": "ARC Robotics"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, alliance 5",
+    "team": "841",
+    "name": "The BioMechs"
+   },
+   {
+    "role": "semifinalist, alliance 5",
+    "team": "5419",
+    "name": "Berkelium"
+   },
+   {
+    "role": "semifinalist, alliance 5",
+    "team": "4159",
+    "name": "CardinalBotics"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "2813",
+    "name": "Gear Heads"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "8048",
+    "name": "East Palo Alto ChurroBots"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "6238",
+    "name": "Popcorn Penguins"
+   }
+  ],
+  "awards": [
+   {
+    "award": "Founders Award",
+    "team": "649",
+    "name": "MSET Fish",
+    "source": "https://www.thebluealliance.com/event/2021cacg"
+   },
+   {
+    "award": "Autonomous Action Award",
+    "team": "5940",
+    "name": "BREAD",
+    "source": "https://www.thebluealliance.com/event/2021cacg"
+   },
+   {
+    "award": "Director's Award",
+    "team": "846",
+    "name": "Fremont Union High School District, Lynbrook High School, and Team 846 The Funky Monkeys",
+    "source": "https://www.thebluealliance.com/event/2021cacg"
+   },
+   {
+    "award": "Entrepreneurship Award",
+    "team": "846",
+    "name": "The Funky Monkeys",
+    "source": "https://www.thebluealliance.com/event/2021cacg"
+   },
+   {
+    "award": "Highest Seeded Rookie",
+    "team": "8048",
+    "name": "East Palo Alto ChurroBots",
+    "source": "https://www.thebluealliance.com/event/2021cacg"
+   },
+   {
+    "award": "Imagery Award",
+    "team": "1868",
+    "name": "Space Cookies",
+    "source": "https://www.thebluealliance.com/event/2021cacg"
+   },
+   {
+    "award": "Innovation Award",
+    "team": "1967",
+    "name": "The Janksters",
+    "source": "https://www.thebluealliance.com/event/2021cacg"
+   },
+   {
+    "award": "Judges Award",
+    "team": "2813",
+    "name": "Gear Heads",
+    "source": "https://www.thebluealliance.com/event/2021cacg"
+   },
+   {
+    "award": "System Design Award",
+    "team": "2135",
+    "name": "Presentation Invasion",
+    "source": "https://www.thebluealliance.com/event/2021cacg"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2021cacg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2021",
+  "tba_url": "https://www.thebluealliance.com/event/2021cacg",
+  "tba_event_key": "2021cacg",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2021",
+    "https://www.thebluealliance.com/event/2021cacg"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2021",
+    "https://www.thebluealliance.com/event/2021cacg"
+   ],
+   "address": [
+    "https://wrrf.org/calgames/calgames-2021",
+    "https://www.thebluealliance.com/event/2021cacg"
+   ],
+   "teams": [
+    "https://wrrf.org/calgames/calgames-2021",
+    "https://www.thebluealliance.com/event/2021cacg"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2021cacg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2021cacg"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2021cacg"
+   ],
+   "awards": [
+    "https://www.thebluealliance.com/event/2021cacg",
+    "Owner decision, November 11, 2026"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://www.frc2135.org/about/history.php",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2021cacg"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "Director's Award: TBA's recipient text names the district and school with (846); the team name comes from TBA's team list."
+  ],
+  "notes": "Alliance 1 swept alliance 7 in the finals.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2020,
+  "held": false,
+  "status": "cancelled",
+  "cancelled_reason": "COVID-19",
+  "name": "CalGames 2020",
+  "dates_label": null,
+  "start": null,
+  "end": null,
+  "venue": null,
+  "address": null,
+  "city": null,
+  "state": null,
+  "game": null,
+  "teams": null,
+  "playoff_format": "Not held",
+  "winners": [],
+  "finalists": [],
+  "semifinalists": [],
+  "awards": [],
+  "results_source": null,
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2020",
+  "tba_url": null,
+  "tba_event_key": null,
+  "field_sources": {
+   "status": [
+    "Owner decision, November 11, 2026"
+   ],
+   "cancelled_reason": [
+    "Owner decision, November 11, 2026"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "WRRF's 2020 page announced a remote, no robot format; shown as canceled per owner decision 2."
+  ],
+  "notes": "Canceled due to COVID-19, like the rest of the 2020 FIRST season.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2019,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2019",
+  "dates_label": "October 4 to 6, 2019",
+  "start": "2019-10-04",
+  "end": "2019-10-06",
+  "venue": "Woodside High School",
+  "address": "199 Churchill Ave",
+  "city": "Woodside",
+  "state": "CA",
+  "game": "Destination: Deep Space",
+  "teams": 36,
+  "playoff_format": "Eight alliances of three; quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "114",
+    "name": "Eaglestrike"
+   },
+   {
+    "role": "first pick",
+    "team": "971",
+    "name": "Spartan Robotics"
+   },
+   {
+    "role": "second pick",
+    "team": "6884",
+    "name": "Deep-Space Robotics"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "1868",
+    "name": "Space Cookies"
+   },
+   {
+    "role": "first pick",
+    "team": "649",
+    "name": "MSET Fish"
+   },
+   {
+    "role": "second pick",
+    "team": "4159",
+    "name": "CardinalBotics"
+   },
+   {
+    "role": "substitute in finals match 2",
+    "team": "668",
+    "name": "The Apes of Wrath"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "199",
+    "name": "Deep Blue"
+   },
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   },
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "2643",
+    "name": "Dark Matter 2643"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "8048",
+    "name": "East Palo Alto ChurroBots"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "253",
+    "name": "Boba Bots"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "6418",
+    "name": "The Missfits"
+   }
+  ],
+  "awards": [
+   {
+    "award": "Autonomous Award",
+    "team": "1351",
+    "name": "TKO",
+    "source": "https://www.thebluealliance.com/event/2019cacg"
+   },
+   {
+    "award": "Entrepreneurship Award",
+    "team": "4904",
+    "name": "Bot-Provoking",
+    "source": "https://www.thebluealliance.com/event/2019cacg"
+   },
+   {
+    "award": "Founders Award",
+    "team": "8",
+    "name": "Paly Robotics",
+    "source": "https://www.thebluealliance.com/event/2019cacg"
+   },
+   {
+    "award": "Highest Rookie Seed",
+    "team": "8048",
+    "name": "East Palo Alto ChurroBots",
+    "source": "https://www.thebluealliance.com/event/2019cacg"
+   },
+   {
+    "award": "Imagery Award",
+    "team": "253",
+    "name": "Boba Bots",
+    "source": "https://www.thebluealliance.com/event/2019cacg"
+   },
+   {
+    "award": "Innovation Moonshot Award",
+    "team": "670",
+    "name": "Homestead Robotics",
+    "source": "https://www.thebluealliance.com/event/2019cacg"
+   },
+   {
+    "award": "Judges Award",
+    "team": "6884",
+    "name": "Deep-Space Robotics",
+    "source": "https://www.thebluealliance.com/event/2019cacg"
+   },
+   {
+    "award": "Rookie Inspiration Award",
+    "team": "7777",
+    "name": "Septobots",
+    "source": "https://www.thebluealliance.com/event/2019cacg"
+   },
+   {
+    "award": "System Design Award",
+    "team": "846",
+    "name": "The Funky Monkeys",
+    "source": "https://www.thebluealliance.com/event/2019cacg"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2019cacg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2019",
+  "tba_url": "https://www.thebluealliance.com/event/2019cacg",
+  "tba_event_key": "2019cacg",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2019",
+    "https://www.thebluealliance.com/event/2019cacg"
+   ],
+   "venue": [
+    "https://www.thebluealliance.com/event/2019cacg",
+    "https://wrrf.org/calgames/calgames-2019"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2019cacg"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2019cacg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2019cacg"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2019cacg"
+   ],
+   "awards": [
+    "https://www.thebluealliance.com/event/2019cacg"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://www.chiefdelphi.com/t/calgames-2019/365668",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "address": [
+    "https://www.thebluealliance.com/event/2019cacg"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2019cacg"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "TBA's 2019 Director's Award names an individual, so it is not stored."
+  ],
+  "notes": "Alliance 4 swept alliance 2 in the finals.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2018,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2018",
+  "dates_label": "October 5 to 6, 2018",
+  "start": "2018-10-05",
+  "end": "2018-10-06",
+  "venue": "Woodside High School",
+  "address": "199 Churchill Ave",
+  "city": "Woodside",
+  "state": "CA",
+  "game": "FIRST POWER UP",
+  "teams": 36,
+  "playoff_format": "Eight alliances of three; quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   },
+   {
+    "role": "first pick",
+    "team": "1868",
+    "name": "Space Cookies"
+   },
+   {
+    "role": "second pick",
+    "team": "972",
+    "name": "Iron Claw"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "114",
+    "name": "Eaglestrike"
+   },
+   {
+    "role": "first pick",
+    "team": "2854",
+    "name": "The Prototypes"
+   },
+   {
+    "role": "second pick",
+    "team": "199",
+    "name": "Deep Blue"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, alliance 4",
+    "team": "649",
+    "name": "MSET Fish"
+   },
+   {
+    "role": "semifinalist, alliance 4",
+    "team": "668",
+    "name": "The Apes of Wrath"
+   },
+   {
+    "role": "semifinalist, alliance 4",
+    "team": "6814",
+    "name": "Ellipse"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "7308",
+    "name": "DeepVision"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "100",
+    "name": "The Wildhats"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "5104",
+    "name": "BreakerBots"
+   }
+  ],
+  "awards": [
+   {
+    "award": "Autonomous Award",
+    "team": "846",
+    "name": "The Funky Monkeys",
+    "source": "https://www.thebluealliance.com/event/2018cacg"
+   },
+   {
+    "award": "Entrepreneurship Award",
+    "team": "1868",
+    "name": "Space Cookies",
+    "source": "https://www.thebluealliance.com/event/2018cacg"
+   },
+   {
+    "award": "Highest Rookie Seed",
+    "team": "7308",
+    "name": "DeepVision",
+    "source": "https://www.thebluealliance.com/event/2018cacg"
+   },
+   {
+    "award": "Imagery Award",
+    "team": "6822",
+    "name": "THE SHISHKABOTS",
+    "source": "https://www.thebluealliance.com/event/2018cacg"
+   },
+   {
+    "award": "Judges Award",
+    "team": "4904",
+    "name": "Bot-Provoking",
+    "source": "https://www.thebluealliance.com/event/2018cacg"
+   },
+   {
+    "award": "Rookie Inspiration",
+    "team": "7308",
+    "name": "DeepVision",
+    "source": "https://www.thebluealliance.com/event/2018cacg"
+   },
+   {
+    "award": "System Design Award",
+    "team": "670",
+    "name": "Homestead Robotics",
+    "source": "https://www.thebluealliance.com/event/2018cacg"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2018cacg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2018",
+  "tba_url": "https://www.thebluealliance.com/event/2018cacg",
+  "tba_event_key": "2018cacg",
+  "field_sources": {
+   "dates": [
+    "https://www.thebluealliance.com/event/2018cacg"
+   ],
+   "venue": [
+    "https://www.thebluealliance.com/event/2018cacg"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2018cacg",
+    "https://wrrf.org/calgames/calgames-2018"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2018cacg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2018cacg"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2018cacg"
+   ],
+   "awards": [
+    "https://www.thebluealliance.com/event/2018cacg",
+    "https://wrrf.org/calgames/calgames-2018",
+    "Owner decision, November 11, 2026"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://www.chiefdelphi.com/t/calgames-2018/166238",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "address": [
+    "https://www.thebluealliance.com/event/2018cacg"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2018cacg"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [],
+  "notes": "Alliance 1 swept alliance 7 in the finals.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2017,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2017",
+  "dates_label": "October 14 to 15, 2017",
+  "start": "2017-10-14",
+  "end": "2017-10-15",
+  "venue": "Evergreen Valley High School",
+  "address": "3300 Quimby Road",
+  "city": "San Jose",
+  "state": "CA",
+  "game": "FIRST STEAMWORKS",
+  "teams": 32,
+  "playoff_format": "Eight alliances of three; quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "4904",
+    "name": "Bot-Provoking"
+   },
+   {
+    "role": "first pick",
+    "team": "115",
+    "name": "MVRT"
+   },
+   {
+    "role": "second pick",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "4186",
+    "name": "Alameda Aztechs Robotics"
+   },
+   {
+    "role": "first pick",
+    "team": "5104",
+    "name": "BreakerBots"
+   },
+   {
+    "role": "second pick",
+    "team": "2551",
+    "name": "Penguin Empire"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "2473",
+    "name": "Goldstrikers"
+   },
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "1868",
+    "name": "Space Cookies"
+   },
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "670",
+    "name": "Homestead Robotics"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "649",
+    "name": "MSET Fish"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "5026",
+    "name": "Iron Panthers"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "5027",
+    "name": "Event Horizon"
+   }
+  ],
+  "awards": [],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2017cacg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2017",
+  "tba_url": "https://www.thebluealliance.com/event/2017cacg",
+  "tba_event_key": "2017cacg",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2017",
+    "https://www.thebluealliance.com/event/2017cacg"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2017",
+    "https://www.thebluealliance.com/event/2017cacg"
+   ],
+   "address": [
+    "https://wrrf.org/calgames/calgames-2017"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://wrrf.org/calgames/calgames-2017",
+    "https://team1967.ndsj.org/videos/2017/10/calgames-2017",
+    "https://elestoque.org/?p=70281",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2017cacg",
+    "https://wrrf.org/calgames/calgames-2017"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2017cacg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2017cacg"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2017cacg"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2017cacg"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "Team count: TBA 32 (used, owner decision 1); WRRF, Team 1967, and El Estoque say 36.",
+   "TBA lists 846B on alliance 6 and 1351B in rankings; neither is in a stored alliance."
+  ],
+  "notes": "Alliance 4 swept alliance 2 in the finals.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2016,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2016",
+  "dates_label": "October 7 to 8, 2016",
+  "start": "2016-10-07",
+  "end": "2016-10-08",
+  "venue": "Fremont High School",
+  "address": null,
+  "city": "Sunnyvale",
+  "state": "CA",
+  "game": "FIRST STRONGHOLD",
+  "teams": 36,
+  "playoff_format": "Eight alliances of three; quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "1868",
+    "name": "Space Cookies"
+   },
+   {
+    "role": "first pick",
+    "team": "3045",
+    "name": "Gear Gremlins"
+   },
+   {
+    "role": "second pick",
+    "team": "1967",
+    "name": "The Janksters"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "649",
+    "name": "MSET Fish"
+   },
+   {
+    "role": "first pick",
+    "team": "4904",
+    "name": "Bot-Provoking"
+   },
+   {
+    "role": "second pick",
+    "team": "5104",
+    "name": "BreakerBots"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "4765",
+    "name": "PWRUP"
+   },
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   },
+   {
+    "role": "semifinalist, alliance 1",
+    "team": "3501",
+    "name": "Firebots"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "4186",
+    "name": "Alameda Aztechs Robotics"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "668",
+    "name": "The Apes of Wrath"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "5027",
+    "name": "Event Horizon"
+   }
+  ],
+  "awards": [
+   {
+    "award": "System Design Award",
+    "team": "1967",
+    "name": "The Janksters",
+    "source": "https://team1967.ndsj.org/povs/2016/10/competing-at-calgames"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2016cacg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2016",
+  "tba_url": "https://www.thebluealliance.com/event/2016cacg",
+  "tba_event_key": "2016cacg",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2016",
+    "https://www.thebluealliance.com/event/2016cacg"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2016",
+    "https://www.chiefdelphi.com/t/calgames-2016/152869"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://wrrf.org/calgames/calgames-2016",
+    "https://www.chiefdelphi.com/t/calgames-2016/152869",
+    "https://thesmokesignal.org/2016/10/21/news-extension-all-girl-robotics-team-dominates-again/amp/",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2016cacg"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2016cacg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2016cacg"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2016cacg"
+   ],
+   "awards": [
+    "https://team1967.ndsj.org/povs/2016/10/competing-at-calgames",
+    "https://team1967.ndsj.org/videos/2016/10/calgames-3",
+    "Owner decision, November 11, 2026"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2016cacg"
+   ],
+   "address": [
+    "https://www.chiefdelphi.com/t/calgames-2016/152869",
+    "https://www.playingatlearning.org/events/calgames-frc-offseason-competition/"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "2016 address: Chief Delphi gives 1279 Sunnyvale Saratoga Rd, Sunnyvale, CA 94087; Playing at Learning gives 575 W Fremont Ave, Sunnyvale. Left empty.",
+   "System Design Award rests on Team 1967's own two pages (one also writes Systems Design Award).",
+   "Team 1967 says 38 teams and the Gunn paper says Cupertino; TBA, WRRF, and Chief Delphi say 36 teams in Sunnyvale."
+  ],
+  "notes": "Alliance 4 beat alliance 2 two games to one.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2015,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2015",
+  "dates_label": "October 2 to 3, 2015",
+  "start": "2015-10-02",
+  "end": "2015-10-03",
+  "venue": "Lynbrook High School",
+  "address": "1280 Johnson Ave",
+  "city": "San Jose",
+  "state": "CA",
+  "game": "RECYCLE RUSH",
+  "teams": 36,
+  "playoff_format": "Average score advancement in quarterfinals and semifinals; best of three finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "3859",
+    "name": "Wolfpack Robotics"
+   },
+   {
+    "role": "first pick",
+    "team": "3256",
+    "name": "WarriorBorgs"
+   },
+   {
+    "role": "second pick",
+    "team": "668",
+    "name": "The Apes of Wrath"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "971",
+    "name": "Spartan Robotics"
+   },
+   {
+    "role": "first pick",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   },
+   {
+    "role": "second pick",
+    "team": "4255",
+    "name": "Robodores"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, alliance 3 captain",
+    "team": "649",
+    "name": "MSET Fish"
+   },
+   {
+    "role": "semifinalist, alliance 3 first pick",
+    "team": "3045",
+    "name": "Gear Gremlins"
+   },
+   {
+    "role": "semifinalist, alliance 3 second pick",
+    "team": "4990",
+    "name": "Basement Bots"
+   },
+   {
+    "role": "semifinalist, alliance 4 captain",
+    "team": "1351",
+    "name": "TKO"
+   },
+   {
+    "role": "semifinalist, alliance 4 first pick",
+    "team": "670",
+    "name": "Homestead Robotics"
+   },
+   {
+    "role": "semifinalist, alliance 4 second pick",
+    "team": "1458",
+    "name": "Red Tie Robotics"
+   }
+  ],
+  "awards": [
+   {
+    "award": "Highest Seeded Rookie Award",
+    "team": "5700",
+    "name": "SOTA Cyberdragons",
+    "source": "http://www.team5700.org/the-cyberdragons"
+   },
+   {
+    "award": "Rookie Inspiration Award",
+    "team": "5700",
+    "name": "SOTA Cyberdragons",
+    "source": "http://www.team5700.org/the-cyberdragons"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2015cacg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2015",
+  "tba_url": "https://www.thebluealliance.com/event/2015cacg",
+  "tba_event_key": "2015cacg",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2015",
+    "https://www.thebluealliance.com/event/2015cacg"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2015"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://wrrf.org/calgames/calgames-2015",
+    "https://harkeraquila.com/27888/wingedpost/robotics-team-makes-quarterfinals-at-calgames/",
+    "https://team1967.ndsj.org/videos/2015/10/calgames-2015",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "teams": [
+    "https://wrrf.org/calgames/calgames-2015",
+    "https://www.thebluealliance.com/event/2015cacg"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2015cacg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2015cacg"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2015cacg"
+   ],
+   "awards": [
+    "http://www.team5700.org/the-cyberdragons",
+    "https://www.thebluealliance.com/event/2015cacg"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2015cacg"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "Both 2015 rookie awards rest on Team 5700's own site, which writes Highest Seeding Rookie Award."
+  ],
+  "notes": "Alliance 2 beat top seed alliance 1 two games to one.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2014,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2014",
+  "dates_label": "October 3 to 4, 2014",
+  "start": "2014-10-03",
+  "end": "2014-10-04",
+  "venue": "Woodside High School",
+  "address": "199 Churchill Ave",
+  "city": "Woodside",
+  "state": "CA",
+  "game": "Aerial Assist",
+  "teams": 38,
+  "playoff_format": "Quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "alliance member",
+    "team": "971",
+    "name": "Spartan Robotics"
+   },
+   {
+    "role": "alliance member",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   },
+   {
+    "role": "alliance member",
+    "team": "2489",
+    "name": "The Insomniacs"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "alliance member",
+    "team": "1458",
+    "name": "Red Tie Robotics"
+   },
+   {
+    "role": "alliance member",
+    "team": "1868",
+    "name": "Space Cookies"
+   },
+   {
+    "role": "alliance member",
+    "team": "115",
+    "name": "MVRT"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, alliance 5",
+    "team": "604",
+    "name": "Quixilver"
+   },
+   {
+    "role": "semifinalist, alliance 5",
+    "team": "114",
+    "name": "Eaglestrike"
+   },
+   {
+    "role": "semifinalist, alliance 5",
+    "team": "4186",
+    "name": "Alameda Aztechs Robotics"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "4159",
+    "name": "CardinalBotics"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "2813",
+    "name": "Gear Heads"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "649",
+    "name": "MSET Fish"
+   }
+  ],
+  "awards": [],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2014cacg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2014",
+  "tba_url": "https://www.thebluealliance.com/event/2014cacg",
+  "tba_event_key": "2014cacg",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2014",
+    "https://www.thebluealliance.com/event/2014cacg"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2014",
+    "https://www.chiefdelphi.com/t/calgames-2014/137625"
+   ],
+   "address": [
+    "https://wrrf.org/calgames/calgames-2014"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2014cacg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2014cacg"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2014cacg"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://palyvoice.com/74760/news/robotics-looks-ahead-to-new-tournament-members/",
+    "Owner decision, November 11, 2026"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/team/971/2014",
+    "https://www.thebluealliance.com/team/846/2014",
+    "https://www.thebluealliance.com/team/2489/2014",
+    "https://www.thebluealliance.com/team/1458/2014",
+    "https://www.thebluealliance.com/team/1868/2014",
+    "https://www.thebluealliance.com/team/115/2014",
+    "https://www.thebluealliance.com/team/604/2014",
+    "https://www.thebluealliance.com/team/114/2014",
+    "https://www.thebluealliance.com/team/4186/2014",
+    "https://www.thebluealliance.com/team/4159/2014",
+    "https://www.thebluealliance.com/team/2813/2014",
+    "https://www.thebluealliance.com/team/649/2014"
+   ],
+   "teams": [
+    "owner statement 2026-11-11; 38 counted from TBA match rows"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "2014 game: no source names it; AERIAL ASSIST rests on FIRST's 2014 season entry, the owner rule that CalGames plays that season's game, and a matching gameplay description in The Paly Voice.",
+   "Team count left empty: TBA's header says 0; TBA's match rows hold 38 distinct teams (derived, not stated).",
+   "Nicknames are current TBA nicknames from 2014 team pages, not a 2014 CalGames team list."
+  ],
+  "notes": "Alliance 1 swept alliance 2 in the finals.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2013,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2013",
+  "dates_label": "October 4 to 5, 2013",
+  "start": "2013-10-04",
+  "end": "2013-10-05",
+  "venue": "Fremont High School",
+  "address": "1279 Sunnyvale Saratoga Rd",
+  "city": "Sunnyvale",
+  "state": "CA",
+  "game": "ULTIMATE ASCENT",
+  "teams": 36,
+  "playoff_format": "Quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "2122",
+    "name": "Team Tators"
+   },
+   {
+    "role": "alliance member",
+    "team": "1678",
+    "name": "Citrus Circuits"
+   },
+   {
+    "role": "alliance member",
+    "team": "4171",
+    "name": "BayBots"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "971",
+    "name": "Spartan Robotics"
+   },
+   {
+    "role": "alliance member",
+    "team": "100",
+    "name": "The Wildhats"
+   },
+   {
+    "role": "alliance member",
+    "team": "4255",
+    "name": "Robodores"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, alliance 4",
+    "team": "2144",
+    "name": "Gators"
+   },
+   {
+    "role": "semifinalist, alliance 4",
+    "team": "1351",
+    "name": "TKO"
+   },
+   {
+    "role": "semifinalist, alliance 4",
+    "team": "3256",
+    "name": "WarriorBorgs"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "2813",
+    "name": "Gear Heads"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "649",
+    "name": "MSET Fish"
+   },
+   {
+    "role": "semifinalist, alliance 6",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   }
+  ],
+  "awards": [
+   {
+    "award": "System Design Award",
+    "team": "1351",
+    "name": "TKO",
+    "source": "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   },
+   {
+    "award": "Autonomous Mode Champion",
+    "team": "1678",
+    "name": "Citrus Circuits",
+    "source": "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   },
+   {
+    "award": "Rookie Inspiration and Highest Seeded Rookie",
+    "team": "4498",
+    "name": "Team X",
+    "source": "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   },
+   {
+    "award": "WRRF Video Award",
+    "team": "649",
+    "name": "MSET Fish",
+    "source": "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   },
+   {
+    "award": "Entrepreneurship Award",
+    "team": "846",
+    "name": "The Funky Monkeys",
+    "source": "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   },
+   {
+    "award": "Judges' Award",
+    "team": "2122",
+    "name": "Team Tators",
+    "source": "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   },
+   {
+    "award": "AMD CAD Award",
+    "team": "3256",
+    "name": "WarriorBorgs",
+    "source": "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2013cacg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2013",
+  "tba_url": "https://www.thebluealliance.com/event/2013cacg",
+  "tba_event_key": "2013cacg",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2013",
+    "https://www.thebluealliance.com/event/2013cacg"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2013",
+    "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://wrrf.org/calgames/calgames-2013",
+    "https://wrrf.org/calgames/calgames-2013/calgames-2013-registration",
+    "https://wrrf.org/calgames-2013",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2013cacg",
+    "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2013cacg",
+    "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2013cacg",
+    "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2013cacg"
+   ],
+   "awards": [
+    "https://cafirst.org/2013/10/21/2013-calgames-wrap-up/",
+    "Owner decision, November 11, 2026"
+   ],
+   "address": [
+    "https://wrrf.org/calgames/calgames-2013"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "2013 team 4171 name: TBA says BayBots (shown); California FIRST says Spartnics.",
+   "California FIRST spells host team 3501 Firebirds; TBA says Firebots."
+  ],
+  "notes": "Alliance 1 swept alliance 2 in the finals.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2012,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2012",
+  "dates_label": "October 12 to 13, 2012",
+  "start": "2012-10-12",
+  "end": "2012-10-13",
+  "venue": "Woodside High School",
+  "address": null,
+  "city": "Woodside",
+  "state": "CA",
+  "game": "REBOUND RUMBLE",
+  "teams": 36,
+  "playoff_format": "Quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "971",
+    "name": "Spartan Robotics"
+   },
+   {
+    "role": "first pick",
+    "team": "254",
+    "name": "The Cheesy Poofs"
+   },
+   {
+    "role": "second pick",
+    "team": "766",
+    "name": "M-A Bears"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "captain",
+    "team": "1678",
+    "name": "Citrus Circuits"
+   },
+   {
+    "role": "alliance member",
+    "team": "1671",
+    "name": "Buchanan Bird Brains"
+   },
+   {
+    "role": "alliance member",
+    "team": "100",
+    "name": "The Wildhats"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, alliance 5",
+    "team": "2073",
+    "name": "EagleForce"
+   },
+   {
+    "role": "semifinalist, alliance 5",
+    "team": "604",
+    "name": "Quixilver"
+   },
+   {
+    "role": "semifinalist, alliance 5",
+    "team": "701",
+    "name": "RoboVikes"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "846",
+    "name": "The Funky Monkeys"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "3256",
+    "name": "WarriorBorgs"
+   },
+   {
+    "role": "semifinalist, alliance 3",
+    "team": "1351",
+    "name": "TKO"
+   }
+  ],
+  "awards": [],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2012cal"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2012",
+  "tba_url": "https://www.thebluealliance.com/event/2012cal",
+  "tba_event_key": "2012cal",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2012",
+    "https://www.thebluealliance.com/event/2012cal"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2012",
+    "https://www.thebluealliance.com/event/2012cal"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://wrrf.org/calgames/calgames-2012",
+    "https://lahstalon.org/robotics-team-participates-in-calgames-competition",
+    "https://harkeraquila.com/8103/news/upper-school-takes-part-in-calgames-robotics-tournament/",
+    "https://blog.team254.com/calgames-2012/",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2012cal"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2012cal",
+    "https://wrrf.org/calgames2012/index.php?do=matches",
+    "https://blog.team254.com/calgames-2012/"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2012cal",
+    "https://wrrf.org/calgames2012/index.php?do=matches"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2012cal"
+   ],
+   "team_names": [
+    "https://wrrf.org/calgames2012/index.php?do=rankings",
+    "https://www.thebluealliance.com/event/2012cal"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "Team 4171: WRRF scoring site says Spartnics; TBA says BayBots (not in a stored alliance).",
+   "Finalist pick order for 1671 and 100 is not labeled by any source."
+  ],
+  "notes": "Alliance 1 swept alliance 2 in the finals.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2011,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2011",
+  "dates_label": "October 21 to 22, 2011",
+  "start": "2011-10-21",
+  "end": "2011-10-22",
+  "venue": "Archbishop Mitty High School",
+  "address": null,
+  "city": "San Jose",
+  "state": "CA",
+  "game": "LOGO MOTION",
+  "teams": 35,
+  "playoff_format": "Quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "alliance member",
+    "team": "254",
+    "name": "The Cheesy Poofs"
+   },
+   {
+    "role": "alliance member",
+    "team": "971",
+    "name": "Spartan Robotics"
+   },
+   {
+    "role": "alliance member",
+    "team": "2489",
+    "name": "Insomniacs"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "alliance member",
+    "team": "254B",
+    "name": "The Cheesy Poofs"
+   },
+   {
+    "role": "alliance member",
+    "team": "1323",
+    "name": "MadTown Robotics"
+   },
+   {
+    "role": "alliance member",
+    "team": "2813",
+    "name": "Gear Heads"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, semifinal 1",
+    "team": "846",
+    "name": "Funky Monkeys"
+   },
+   {
+    "role": "semifinalist, semifinal 1",
+    "team": "701",
+    "name": "Robovikes"
+   },
+   {
+    "role": "semifinalist, semifinal 1",
+    "team": "2073",
+    "name": "Eagle Force"
+   },
+   {
+    "role": "semifinalist, semifinal 2",
+    "team": "1868",
+    "name": "Space Cookies"
+   },
+   {
+    "role": "semifinalist, semifinal 2",
+    "team": "1678",
+    "name": "Citrus Circuits"
+   },
+   {
+    "role": "semifinalist, semifinal 2",
+    "team": "256",
+    "name": "Rams"
+   }
+  ],
+  "awards": [
+   {
+    "award": "AMD CAD Award",
+    "team": "254",
+    "name": "The Cheesy Poofs",
+    "source": "https://www.team254.com/frc/2011/"
+   },
+   {
+    "award": "BAE Systems Design Award",
+    "team": "1072",
+    "name": "Harker Robotics",
+    "source": "https://news.harker.org/robotics-team-and-teacher-receive-awards-at-local-competition/"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2011cal"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2011",
+  "tba_url": "https://www.thebluealliance.com/event/2011cal",
+  "tba_event_key": "2011cal",
+  "field_sources": {
+   "dates": [
+    "https://wrrf.org/calgames/calgames-2011",
+    "https://www.thebluealliance.com/event/2011cal"
+   ],
+   "venue": [
+    "https://wrrf.org/calgames/calgames-2011",
+    "https://www.thebluealliance.com/event/2011cal"
+   ],
+   "address": [
+    "https://wrrf.org/calgames/calgames-2011",
+    "https://www.prlog.org/11699393-wrrf-calgames-2011-high-school-robotics-competition-october-21-22.html"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://firstfrc.blob.core.windows.net/frcarchive/game-summaries-1992-2012.pdf",
+    "https://wrrf.org/calgames/calgames-2011",
+    "https://www.prlog.org/11699393-wrrf-calgames-2011-high-school-robotics-competition-october-21-22.html",
+    "https://www.chiefdelphi.com/t/pic-2011-calgames-champs/171484",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2011cal",
+    "https://wrrf.org/calgames/calgames-2011"
+   ],
+   "winners": [
+    "https://www.thebluealliance.com/event/2011cal"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2011cal"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2011cal"
+   ],
+   "team_names": [
+    "https://wrrf.org/calgames/calgames-2011",
+    "https://www.team254.com/frc/2011/",
+    "Owner decision, November 11, 2026"
+   ],
+   "awards": [
+    "https://www.team254.com/frc/2011/",
+    "https://news.harker.org/robotics-team-and-teacher-receive-awards-at-local-competition/",
+    "https://wrrf.org/calgames/calgames-2011",
+    "https://www.thebluealliance.com/event/2011cal"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "2011 address: WRRF page says 5000 Mitty Ave; the 2011 press release (and 2008 directions link) says 5000 Mitty Way. Left empty.",
+   "WRRF's team list shows Cheesy Poofs #2 as team 252; TBA shows 254B.",
+   "Team names follow the WRRF 2011 team list (for example 2489 Insomniacs, 846 Funky Monkeys); TBA wording differs slightly.",
+   "Harker's article names the school, not the team number; 1072 comes from the WRRF team list and TBA."
+  ],
+  "notes": "Winners swept the finals two games to none.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2010,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2010",
+  "dates_label": "October 22 to 23, 2010",
+  "start": "2010-10-22",
+  "end": "2010-10-23",
+  "venue": "Lynbrook High School",
+  "address": "1280 Johnson Avenue",
+  "city": "San Jose",
+  "state": "CA",
+  "game": "BREAKAWAY",
+  "teams": 36,
+  "playoff_format": "Eight-alliance elimination bracket",
+  "winners": [
+   {
+    "role": "alliance member",
+    "team": "971",
+    "name": null
+   },
+   {
+    "role": "alliance member",
+    "team": "254",
+    "name": null
+   },
+   {
+    "role": "alliance member",
+    "team": "692",
+    "name": null
+   }
+  ],
+  "finalists": [
+   {
+    "role": "alliance member",
+    "team": "846",
+    "name": null
+   },
+   {
+    "role": "alliance member",
+    "team": "1280",
+    "name": null
+   },
+   {
+    "role": "alliance member",
+    "team": "256",
+    "name": null
+   }
+  ],
+  "semifinalists": [],
+  "awards": [],
+  "results_source": null,
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2010",
+  "tba_url": null,
+  "tba_event_key": null,
+  "field_sources": {
+   "dates": [
+    "https://elestoque.org/?p=520",
+    "https://www.chiefdelphi.com/t/2010-calgames/105831"
+   ],
+   "venue": [
+    "https://elestoque.org/?p=520",
+    "https://www.chiefdelphi.com/t/2010-calgames/105831"
+   ],
+   "city": [
+    "Owner decision, November 11, 2026"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://firstfrc.blob.core.windows.net/frcarchive/game-summaries-1992-2012.pdf",
+    "https://www.chiefdelphi.com/t/2010-calgames/105831",
+    "https://elestoque.org/?p=520",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "winners": [
+    "https://www.chiefdelphi.com/t/2010-calgames/105831",
+    "https://www.chiefdelphi.com/t/pic-calgames-2010-winning-alliance/180917",
+    "https://www.spartanrobotics.org/history"
+   ],
+   "finalists": [
+    "https://www.chiefdelphi.com/t/2010-calgames/105831"
+   ],
+   "teams": [
+    "Owner decision, November 11, 2026"
+   ],
+   "address": [
+    "https://www.chiefdelphi.com/t/2010-calgames/105831"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "Finalists 846, 1280, 256 rest on one Chief Delphi post that also thanks 1280 and 256 as partners; no second source.",
+   "Team 254's 2010 page lists an ADM CAD Award and a Best Autonomous Mode Award at CalGames 2010; not shown per owner decision 8 (no awards). Owner to revisit."
+  ],
+  "notes": null,
+  "frc_events_url": null
+ },
+ {
+  "year": 2009,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2009",
+  "dates_label": "October 10, 2009",
+  "start": "2009-10-10",
+  "end": "2009-10-10",
+  "venue": "Woodside High School",
+  "address": "199 Churchill Avenue",
+  "city": "Woodside",
+  "state": "CA",
+  "game": "LUNACY",
+  "teams": 37,
+  "playoff_format": "Quarterfinals, semifinals, and finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "604",
+    "name": "Quixilver"
+   },
+   {
+    "role": "alliance member",
+    "team": "254",
+    "name": "The Cheesy Poofs"
+   },
+   {
+    "role": "alliance member",
+    "team": "2854",
+    "name": "The Prototypes"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "alliance member",
+    "team": "100",
+    "name": "The Wildhats"
+   },
+   {
+    "role": "alliance member",
+    "team": "971",
+    "name": "Spartan Robotics"
+   },
+   {
+    "role": "alliance member",
+    "team": "701",
+    "name": "RoboVikes"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, semifinal 1",
+    "team": "1280",
+    "name": "Ragin' C-Biscuits"
+   },
+   {
+    "role": "semifinalist, semifinal 1",
+    "team": "766",
+    "name": "M-A Bears"
+   },
+   {
+    "role": "semifinalist, semifinal 1",
+    "team": "256",
+    "name": "Robo-Rams"
+   },
+   {
+    "role": "semifinalist, semifinal 2",
+    "team": "1351",
+    "name": "TKO"
+   },
+   {
+    "role": "semifinalist, semifinal 2",
+    "team": "2073",
+    "name": "EagleForce"
+   },
+   {
+    "role": "semifinalist, semifinal 2",
+    "team": "3045",
+    "name": "Gear Gremlins"
+   }
+  ],
+  "awards": [
+   {
+    "award": "Highest Seeded Rookie Award",
+    "team": "3129",
+    "name": "Green MacHHHHine",
+    "source": "https://www.chiefdelphi.com/t/pic-team-3129-the-green-machhhhine-at-calgames-2009/99211"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2009cg"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2009",
+  "tba_url": "https://www.thebluealliance.com/event/2009cg",
+  "tba_event_key": "2009cg",
+  "field_sources": {
+   "dates": [
+    "https://www.thebluealliance.com/event/2009cg"
+   ],
+   "city": [
+    "https://www.thebluealliance.com/event/2009cg"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2009cg"
+   ],
+   "winners": [
+    "https://wrrf.org/calgames/calgames-2009",
+    "https://www.thebluealliance.com/event/2009cg"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2009cg",
+    "https://www.spartanrobotics.org/history"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2009cg"
+   ],
+   "venue": [
+    "Owner decision, November 11, 2026",
+    "https://www.prlog.org/10361307-high-school-robotics-teams-to-compete-in-calgames-2009-on-october-10.html",
+    "https://www.team100.org/outreach"
+   ],
+   "game": [
+    "https://www.firstinspires.org/resources/library/frc/archived-games",
+    "https://firstfrc.blob.core.windows.net/frcarchive/game-summaries-1992-2012.pdf",
+    "https://www.prlog.org/10361307-high-school-robotics-teams-to-compete-in-calgames-2009-on-october-10.html",
+    "https://www.chiefdelphi.com/t/pic-2009-calgames-winning-alliance/99133",
+    "https://team846.github.io/uploads/newsletters/summer09.pdf",
+    "https://en.wikipedia.org/wiki/FIRST_Robotics_Competition"
+   ],
+   "address": [
+    "https://www.prlog.org/10361307-high-school-robotics-teams-to-compete-in-calgames-2009-on-october-10.html"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2009cg"
+   ],
+   "awards": [
+    "https://www.chiefdelphi.com/t/pic-team-3129-the-green-machhhhine-at-calgames-2009/99211",
+    "https://www.thebluealliance.com/event/2009cg"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "Team count: TBA 37 (used, owner decision 1); the press release and Team 3129 say 36.",
+   "Dates: Lynbrook's summer 2009 newsletter article says October 10 but its events box says October 10 to 11."
+  ],
+  "notes": "One-day event. Winners swept the finals two games to none.",
+  "frc_events_url": null
+ },
+ {
+  "year": 2008,
+  "held": true,
+  "status": "held",
+  "cancelled_reason": null,
+  "name": "CalGames 2008",
+  "dates_label": "October 24 to 25, 2008",
+  "start": "2008-10-24",
+  "end": "2008-10-25",
+  "venue": "Archbishop Mitty High School",
+  "address": null,
+  "city": "San Jose",
+  "state": "CA",
+  "game": "FIRST Overdrive",
+  "teams": 31,
+  "playoff_format": "Quarterfinals, semifinals, and best of three finals",
+  "winners": [
+   {
+    "role": "captain",
+    "team": "604",
+    "name": "Quixilver"
+   },
+   {
+    "role": "alliance member",
+    "team": "100",
+    "name": "The Wildhats"
+   },
+   {
+    "role": "alliance member",
+    "team": "971",
+    "name": "Spartan Robotics"
+   }
+  ],
+  "finalists": [
+   {
+    "role": "alliance member",
+    "team": "980",
+    "name": "ThunderBots"
+   },
+   {
+    "role": "alliance member",
+    "team": "2473",
+    "name": "Goldstrikers"
+   },
+   {
+    "role": "alliance member",
+    "team": "115",
+    "name": "MVRT"
+   }
+  ],
+  "semifinalists": [
+   {
+    "role": "semifinalist, semifinal 1",
+    "team": "675",
+    "name": "Tech High Robotics"
+   },
+   {
+    "role": "semifinalist, semifinal 1",
+    "team": "1280",
+    "name": "Ragin' C-Biscuits"
+   },
+   {
+    "role": "semifinalist, semifinal 1",
+    "team": "581",
+    "name": "Blazing Bulldogs"
+   },
+   {
+    "role": "semifinalist, semifinal 2",
+    "team": "1351",
+    "name": "TKO"
+   },
+   {
+    "role": "semifinalist, semifinal 2",
+    "team": "701",
+    "name": "RoboVikes"
+   },
+   {
+    "role": "semifinalist, semifinal 2",
+    "team": "2144",
+    "name": "Gators"
+   }
+  ],
+  "awards": [
+   {
+    "award": "BAE Design Award",
+    "team": "846",
+    "name": "The Funky Monkeys",
+    "source": "https://team846.github.io/history/"
+   }
+  ],
+  "results_source": {
+   "label": "The Blue Alliance",
+   "url": "https://www.thebluealliance.com/event/2008cal"
+  },
+  "wrrf_url": "https://wrrf.org/calgames/calgames-2008",
+  "tba_url": "https://www.thebluealliance.com/event/2008cal",
+  "tba_event_key": "2008cal",
+  "field_sources": {
+   "dates": [
+    "https://www.thebluealliance.com/event/2008cal",
+    "https://www.chiefdelphi.com/uploads/default/original/3X/3/5/35ace7a40fcbbc2a9365d4208b871a9b334d3c23.pdf"
+   ],
+   "venue": [
+    "https://www.chiefdelphi.com/uploads/default/original/3X/3/5/35ace7a40fcbbc2a9365d4208b871a9b334d3c23.pdf"
+   ],
+   "city": [
+    "https://www.thebluealliance.com/event/2008cal",
+    "https://www.chiefdelphi.com/uploads/default/original/3X/3/5/35ace7a40fcbbc2a9365d4208b871a9b334d3c23.pdf"
+   ],
+   "game": [
+    "FIRST FRC season history (owner decision 2026-11-11)"
+   ],
+   "teams": [
+    "https://www.thebluealliance.com/event/2008cal"
+   ],
+   "winners": [
+    "https://wrrf.org/calgames/calgames-2008",
+    "https://www.thebluealliance.com/event/2008cal",
+    "https://www.chiefdelphi.com/t/pic-drivers-of-the-winning-alliance/91251"
+   ],
+   "finalists": [
+    "https://www.thebluealliance.com/event/2008cal",
+    "https://www.chiefdelphi.com/t/pic-drivers-of-the-winning-alliance/91251"
+   ],
+   "semifinalists": [
+    "https://www.thebluealliance.com/event/2008cal"
+   ],
+   "team_names": [
+    "https://www.thebluealliance.com/event/2008cal"
+   ],
+   "awards": [
+    "https://team846.github.io/history/",
+    "https://www.thebluealliance.com/event/2008cal"
+   ]
+  },
+  "source_checked_on": "2026-11-11",
+  "review_flags": [
+   "2008 game: the only source (a pre-event WRRF announcement) says a replay of the 2007 game, RACK \"N\" ROLL; FIRST's 2008 season game was FIRST OVERDRIVE, and the 2007 announcement used the same sentence, so it may be a carried-over line.",
+   "Venue and dates come from the pre-event announcement plus TBA; no post-event source names the venue.",
+   "BAE Design Award rests on Team 846's history page only."
+  ],
+  "notes": "Winners took the finals two games to one.",
+  "frc_events_url": null
+ }
+]

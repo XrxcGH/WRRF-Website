@@ -1,0 +1,236 @@
+/* Trust pages: Safety and Reporting, Accessibility, Donate, Public Records, and the media kit on Contact.
+   Only what the design system cannot do; every class is prefixed trust-. Tokens only, logical properties. */
+
+/* ---------------------------------------------------------------- page head */
+.trust-head .page-head-inner { align-items: center; }
+.trust-head-aside { display: flex; justify-content: flex-end; }
+/* Stacked page head (under 900px), one rule for every trust page: an information card (the 911 card, the target
+   card, the records facts) spans the column instead of sitting in a corner beside empty purple, and a picture that
+   only decorates (Donate) steps aside so the task (the give buttons, the amounts) starts on the first screen. */
+@media (max-width: 899.98px) {
+  .trust-head-aside { justify-content: stretch; }
+  .trust-head-aside > .trust-emergency, .trust-head-aside > .facts { width: 100%; max-width: none; }
+  .trust-head-aside:has(.trust-head-art) { display: none; }
+}
+.trust-head-aside .media-frame { width: 100%; max-width: min(360px, var(--page-head-art-max, 560px)); }
+.trust-status { display: inline-flex; align-items: flex-start; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 8px 14px; border: 1px solid var(--line-dark); border-radius: var(--radius); background: rgb(var(--night-rgb) / 0.35); color: var(--white); font-size: var(--fs-sm); font-style: italic; }
+.trust-head .page-head-summary + .trust-status { margin-block-start: var(--space-5); }
+.trust-status .icon { flex: none; margin-block-start: 2px; color: var(--gold); }
+.trust-status--light { border-color: var(--line); background: var(--green-tint); color: var(--ink); font-style: normal; }
+/* a note box is as wide as its text, never a full-column box whose words fill only the start half */
+.trust-head .staff-hint, .trust-status--light { width: fit-content; max-width: 100%; }
+/* the Donate staff checklist: a heading and one short step per line, each with a check mark, so no sentence ends
+   one word into the next line of the box (it was one paragraph) */
+.trust-checklist { display: grid; gap: var(--space-2); }
+.trust-checklist > * { margin: 0; }
+.trust-checklist-title { font-weight: 700; }
+.trust-checklist ul { display: grid; gap: var(--space-1); padding: 0; list-style: none; }
+.trust-checklist li { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; }
+.trust-checklist li::marker { content: none; }
+.trust-checklist .icon { flex: none; margin-block-start: 0.2em; }
+/* the line under the "Ask how to give" button (Donate, while no give link is set) */
+.trust-ask-note { margin: var(--space-3) 0 0; color: rgb(var(--white-rgb) / 0.9); }
+.trust-status--light .icon { color: var(--green); }
+
+/* The one number to call first (Safety) and the accessibility target card share one shape. The card's width follows
+   the type (ch), so its sentence has the same room at every font size; the text wraps where a word no longer fits */
+.trust-emergency { display: grid; justify-items: center; gap: var(--space-2); width: 100%; max-width: 46ch; padding: clamp(20px, 2.4vw, 36px); border: 1px solid var(--line-dark); border-radius: var(--radius-lg); border-block-start: 5px solid var(--gold); background: rgb(var(--night-rgb) / 0.55); text-align: center; }
+.trust-emergency > * { margin: 0; }
+/* boxes of this file that the shared tile list in styles.css does not name: their text wraps greedily too (R3) */
+.trust-emergency, .trust-logo { --wrap-display: wrap; --text-cap: none; text-wrap: wrap; }
+.trust-emergency-label { font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; color: var(--gold); }
+.trust-emergency-number { font-size: var(--fs-stat); font-weight: 800; line-height: 1; }
+.trust-emergency-number a { color: var(--white); text-decoration: none; }
+.trust-emergency-number a:hover, .trust-emergency-number a:focus-visible { color: var(--gold); text-decoration: underline; }
+.trust-emergency-text { color: rgb(var(--white-rgb) / 0.94); }
+.trust-target-value { font-size: var(--fs-h2); font-weight: 800; line-height: 1.1; color: var(--white); }
+/* The one number to call first is never a still card: three slow rings leave the phone tile when the page opens, and
+   again while the card is hovered or its number has focus, so the eye lands there before anything else. Transform and
+   opacity only, three turns (under five seconds, then still), and nothing at all with reduced motion. The target card
+   on Accessibility shares the shape, not the alarm. */
+.trust-emergency:not(.trust-target) > .icon-tile { position: relative; }
+.trust-emergency:not(.trust-target) > .icon-tile::before, .trust-emergency:not(.trust-target) > .icon-tile::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--gold); border-radius: inherit; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .trust-emergency:not(.trust-target) > .icon-tile::before { animation: trust-ring 1.4s var(--ease-out) 0.4s 3; }
+  .trust-emergency:not(.trust-target) > .icon-tile::after { animation: trust-ring 1.4s var(--ease-out) 0.7s 3; }
+  .trust-emergency:not(.trust-target):is(:hover, :focus-within) > .icon-tile::before { animation: trust-ring-again 1.4s var(--ease-out) 3; }
+  .trust-emergency:not(.trust-target):is(:hover, :focus-within) > .icon-tile::after { animation: trust-ring-again 1.4s var(--ease-out) 0.5s 3; }
+  @keyframes trust-ring { from { transform: scale(1); opacity: 0.75; } 80%, to { transform: scale(1.6); opacity: 0; } }
+  @keyframes trust-ring-again { from { transform: scale(1); opacity: 0.75; } 80%, to { transform: scale(1.6); opacity: 0; } }
+}
+/* the head cards answer the pointer like every card on the site: the tile tips, the card keeps its place */
+@media (prefers-reduced-motion: no-preference) { .trust-emergency:hover > .icon-tile { transform: translateY(-2px) rotate(-4deg) scale(1.06); } }
+@media (min-width: 900px) { .trust-target-value { white-space: nowrap; } }
+
+/* ---------------------------------------------------------------- numbered steps (light and dark bands) */
+/* A tile row on the fluid engine ("grid grid--even" in the template): the steps sit in one row where the row's
+   container holds that many text columns of --tile-text, and one per row otherwise (grid--even: three steps never sit
+   2 + 1). No breakpoint: a narrow window, zoom, or a large font stacks them instead of squeezing the text. Side by
+   side the cards share one height (the row stretches them): the dashed connector promises one level row, not a
+   staircase. The row clips sideways, a space-2 outside the cards so their shadows stay whole; that is what removes
+   the connector of the first card of every row (see .trust-step::before). */
+.trust-steps { --tile-text: 22ch; --tile-chrome: calc(2 * clamp(16px, 1.8vw, 28px) + 2px); --tile-max-cols: 4; --grid-gap: clamp(20px, 2.6vw, 56px); gap: var(--space-5) var(--grid-gap); align-items: stretch; counter-reset: none; overflow-x: clip; }
+/* the clip's space-2 margin: named "ol.trust-steps" because the list reset (ol[class] { padding: 0; margin: 0 } in
+   styles.css) outranks a single class, which left the clip at the cards' own edges and cut their shadows */
+ol.trust-steps { margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); }
+.trust-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: clamp(20px, 2.2vw, 36px) clamp(16px, 1.8vw, 28px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow-1); text-align: center; }
+.trust-step > * { margin: 0; }
+.trust-step-visual { position: relative; display: inline-grid; margin-block-end: var(--space-2); }
+.trust-step-num { position: absolute; inset-block-start: -10px; inset-inline-end: -14px; display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: var(--fs-base); font-weight: 800; box-shadow: 0 0 0 4px var(--white); }
+.trust-step-when { margin-block-end: var(--space-3); }
+.trust-step-when { display: inline-block; padding: 2px 12px; border-radius: var(--radius-pill); background: var(--lavender); color: var(--purple); font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; }
+.trust-step-title { font-size: var(--fs-h4); font-style: normal; font-weight: 800; color: var(--purple); }
+/* a line under a step (the county hotline) sits on the card's bottom edge, a space-3 or more below the text */
+.trust-step-extra { width: 100%; margin-block-start: auto; padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); font-weight: 600; }
+.trust-step > :has(+ .trust-step-extra) { margin-block-end: var(--space-3); }
+.trust-step-extra > p { margin: 0; }
+.trust-step-extra .caption { margin-block-start: var(--space-1); font-weight: 400; }
+/* where the "Tell WRRF" step sends people: one centred row under the three cards (inside the third card it made
+   that card half as tall again as the others) */
+.trust-tell { display: grid; justify-items: center; gap: var(--space-2); margin-block-start: var(--space-6); text-align: center; }
+.trust-tell > * { margin: 0; }
+.trust-tell .caption { max-width: min(100%, 110ch); }
+.trust-address--form { display: grid; justify-items: center; gap: var(--space-5); }
+.trust-address a, .trust-address .email-pending { font-weight: 700; overflow-wrap: anywhere; }
+/* the dashed connector: each card draws it into the gap before itself, from the card before to a space-2 short of
+   its own edge. The first card of a row would draw it outside the row, where the row clips it, so it shows only
+   between two cards that share a row, whatever the number of columns. Short dashes (6px on, 4px off), so even the
+   narrowest gap (about 15px at 900px wide) shows two of them and reads as a connector, not a stray hyphen. */
+.trust-step:not(:first-child)::before { content: ""; position: absolute; inset-block-start: 56px; inset-inline-end: calc(100% + var(--space-2) + 1px); width: calc(var(--grid-gap) - var(--space-2) - 1px); height: 3px; background: repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 10px); }
+.trust-step { transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.trust-step:hover { box-shadow: var(--shadow-2); border-color: var(--line-strong); }
+@media (prefers-reduced-motion: no-preference) {
+  .trust-step:hover { transform: translateY(-3px); }
+  .trust-step:hover .icon-tile { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+}
+.trust-steps--dark .trust-step { border-color: var(--line-dark); background: rgb(var(--night-rgb) / 0.55); box-shadow: none; }
+.trust-steps--dark .trust-step:hover { border-color: rgb(var(--gold-rgb) / 0.7); background: rgb(var(--night-rgb) / 0.7); box-shadow: none; }
+.trust-steps--dark .trust-step-title { color: var(--white); }
+.trust-steps--dark .trust-step > p { color: rgb(var(--white-rgb) / 0.94); }
+.trust-steps--dark .trust-step-num { box-shadow: 0 0 0 4px var(--purple); }
+
+.trust-actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-block-start: var(--space-6); text-align: center; }
+.trust-actions .btn-row { justify-content: center; }
+.trust-center { justify-content: center; margin-inline: auto; text-align: center; }
+.btn-row.trust-center { margin-block-start: var(--space-6); }
+
+/* ---------------------------------------------------------------- callout beside artwork, principles, standards */
+.trust-boundary { display: flex; align-items: flex-start; gap: var(--space-4); margin: 0; }
+.trust-boundary .icon-tile { flex: none; }
+@media (max-width: 479.98px) { .trust-boundary { flex-direction: column; align-items: flex-start; gap: var(--space-3); } }
+.trust-boundary p { margin: 0; }
+.trust-principles .icon-card p, .trust-standards p { margin: 0; }
+.trust-standards .card { gap: var(--space-2); }
+
+/* centred closing block (Code of Conduct, report a barrier) */
+.trust-conduct { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); margin-inline: auto; text-align: center; }
+.trust-conduct > * { margin: 0; }
+/* the reading measure caps the text only: the rule chips use the band's width, so the three of them sit on one
+   centred row wherever they fit instead of wrapping two plus one under a 72ch text column */
+.trust-conduct > :not(.trust-rule-list) { max-width: min(100%, 72ch); }
+.trust-conduct > h2 { margin-block-start: calc(-1 * var(--space-2)); }
+.trust-conduct .lead { text-wrap: balance; }
+.trust-conduct .btn-row { justify-content: center; }
+.trust-rule-list { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.trust-rule-list li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--purple); font-weight: 600; }
+.trust-rule-list .icon { color: var(--green); }
+/* what to tell us about a barrier (Accessibility): the same chips, numbered by their order, each with its own icon */
+.trust-tell-list .icon { flex: none; color: var(--purple); }
+.trust-tell-list li { gap: var(--space-2); }
+@media (max-width: 479.98px) {
+  .trust-rule-list { flex-direction: column; align-items: stretch; }
+  .trust-rule-list li { justify-content: flex-start; border-radius: var(--radius); text-align: start; }
+}
+.trust-address-line { color: var(--slate); }
+.trust-docs { max-width: 80ch; margin: var(--space-6) auto 0; }
+.trust-docs-title { margin: 0 0 var(--space-3); text-align: center; }
+/* a listed file: its size and its status chip share one line (stacked, the chip sat 2px under the size) */
+.trust-doc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.trust-issues { max-width: 80ch; margin: var(--space-6) auto 0; }
+.trust-issues h3 { text-align: center; }
+.trust-issue-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.trust-issue-list p { margin: 0; }
+.trust-issue-name { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+
+/* ---------------------------------------------------------------- accessibility target points */
+/* a tile row on the fluid engine ("icon-row grid" in the template): two columns where the text column beside the
+   picture holds two descriptions of --tile-text on one line each, one column otherwise; an odd last point takes the row */
+.icon-row.trust-points { --tile-text: 32ch; --tile-max-cols: 2; --grid-gap: var(--space-6); gap: var(--space-4) var(--grid-gap); margin-block-start: var(--space-5); }
+.trust-points p { margin: 2px 0 0; color: var(--slate); }
+/* VB-08: every point starts at the top of its row, so the titles of two points side by side share one line even when
+   one text wraps to more lines than the other (centered, a three-line point sat its title about 15px higher) */
+.trust-points > li { align-items: flex-start; }
+
+/* ---------------------------------------------------------------- donate */
+/* card rows of the trust pages (principles, standards, giving levels, the records shelf, the status checks): the text
+   column each card promises; the engine in styles.css turns it into columns by the room the row has */
+.trust-principles, .trust-standards, .trust-tiers, .trust-shelf, .trust-verify { --tile-text: 30ch; }
+/* the giving levels lead with a large amount and a two-word title, and their sentences wrap in any case: 24ch keeps
+   the three in one row from about 960px instead of 2 + 1 with a lone third card (grid--center in the template keeps
+   that card at the column width, centered under the other two, where two columns are all that fit) */
+.trust-tiers { --tile-text: 24ch; --tile-max-cols: 3; }
+.trust-tier { align-items: center; text-align: center; }
+.trust-tier > p { margin: 0; }
+.trust-tier-amount { font-size: var(--fs-stat); font-weight: 800; line-height: 1; color: var(--purple); font-variant-numeric: tabular-nums; }
+.trust-facts { margin-block: var(--space-5) var(--space-4); }
+.trust-facts dd { overflow-wrap: anywhere; }
+.trust-other { margin-block-start: var(--space-5); }
+.trust-other .link-arrow { min-height: 0; }   /* an inline link inside a sentence: the 44px tap box would stretch its line */
+
+/* ---------------------------------------------------------------- records */
+.trust-shelf .card, .trust-verify .card { gap: var(--space-2); }
+.trust-shelf .card > p, .trust-verify .card > p { margin: 0; }
+.trust-shelf .card > p:last-child:has(.chip) { margin-block-start: auto; padding-block-start: var(--space-3); }
+.trust-asof { margin-block-start: var(--space-4); }
+.trust-verify .card > p:first-child { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.trust-head-facts { min-width: min(100%, 40ch); }
+/* both rows share ONE label column (subgrid), so the two values start on the same line */
+@media (min-width: 420px) {
+  .trust-head-facts { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-4); }
+  .trust-head-facts > div { grid-column: 1 / -1; grid-template-columns: subgrid; }
+}
+
+/* ---------------------------------------------------------------- Contact: safety note and media kit */
+.trust-pending { margin-block-start: var(--space-2) !important; }
+.contact-safety-more { margin-block-start: var(--space-2) !important; }
+.trust-preview-note { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-5); }
+.trust-kit { margin-block-start: var(--space-6); padding-block-start: var(--space-6); border-block-start: 1px solid var(--line); }
+/* the three kit titles (Logos, Using Our Name and Logo, About WRRF in One Paragraph) are one role, so they share one */
+/* size, weight, style and color, inside the tinted card too */
+.trust-kit .trust-kit-title { margin: 0 0 var(--space-3); font-size: var(--fs-h4); font-style: normal; font-weight: 700; color: var(--purple); }
+/* logo cards: a centered tile row (grid--center); the text column is the longest note on one line */
+.trust-logos { --tile-text: 30ch; --tile-chrome: calc(2 * var(--space-4) + 2px); --tile-max-cols: 5; margin: 0; padding: 0; list-style: none; }
+.trust-logo { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--white); }
+.trust-logo .btn { align-self: flex-start; }
+.trust-logo-preview { display: grid; place-items: center; min-height: 156px; padding: var(--space-4); border-radius: var(--radius); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
+.trust-logo-preview--dark { background: var(--night); box-shadow: none; }
+/* previews stay above the brand minimums: horizontal lockup 120px wide, stacked lockup 80px wide, plates 160px wide */
+/* every logo is shown inside the same box, whatever the width of its card, so a plate in a wide card is not drawn */
+/* twice the size of the WRRF logo beside it */
+.trust-logo-preview img { width: 100%; max-width: 220px; height: 96px; object-fit: contain; }
+.trust-logo-body { display: grid; gap: 2px; }
+.trust-logo-name { color: var(--ink); }
+.trust-checks { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.trust-checks li { display: flex; align-items: flex-start; gap: var(--space-2); }
+.trust-checks .icon { flex: none; margin-block-start: 3px; color: var(--green); }
+.trust-boilerplate { gap: var(--space-3); }
+.trust-boilerplate > * { margin: 0; }
+/* the card's own 12px gap is the space under its title, the same 12px the title beside it has (not 12px plus 12px) */
+.trust-kit .trust-boilerplate > .trust-kit-title { margin: 0; }
+.trust-kit-split { align-items: start; margin-block-start: var(--space-6); }
+
+/* from 900px the picture tracks the height of the short text beside it instead of leaving dead bands above and below */
+@media (min-width: 900px) { .trust-split > .media-frame { width: 100%; max-width: clamp(320px, 26vw, 460px); justify-self: center; } }
+
+/* text in cards, callouts and steps wraps greedily (tile rule R3): a line breaks only where the next word no longer fits */
+.trust-boundary p { max-width: none; }
+@media (min-width: 900px) {
+  .split.trust-split--callout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  /* the picture beside a three-line callout stays small, so the band is about as tall as the callout itself */
+  .trust-split--callout > .media-frame { max-width: clamp(200px, 16vw, 280px); }
+}
+/* staff notes in a page head sit a full space-5 under the text or buttons above them */
+.trust-head .page-head-main > .staff-hint { margin-block-start: var(--space-5); }
+
+/* split with framed artwork: stacked below 900px, the picture stays a modest size and centred */
+@media (max-width: 899.98px) { .trust-split > .media-frame { width: 100%; max-width: 440px; margin-inline: auto; } }

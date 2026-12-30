@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon, icon_tile, art %}
+{#- Shared error page. Context from app/errors.py: error_code, error_title, error_message (all plain text).
+    The headings and texts are blocks error_<code>_title / _text; the links are the list error_help_links.
+    Composition: a split head (message and actions beside an art panel carrying the error number), a centred
+    search band and a centred row of icon cards. Styles: public/assets/css/pages/cms.css. -#}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/cms.css') }}">{% endblock %}
+{% block content %}
+<section class="page-head page-head--night error-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {#- the label is a block (error_eyebrow, group Search and errors); the plain word is only the last fallback -#}
+      <p class="eyebrow">{% block eyebrow %}{{ (blocks.error_eyebrow if blocks is defined else '') or 'Error' }} {{ error_code }}{% endblock %}</p>
+      <h1>{{ error_title }}</h1>
+      <p class="page-head-summary">{{ error_message }}</p>
+      <div class="btn-row">
+        {% block primary_actions %}
+        <a class="btn btn--gold btn--arrow" href="{{ url_for('home.index') }}">{{ (lists.error_help_links[0].label if lists.error_help_links else '') or 'Home' }}</a>
+        {% endblock %}
+      </div>
+    </div>
+    <div class="page-head-aside error-art" aria-hidden="true">
+      {{ art('hero-home', 'media--bare') }}
+      {#- media--float: the number plate drifts a few pixels over the artwork (off under reduced motion) -#}
+      <p class="error-code media--float"><span class="error-code-number">{{ error_code }}</span></p>
+    </div>
+  </div>
+</section>
+{% block search %}
+<section class="band band--white band--tight error-search-band">
+  <div class="container container--narrow">
+    <form class="error-search" method="get" action="/search" role="search">
+      <div class="field field--search">
+        <label for="error-q">{{ blocks.error_search_label }}</label>
+        <div class="input-group">
+          <input id="error-q" type="search" name="q" placeholder="{{ blocks.search_placeholder }}" maxlength="100">
+          <button class="btn btn--purple" type="submit">{{ icon('search') }} <span>{{ blocks.layout_search_submit or 'Search' }}</span></button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{#- An icon per destination, from the link's first path segment; anything else gets an arrow. -#}
+{% set link_icons = {'': 'home', 'calgames': 'trophy', 'conference': 'presentation', 'calendar': 'calendar',
+                     'contact': 'mail', 'volunteer': 'hand-heart', 'resources': 'book', 'documents': 'document',
+                     'about': 'users', 'board': 'users', 'merch': 'shirt', 'search': 'search', 'privacy': 'shield'} %}
+{% set links = (lists.error_help_links or [])|selectattr('url')|list %}
+{% if links %}
+<section class="band band--fog error-help">
+  <div class="container">
+    <header class="section-head section-head--center"><h2>{{ blocks.error_help_title }}</h2></header>
+    <div class="grid grid--center error-help-grid">
+      {% for l in links if l.url|url_ok %}
+      {% set seg = (l.url|url_ok).split('?')[0].split('#')[0].strip('/').split('/')[0] if (l.url|url_ok).startswith('/') else '~' %}
+      <article class="card card--accent-gold card--compact icon-card">
+        {{ icon_tile(link_icons.get(seg, 'arrow-right'), 'gold-tint', 'sm') }}
+        <h3 class="card-title"><a class="card-link" href="{{ l.url|url_ok }}">{{ l.label }}</a></h3>
+        {% if l.note %}<p>{{ l.note }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

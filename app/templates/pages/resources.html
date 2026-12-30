@@ -1,0 +1,261 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon, icon_tile, media, stat, chip with context %}
+{#- Resources: grouped link cards with a live filter (the main task, first under the head), <em>FIRST</em> programs at a glance,
+    start or join a team with the registration costs, the team grants proposal (hidden until the Board approves:
+    grants_show), a latest-downloads strip from the Document Library, and a closing prompt.
+    Copy: app/content/resources.py (group Resources). Context: featured (decorated public documents).
+    The Document Library is linked only while it has a public document: has_public_documents() (app/features.py). -#}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/resources.css') }}">{% endblock %}
+
+{% macro preview_note(on) -%}
+{%- if not on %}<p class="staff-hint resources-preview">{{ icon('eye-off', 18) }} {{ blocks.resources_preview_note }}</p>{% endif %}
+{%- endmacro %}
+
+{% block content %}
+{%- set groups = lists.resources_groups or [] -%}
+{%- set links = lists.resources_links or [] -%}
+{%- set programs = lists.resources_programs|selectattr('name')|list -%}
+{%- set steps = lists.resources_start_steps|selectattr('title')|list -%}
+{%- set costs = lists.resources_costs|selectattr('number')|list -%}
+{%- set staff = current_user is not none -%}
+{%- set grants_on = feature_on('grants_show') -%}
+{%- set crumbs = [(blocks.resources_crumb_home, '/'), (blocks.resources_title, None)] -%}
+{%- set gmap = {} -%}
+{%- for g in groups -%}{%- if g.key -%}{%- set _ = gmap.update({g.key: {'label': g.label, 'icon': g.icon, 'index': loop.index0}}) -%}{%- endif -%}{%- endfor -%}
+{%- set accents = ['purple', 'gold', 'green'] -%}
+{%- set tiles = ['', 'gold-tint', 'green-tint'] -%}
+
+<section class="page-head resources-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {% include "partials/breadcrumb.html" %}
+      {% if blocks.resources_eyebrow %}<p class="eyebrow">{{ blocks.resources_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.resources_title }}</h1>
+      <p class="page-head-summary">{{ blocks.resources_summary|rich }}</p>
+      {% if blocks.resources_head_button and blocks.resources_head_button_url|url_ok %}
+      <div class="btn-row"><a class="btn btn--gold btn--arrow" href="{{ blocks.resources_head_button_url|url_ok }}">{{ blocks.resources_head_button }}</a></div>
+      {% endif %}
+    </div>
+    <div class="page-head-aside resources-head-art">{{ media('resources_hero_image', 'hero-resources', cls='media--bare', eager=true) }}</div>
+  </div>
+</section>
+
+{% if links %}
+<section class="band band--fog" id="guides">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.resources_links_eyebrow %}<p class="eyebrow">{{ blocks.resources_links_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.resources_links_title }}</h2>
+      {% if blocks.resources_links_text %}<p class="lead">{{ blocks.resources_links_text }}</p>{% endif %}
+    </header>
+
+    <div class="filter-bar resources-filter">
+      <div class="field field--search">
+        <label for="resources-q" class="visually-hidden">{{ blocks.resources_filter_label }}</label>
+        <input id="resources-q" type="search" placeholder="{{ blocks.resources_filter_placeholder }}" autocomplete="off" data-live-filter="#resources-grid">
+      </div>
+      {% if groups %}
+      <div class="chip-group" role="group" aria-label="{{ blocks.resources_filter_topics_label }}" data-filter-group="#resources-grid" data-filter-attr="group">
+        <button type="button" class="chip-filter" aria-pressed="true" data-filter-value="">{{ blocks.resources_filter_all }}</button>
+        {% for g in groups if g.key %}
+        <button type="button" class="chip-filter" aria-pressed="false" data-filter-value="{{ g.key }}">{{ icon(g.icon, 16) }}<span>{{ g.label|rich }}</span></button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <p class="filter-count caption" data-filter-count="#resources-grid" data-count-text="{{ blocks.resources_count_text }}" aria-live="polite"></p>
+    </div>
+
+    <div class="grid grid--center resources-grid" id="resources-grid" data-empty-text="{{ blocks.resources_filter_empty }}">
+      {% for r in links if r.url|url_ok %}
+      {% set g = gmap.get(r.group) %}
+      {% set href = r.url|url_ok %}
+      <article class="card card--accent-{{ accents[(g.index if g else loop.index0) % 3] }} resources-card" data-group="{{ r.group }}">
+        {% if g %}<p class="card-eyebrow resources-card-group">{{ icon_tile(g.icon, tiles[g.index % 3], 'sm', 'icon-tile--round') }}</p>{% endif %}
+        <h3 class="card-title">{{ r.title|rich }}</h3>
+        <p>{{ r.text|rich }}</p>
+        {% if r.checked_on %}<p class="caption resources-card-checked" data-nosearch>{{ blocks.checked_label }} {{ r.checked_on }}</p>{% endif %}
+        {#- a link that leaves the site carries the up-right arrow, like the Merch store buttons; a page of this site the right arrow -#}
+        {% if href.startswith('http') -%}
+        <a class="card-link resources-out" href="{{ href }}" rel="noopener">{{ r.cta or blocks.resources_featured_all }} {{ icon('arrow-up-right', 16) }}</a>
+        {%- else -%}
+        <a class="card-link link-arrow" href="{{ href }}">{{ r.cta or blocks.resources_featured_all }}</a>
+        {%- endif %}
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="resources-notes">
+      {% if blocks.documents_first_note %}<p class="caption resources-first-note">{{ blocks.documents_first_note|rich }}</p>{% endif %}
+      {% if blocks.resources_trademark_toggle == 'on' and blocks.resources_trademark %}
+      <p class="caption resources-trademark">{{ blocks.resources_trademark|rich }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% elif staff %}
+<section class="band band--fog"><div class="container"><p class="staff-hint">Staff: add resource cards under <a href="{{ url_for('admin_content.index', group='resources') }}">Website Content, Resources</a>.</p></div></section>
+{% endif %}
+
+{#- <em>FIRST</em> programs at a glance: three icon cards, centred -#}
+{% if blocks.resources_programs_toggle == 'on' and programs %}
+<section class="band band--white" id="programs">
+  <div class="container">
+    <header class="section-head section-head--center"><h2>{{ blocks.resources_programs_title|rich }}</h2></header>
+    <div class="grid grid--max-3 grid--center resources-programs">
+      {% for p in programs %}
+      <article class="card icon-card card--accent-{{ accents[loop.index0 % 3] }} resources-program">
+        {{ icon_tile(p.icon or 'bulb', tiles[loop.index0 % 3], 'lg') }}
+        <h3 class="card-title">{{ p.name|rich }}</h3>
+        <p class="resources-program-who">{% if p.grades %}<strong>{{ p.grades }}</strong>{% endif %}{% if p.ages %}<span>{{ p.ages }}</span>{% endif %}</p>
+        {% if p.note %}<p class="caption">{{ p.note|rich }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% if blocks.resources_programs_url|url_ok and blocks.resources_programs_link %}
+    {% set programs_url = blocks.resources_programs_url|url_ok %}
+    <p class="resources-center"><a class="{{ 'resources-out resources-out--link' if programs_url.startswith('http') else 'link-arrow' }}" href="{{ programs_url }}" rel="noopener"><span>{{ blocks.resources_programs_link|rich }}</span>{% if programs_url.startswith('http') %} {{ icon('arrow-up-right', 16) }}{% endif %}</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- Start or join a team: steps and a join card side by side, then the registration costs as stat tiles -#}
+{% if blocks.resources_start_toggle == 'on' and (steps or costs) %}
+<section class="band band--lavender band--art band--art-network band--art-sides" id="start">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <h2>{{ blocks.resources_start_title }}</h2>
+      {% if blocks.resources_start_text %}<p class="lead">{{ blocks.resources_start_text|rich }}</p>{% endif %}
+    </header>
+    {% if steps %}
+    {#- up to four steps run as a row where there is room (resources.css); five or more stay a column.
+        resources-start-box is the query container: the layout follows the width of this box, not the viewport.
+        The steps are a row on the fluid tile engine (steps grid). -#}
+    <div class="resources-start-box">
+    <div class="split split--7-5 split--center resources-start{% if steps|length <= 4 %} resources-start--row{% endif %}">
+      <div class="resources-start-steps">
+        <ol class="steps grid">
+          {% for s in steps %}<li><h3>{{ s.title }}</h3>{% if s.text %}<p>{{ s.text|rich }}</p>{% endif %}</li>{% endfor %}
+        </ol>
+        {% if blocks.resources_start_button and blocks.resources_start_url|url_ok %}
+        {% set start_url = blocks.resources_start_url|url_ok %}
+        <p><a class="btn btn--purple{% if not start_url.startswith('http') %} btn--arrow{% endif %}" href="{{ start_url }}" rel="noopener"><span>{{ blocks.resources_start_button|rich }}</span>{% if start_url.startswith('http') %} {{ icon('arrow-up-right', 18) }}{% endif %}</a></p>
+        {% endif %}
+      </div>
+      {% if blocks.resources_join_title %}
+      <div class="callout callout--gold resources-join">
+        {{ icon_tile('users', 'gold', 'lg') }}
+        <h3 class="callout-title">{{ blocks.resources_join_title }}</h3>
+        {% if blocks.resources_join_text %}<p>{{ blocks.resources_join_text|rich }}</p>{% endif %}
+        {% if blocks.resources_join_button and blocks.resources_join_url|url_ok %}
+        {% set join_url = blocks.resources_join_url|url_ok %}
+        <a class="btn btn--purple btn--sm{% if not join_url.startswith('http') %} btn--arrow{% endif %}" href="{{ join_url }}" rel="noopener">{{ blocks.resources_join_button }}{% if join_url.startswith('http') %} {{ icon('arrow-up-right', 16) }}{% endif %}</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    </div>
+    {% endif %}
+    {% if costs %}
+    <div class="resources-costs" id="costs">
+      {% if blocks.resources_costs_title %}<h3 class="resources-costs-title">{{ blocks.resources_costs_title }}</h3>{% endif %}
+      <div class="grid grid--min-sm stats stats--tiles resources-costs-grid">
+        {%- for c in costs %}
+        {{ stat(c.number, c.label|rich, c.note, plain=true, asof=(blocks.asof_label ~ ' ' ~ c.as_of) if c.as_of else '') }}
+        {%- endfor %}
+      </div>
+      <p class="caption resources-costs-note">{{ blocks.resources_costs_note }}{% if blocks.resources_costs_source_url|url_ok and blocks.resources_costs_source_label %} <a href="{{ blocks.resources_costs_source_url|url_ok }}" rel="noopener">{{ blocks.resources_costs_source_label|rich }}</a>{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- Team grants: a proposal for the Board. Hidden until grants_show is on; staff see it marked as a preview. -#}
+{% if grants_on or staff %}
+<section class="band band--green-tint resources-grants" id="grants">
+  <div class="container">
+    {{ preview_note(grants_on) }}
+    <header class="section-head section-head--center">
+      <p><span class="chip chip--soon chip--dot">{{ blocks.resources_grants_chip }}</span></p>
+      <h2>{{ blocks.resources_grants_title }}</h2>
+      {% if blocks.resources_grants_text %}<p class="lead">{{ blocks.resources_grants_text|hold }}</p>{% endif %}
+    </header>
+    <div class="grid grid--max-3 grid--center resources-grants-grid">
+      {% if lists.resources_grants_who %}
+      <article class="card card--accent-purple">
+        <h3 class="card-title">{{ blocks.resources_grants_who_title }}</h3>
+        <ul class="resources-checks">
+          {% for w in lists.resources_grants_who if w.text %}<li>{{ icon('check-circle', 20) }}<span>{{ w.text }}</span></li>{% endfor %}
+        </ul>
+        {% if blocks.resources_grants_priority %}<p class="caption">{{ blocks.resources_grants_priority }}</p>{% endif %}
+      </article>
+      {% endif %}
+      {% if lists.resources_grants_funds %}
+      <article class="card card--accent-green">
+        <h3 class="card-title">{{ blocks.resources_grants_funds_title }}</h3>
+        <ul class="resources-checks">
+          {% for f in lists.resources_grants_funds if f.text %}<li>{{ icon('check-circle', 20) }}<span>{{ f.text }}</span></li>{% endfor %}
+        </ul>
+        {% if blocks.resources_grants_not %}<p class="caption">{{ blocks.resources_grants_not }}</p>{% endif %}
+      </article>
+      {% endif %}
+      {% if lists.resources_grants_facts %}
+      <article class="card card--accent-gold resources-grants-terms">
+        {% if blocks.resources_grants_facts_title %}<h3 class="card-title">{{ blocks.resources_grants_facts_title }}</h3>{% endif %}
+        <dl class="facts resources-grants-facts">
+          {% for f in lists.resources_grants_facts if f.term %}<div><dt>{{ f.term }}</dt><dd>{{ f.value }}</dd></div>{% endfor %}
+        </dl>
+        {% if blocks.resources_grants_button and blocks.contact_grants_email|mailto %}
+        <p><a class="btn btn--purple btn--sm btn--arrow" href="{{ blocks.contact_grants_email|mailto }}">{{ blocks.resources_grants_button }}</a></p>
+        {% endif %}
+      </article>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if blocks.resources_featured_toggle == 'on' and featured and has_public_documents() %}
+<section class="band band--white" id="downloads">
+  <div class="container">
+    <div class="split split--5-7 split--center">
+      <div class="resources-featured-intro">
+        {% if blocks.resources_featured_eyebrow %}<p class="eyebrow">{{ blocks.resources_featured_eyebrow }}</p>{% endif %}
+        <h2>{{ blocks.resources_featured_title }}</h2>
+        {% if blocks.resources_featured_text %}<p class="lead">{{ blocks.resources_featured_text }}</p>{% endif %}
+        <p><a class="btn btn--outline-purple" href="{{ url_for('resources.documents') }}">{{ icon('folder') }} {{ blocks.resources_featured_all }}</a></p>
+      </div>
+      <ul class="doc-list resources-featured-list">
+        {% for d in featured %}
+        {#- a row outside its folder names the folder; a draft keeps its chip here too (under the drafts heading's
+            own name the chip already says it, so the folder is left out); one icon button downloads -#}
+        <li class="doc-row">
+          <span class="doc-badge" data-type="{{ d.ext }}">{{ d.ext|upper }}</span>
+          <div class="doc-body">
+            <p class="documents-name"><a class="doc-title" href="{{ url_for('resources.download', doc_id=d.id) }}" data-prefetch="off">{{ d.title }}</a>{% if d.status == 'draft' %} {{ chip(blocks.documents_status_draft, 'soon') }}{% elif d.status == 'filed' %} {{ chip(blocks.documents_status_filed, 'info') }}{% endif %}</p>
+            <p class="doc-meta">{% if not (d.status == 'draft' and d.folder_slug == 'drafts') %}<span>{{ d.folder_name }}</span>{% endif %}{% if d.size_label %}<span class="nowrap">{{ d.size_label }}</span>{% endif %}{% if d.date_label %}<span class="nowrap">{{ d.date_label }}</span>{% endif %}</p>
+          </div>
+          <div class="doc-action"><a class="btn btn--outline-purple btn--sm btn--icon" href="{{ url_for('resources.download', doc_id=d.id, download=1) }}" download="{{ d.original_name }}" data-prefetch="off" data-tooltip="{{ blocks.resources_featured_download }}">{{ icon('download', 18) }}<span class="visually-hidden">{{ blocks.resources_featured_download }}: {{ d.title }}</span></a></div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if blocks.resources_help_toggle == 'on' %}
+<section class="band band--purple band--art band--art-network band--art-sides resources-help">
+  {#- a round icon above the question, like the closing band of Sponsor WRRF; the band settles in as it scrolls into view -#}
+  <div class="container container--narrow resources-help-inner" data-reveal-on-scroll>
+    {{ icon_tile('question', 'gold', 'xl', 'icon-tile--round') }}
+    <h2>{{ blocks.resources_help_title }}</h2>
+    {% if blocks.resources_help_text %}<p class="lead">{{ blocks.resources_help_text }}</p>{% endif %}
+    {% if blocks.resources_help_button and blocks.resources_help_button_url|url_ok %}
+    <div class="btn-row resources-help-actions"><a class="btn btn--gold btn--lg btn--arrow" href="{{ blocks.resources_help_button_url|url_ok }}">{{ blocks.resources_help_button }}</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

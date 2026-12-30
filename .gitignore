@@ -1,6 +1,69 @@
-node_modules/
-data/
+# What must never be committed. tests/test_repo_hygiene.py proves these rules with `git check-ignore`
+# and scans what would be committed for secrets; the pre-commit hook in .githooks/ runs it (see README).
+
+# Runtime data: database, uploads, media, logs, backups (the top-level data folder)
+/data/
+
+# Databases anywhere (the site's live data belongs only in DATA_DIR)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Backups and exports anywhere: backup folders, copies, spreadsheets of messages or people
+backups/
+backup/
+wrrf-backup*/
+*.bak
+*.backup
+*.dump
+exports/
+*.csv
+*.tsv
+*.xlsx
+
+# Secrets and local settings: .env and every variant, keys, certificates, cloud credentials
 .env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+id_rsa*
+id_ed25519*
+*service-account*.json
+*service_account*.json
+*serviceaccount*.json
+client_secret*.json
+credentials*.json
+token*.json
+.netrc
+.pypirc
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Logs and editor or OS leftovers
 *.log
-npm-debug.log*
+logs/
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/settings.local.json

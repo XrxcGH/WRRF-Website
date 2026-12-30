@@ -1,0 +1,31 @@
+{% extends "admin/_base.html" %}
+{% from "admin/_macros.html" import stamp %}
+{% block caption %}<p class="caption">Every change made in the staff area, newest first. {{ total }} entr{{ 'y' if total == 1 else 'ies' }}. Times are Pacific.</p>{% endblock %}
+{% block admin %}
+<section class="admin-panel admin-panel--flush">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">Log</h2>
+    <div class="admin-panel-tools field field--search"><label for="log-q" class="visually-hidden">Filter this page</label><input id="log-q" type="search" placeholder="Filter this page" data-live-filter="#log tbody"></div></header>
+  <div class="admin-panel-body" id="log">
+    {% if rows %}
+    <div class="table-wrap">
+      <table class="table admin-table table--compact admin-table--log" data-stack>
+        <caption class="visually-hidden">Activity Log</caption>
+        <thead><tr><th scope="col" class="admin-col-when">When</th><th scope="col" class="admin-col-who">Who</th><th scope="col" class="admin-col-what">What</th><th scope="col">Detail</th></tr></thead>
+        <tbody data-empty-text="No entries on this page match.">
+        {% for a in rows %}
+          <tr><td data-label="When">{{ stamp(a.created_at) }}</td>
+            <td data-label="Who">{{ a.user_name or 'System' }}</td>
+            <td data-label="What">{{ a.action|audit_action }}</td>
+            <td data-label="Detail"><span class="admin-key">{{ (a|audit_detail)|truncate(120) }}</span></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty empty--compact admin-empty"><p class="empty-title">Nothing logged yet.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% set pagination_label = 'Log pages' %}
+{% include "partials/pagination.html" %}
+{% endblock %}

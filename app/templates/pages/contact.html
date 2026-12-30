@@ -1,0 +1,258 @@
+{% extends "layout.html" %}
+{#- Contact: the one page that holds contact details in full. Form with topic quick-switch beside the direct addresses,
+    then #sponsor and #press. Every string comes from blocks and lists (app/content/contact.py). The form posts to /contact.
+    Addresses for the standard topics are Global blocks; contact_form_topics rows may override them. -#}
+{% from "partials/ui.html" import icon, icon_tile, media, art with context %}
+{% from "pages/_form_parts.html" import form_sent, form_errors_box, field_error, field_attrs with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/contact.css') }}"><link rel="stylesheet" href="{{ asset('css/pages/trust.css') }}">{% endblock %}
+
+{% macro contact_form(topics) -%}
+{#- One title and one set of sentences serve both checks: main.js prints them from data-error-title, data-error-required
+    and data-error-format before the form is sent, and the server prints the same ones, linked to the fields, if it
+    still fails (app/routes/contact.py). -#}
+<form class="form form-card contact-form" method="post" action="/contact#form-errors" data-validate data-error-title="{{ blocks.contact_form_error_title }}" id="contact-form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="form" value="contact">
+  {%- set first_topic = (topics|selectattr('label')|first) if topics else none %}
+  {{ form_errors_box(blocks.contact_form_error_title, form_errors,
+                     ids={'name': 'c-name', 'email': 'c-email', 'message': 'c-message',
+                          'topic': ('topic-' ~ ((first_topic.key or first_topic.label)|lower|replace(' ', '-'))) if first_topic else ''},
+                     labels={'name': blocks.contact_form_name_label, 'email': blocks.contact_form_email_label,
+                             'message': blocks.contact_form_message_label, 'topic': blocks.contact_form_topic_legend}) }}
+  {%- if topics %}
+  <fieldset class="fieldset contact-topics">
+    <legend>{{ blocks.contact_form_topic_legend }}</legend>
+    <div class="contact-topic-grid">
+      {%- set labels = topics|map(attribute='label')|list %}
+      {%- set picked = form.topic if form.topic in labels else (labels|first) %}
+      {#- Phones show two chips across. On the narrowest ones a long label (more than 20 characters: "Media or photo
+          removal" took three lines in half a row at 320) needs a whole row; the short chip left alone
+          before it, or at the end, takes a whole row too, so no chip ever sits beside an empty cell and the chips
+          stay in their written order. (From 340px of form width the browser measures each label instead, and one that
+          half a row cannot hold on one line takes a whole row; see contact.css.) -#}
+      {%- set shown = topics|selectattr('label')|list %}
+      {%- set wide_rows = [] %}
+      {%- set walk = namespace(col=0, prev=-1) %}
+      {%- for t in shown %}
+      {%- if t.label|length > 20 %}
+      {%- if walk.col == 1 %}{% set _ = wide_rows.append(walk.prev) %}{% endif %}
+      {%- set _ = wide_rows.append(loop.index0) %}{% set walk.col = 0 %}
+      {%- else %}{% set walk.prev = loop.index0 %}{% set walk.col = 1 - walk.col %}
+      {%- endif %}
+      {%- endfor %}
+      {%- if walk.col == 1 %}{% set _ = wide_rows.append(walk.prev) %}{% endif %}
+      {%- for t in shown %}
+      {%- set k = (t.key or t.label)|lower|replace(' ', '-') %}
+      {%- set wide = loop.index0 in wide_rows %}
+      <input class="contact-topic-input" type="radio" name="topic" id="topic-{{ k }}" value="{{ t.label }}"{% if t.label == picked %} checked{% endif %}>
+      {#- the tick takes the place of the topic icon, so picking a topic never changes the width of its chip -#}
+      <label class="contact-topic-chip{% if wide %} contact-topic-chip--wide{% endif %}" for="topic-{{ k }}"><span class="contact-topic-icon">{{ icon(t.icon or 'mail', 18) }}{{ icon('check', 18, 'contact-topic-tick') }}</span><span>{{ t.label }}</span></label>
+      {%- if t.note %}<p class="contact-topic-note">{{ t.note }}</p>{% endif %}
+      {%- endfor %}
+    </div>
+  </fieldset>
+  {%- endif %}
+  <div class="field-row">
+    <div class="field">
+      <label for="c-name">{{ blocks.contact_form_name_label }} <span class="req" aria-hidden="true">*</span></label>
+      <input id="c-name" name="name" type="text" required autocomplete="name" maxlength="120" value="{{ form.name }}"{{ field_attrs(form_errors, 'name') }}>
+      {{- field_error(form_errors, 'name') }}
+    </div>
+    <div class="field">
+      <label for="c-email">{{ blocks.contact_form_email_label }} <span class="req" aria-hidden="true">*</span></label>
+      <input id="c-email" name="email" type="email" required autocomplete="email" maxlength="254" value="{{ form.email }}"{{ field_attrs(form_errors, 'email') }}>
+      {{- field_error(form_errors, 'email') }}
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for="c-team">{{ blocks.contact_form_team_label }}</label>
+      <input id="c-team" name="team" type="text" maxlength="150" autocomplete="organization" value="{{ form.team }}">
+    </div>
+    <div class="field">
+      <label for="c-subject">{{ blocks.contact_form_subject_label }}</label>
+      <input id="c-subject" name="subject" type="text" maxlength="150" value="{{ form.subject }}">
+    </div>
+  </div>
+  <div class="field">
+    <label for="c-message">{{ blocks.contact_form_message_label }} <span class="req" aria-hidden="true">*</span></label>
+    <textarea id="c-message" name="message" required maxlength="5000" rows="5" data-autogrow data-char-count{{ field_attrs(form_errors, 'message') }}>{{ form.message }}</textarea>
+    {{- field_error(form_errors, 'message') }}
+  </div>
+  <div class="hp" inert><label for="c-hp">Leave this field blank</label><input id="c-hp" name="leave_blank" type="text" tabindex="-1" autocomplete="off"></div>
+  <div class="form-actions">
+    <button class="btn btn--green btn--lg btn--arrow" type="submit">{{ blocks.contact_form_submit }}</button>
+  </div>
+</form>
+{%- endmacro %}
+
+{% block content %}
+{% set nbsp = '\u00a0' %}
+{% set sent = namespace(message='') %}
+{% for category, message in get_flashed_messages(with_categories=true) if category == 'success' %}{% set sent.message = message %}{% endfor %}
+{#- A topic that belongs to a hidden page (feature_key, for example Records request) shows only once that page is published -#}
+{% set topics = [] %}
+{% for t in lists.contact_form_topics if not t.feature_key or feature_on(t.feature_key) %}{% set _ = topics.append(t) %}{% endfor %}
+{#- Which block holds the standard address for each topic key -#}
+{% set topic_emails = {'general': blocks.contact_email, 'calgames': blocks.contact_calgames_email,
+                       'registration': blocks.contact_registration_email, 'conference': blocks.contact_conference_email,
+                       'volunteer': blocks.contact_volunteer_email, 'sponsor': blocks.contact_sponsor_email,
+                       'press': blocks.contact_media_email, 'accessibility': blocks.accessibility_email} %}
+
+{#- 1. Page head -#}
+<section class="page-head contact-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {%- with crumbs = [(blocks.contact_crumb_home, '/'), (blocks.contact_crumb, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks.contact_hero_eyebrow %}<p class="eyebrow">{{ blocks.contact_hero_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.contact_hero_title }}</h1>
+      {%- if blocks.contact_hero_summary %}<p class="page-head-summary">{{ blocks.contact_hero_summary }}</p>{% endif %}
+    </div>
+    <div class="page-head-aside contact-head-aside">
+      {{ media('contact_hero_image', 'hero-contact', 'contact-hero-img', '(min-width: 900px) 40vw, 100vw', true, frame='3x2 plate') }}
+    </div>
+  </div>
+</section>
+
+{#- 2. Form beside the direct addresses -#}
+<section class="band band--white contact-main" id="message">
+  <div class="container">
+    <div class="split split--7-5 contact-split">
+      <div class="contact-form-col">
+        <h2 class="contact-form-title">{{ blocks.contact_form_title }}</h2>
+        {%- if sent.message %}
+        {% call form_sent(blocks.contact_sent_title, sent.message, blocks.contact_sent_again) %}{{ contact_form(topics) }}{% endcall %}
+        {%- else %}
+        {{ contact_form(topics) }}
+        {%- endif %}
+      </div>
+      <aside class="contact-aside">
+        {%- set methods = [] %}
+        {#- Press has its own band below with the address in full, so the list leaves it out -#}
+        {%- for t in topics if t.label %}
+        {%- set email = (t.email or topic_emails.get(t.key or '', '')) %}
+        {%- set has_band = t.key == 'press' and blocks.contact_show_press == 'on' %}
+        {%- if email and not has_band %}{% set _ = methods.append((t, email)) %}{% endif %}
+        {%- endfor %}
+        {%- if methods %}
+        <div class="card card--accent-purple contact-direct">
+          <h2 class="card-title contact-direct-title">{{ blocks.contact_direct_title }}</h2>
+          {#- While no address is live the card is a directory: one line says what a row does (it opens the form with
+              its topic picked), each row shows its proposed address as quiet text with no copy button, and the
+              "Proposed" chip and the Global note sit under the rows as the footnote that explains the quiet text.
+              The line is said once and each row points at it (aria-describedby), so nothing repeats row by row.
+              Once "WRRF email addresses are live" is on, the rows turn back into mail links with a copy button. -#}
+          {%- set live = emails_live() %}
+          {%- set lead = '' if live else blocks.contact_direct_pending_lead %}
+          {%- if lead %}<p class="contact-direct-lead" id="contact-direct-lead">{{ lead }}</p>{% endif %}
+          <ul class="contact-methods{% if not live %} contact-methods--pending{% endif %}">
+            {%- for t, email in methods %}
+            {%- if live %}
+            <li class="contact-method">
+              {{ icon_tile(t.icon or 'mail', 'purple', 'sm') }}
+              <div class="contact-method-body">
+                <p class="contact-method-label">{{ t.label }}</p>
+                {{ email_link(email, cls='contact-method-email') }}
+              </div>
+              <button class="btn btn--ghost btn--icon btn--sm contact-method-copy" type="button" data-copy="{{ email }}" aria-label="{{ blocks.contact_direct_copy }}: {{ email }}">{{ icon('copy', 18) }}</button>
+            </li>
+            {%- else %}
+            <li class="contact-method">
+              <a class="contact-method-link" href="{{ url_for('contact.index', topic=(t.key or t.label)) }}#message"{% if lead %} aria-describedby="contact-direct-lead"{% endif %}>
+                {{ icon_tile(t.icon or 'mail', 'purple', 'sm') }}
+                <span class="contact-method-body">
+                  <span class="contact-method-label">{{ t.label }}</span>
+                  {{ email_link(email, cls='contact-method-email') }}
+                </span>
+                {#- with no line to point at, each row names where it goes itself -#}
+                <span class="contact-method-go">{{ icon('arrow-right', 18) }}{% if not lead %}<span class="visually-hidden">{{ blocks.emails_form_button }}</span>{% endif %}</span>
+              </a>
+            </li>
+            {%- endif %}
+            {%- endfor %}
+          </ul>
+          {%- if not live and (blocks.emails_pending_note or blocks.contact_direct_pending_chip) %}
+          <p class="caption contact-direct-note">{% if blocks.contact_direct_pending_chip %}<span class="chip chip--soon contact-direct-chip">{{ blocks.contact_direct_pending_chip }}</span> {% endif %}{{ blocks.emails_pending_note }}</p>
+          {%- endif %}
+        </div>
+        {%- endif %}
+        <div class="contact-info grid grid--max-2">
+          {%- if lists.contact_facts %}
+          <dl class="facts facts--card contact-facts">
+            {%- for f in lists.contact_facts if f.term and f.text %}<div><dt>{% if f.icon %}{{ icon(f.icon, 18) }}{% endif %}{{ f.term }}</dt><dd>{{ f.text }}</dd></div>{% endfor %}
+          </dl>
+          {%- endif %}
+          {%- if blocks.contact_address %}
+          <div class="contact-address">
+            {{ icon_tile('map-pin', 'gold', 'sm') }}
+            <div>
+              <p class="contact-method-label">{{ blocks.contact_address_title }}</p>
+              {#- "Forum, Inc." stays together, so a narrow column never leaves "Inc." alone on a line -#}
+              <address>{{ blocks.contact_address|replace(', Inc.', ',' ~ nbsp ~ 'Inc.')|nl2br }}</address>
+            </div>
+          </div>
+          {%- endif %}
+        </div>
+      </aside>
+    </div>
+    {%- if blocks.contact_safety_text %}
+    {#- 911 and the outside report come first (contact_safety_text), then WRRF. safety_contact() gives the dedicated
+        safety address once it is live, and the primary address with a short note until then (app/routes/trust.py). -#}
+    {%- set sc = safety_contact() %}
+    <div class="callout callout--purple contact-safety" id="safety">
+      <div class="contact-safety-copy">
+        <h3 class="callout-title">{{ blocks.contact_safety_title }}</h3>
+        <p>{{ blocks.contact_safety_text }}</p>
+        {#- While no address is live the button opens the contact form, so the note says so (it points at the button) -#}
+        {%- if sc.note %}<p class="caption trust-pending">{{ sc.note if emails_live() else (blocks.safety_address_pending_form or sc.note) }}</p>{% endif %}
+        {%- if blocks.contact_safety_link %}<p class="contact-safety-more"><a class="link-arrow" href="/safety">{{ blocks.contact_safety_link }}</a></p>{% endif %}
+      </div>
+      {%- if sc.email and sc.href %}<a class="btn btn--outline-purple" href="{{ sc.href }}">{{ icon('shield', 18) }}{{ sc.email if sc.dedicated else sc.email|email_label }}</a>{% endif %}
+    </div>
+    {%- endif %}
+  </div>
+</section>
+
+{#- 3. Sponsor WRRF: one line and a button to the Sponsor WRRF page (/contact/sponsor) -#}
+{% if blocks.contact_show_sponsor == 'on' and blocks.contact_sponsor_url|url_ok %}
+<section class="band band--purple band--tight band--art band--art-network band--art-soft contact-sponsor" id="sponsor">
+  <div class="container">
+    {#- data-reveal-on-scroll: the one-line rows rise into view like the cards and callouts above them (main.js) -#}
+    <div class="contact-press contact-sponsor-line" data-reveal-on-scroll>
+      {{ icon_tile('hand-heart', 'gold', 'lg') }}
+      <div class="contact-press-copy">
+        <h2>{{ blocks.contact_sponsor_title }}</h2>
+        <p>{{ blocks.contact_sponsor_text }}</p>
+      </div>
+      <a class="btn btn--gold btn--arrow" href="{{ blocks.contact_sponsor_url|url_ok }}">{{ blocks.contact_sponsor_button }}</a>
+      {%- if feature_on('donate_open') and blocks.contact_donate_button %}<a class="btn btn--outline" href="/donate">{{ blocks.contact_donate_button }}</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- 4. Media and press -#}
+{% if blocks.contact_show_press == 'on' %}
+<section class="band band--fog band--tight contact-press-band" id="press">
+  <div class="container">
+    <div class="contact-press" data-reveal-on-scroll>
+      {{ icon_tile('newspaper', 'green-tint', 'lg') }}
+      <div class="contact-press-copy">
+        <h2>{{ blocks.contact_press_title }}</h2>
+        <p>{{ blocks.contact_press_text }}</p>
+      </div>
+      {%- if blocks.contact_media_email|mailto %}
+      {#- The address is the label only once addresses are live; until then the button opens the form (topic press) -#}
+      <a class="btn btn--purple" href="{{ blocks.contact_media_email|mailto }}">{{ icon('mail', 18) }}{{ blocks.contact_media_email if emails_live() else (blocks.contact_media_button or blocks.emails_form_button) }}</a>
+      {%- endif %}
+    </div>
+    {#- Media kit (app/content/presskit.py): hidden until presskit_open is on; signed-in staff see a marked preview -#}
+    {%- set kit = feature_state('presskit_open') %}
+    {%- if kit %}{% include "pages/_presskit.html" %}{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{#- 5. Language help: the note, the languages WRRF can help with (hidden while empty), and the browser translation tip -#}
+{% with language_full = true %}{% include "partials/language-help.html" %}{% endwith %}
+{% endblock %}

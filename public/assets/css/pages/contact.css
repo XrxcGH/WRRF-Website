@@ -1,0 +1,205 @@
+/* Contact page, plus the form success state that Volunteer reuses. Prefixed contact- and form-. Tokens only. */
+
+/* ---------------------------------------------------------------- success state (shared) */
+.form-sent { display: grid; justify-items: center; gap: var(--space-3); padding: clamp(28px, 4vw, 64px) clamp(18px, 3vw, 48px); border: 1px solid var(--hairline); border-top: 6px solid var(--green); border-radius: var(--radius-lg); background: var(--green-tint); text-align: center; box-shadow: var(--shadow-2); }
+.form-sent > * { margin: 0; }
+/* boxes of this file that the shared tile list in styles.css does not name: their text and titles wrap greedily (R3) */
+.form-sent, .contact-address { --wrap-display: wrap; --text-cap: none; text-wrap: wrap; }
+.form-sent-mark { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--green); color: var(--white); box-shadow: 0 0 0 10px rgb(var(--green-rgb) / 0.18); }
+.form-sent-title { font-size: var(--fs-h2); font-style: normal; font-weight: 800; color: var(--green); }
+/* the message wraps like all text in a box (tile rule R3): on one line where it fits, otherwise each line runs to the */
+/* edge and breaks only where the next word no longer fits */
+.form-sent-text { max-width: 100%; font-size: var(--fs-lg); }
+.form-sent-again { width: 100%; margin-top: var(--space-4); text-align: start; }
+.form-sent-again > summary { display: flex; width: fit-content; margin-inline: auto; list-style: none; cursor: pointer; }
+.form-sent-again > summary::-webkit-details-marker { display: none; }
+.form-sent-again[open] > summary { margin-bottom: var(--space-4); }
+@media (prefers-reduced-motion: no-preference) {
+  .form-sent { animation: form-sent-in var(--dur-slow) var(--ease-out) both; }
+  .form-sent-mark { animation: form-sent-pop var(--dur-slow) var(--ease-spring) both 120ms; }
+  .form-sent-tick { stroke-dasharray: 40; stroke-dashoffset: 40; animation: form-sent-draw 520ms var(--ease-out) forwards 420ms; }
+  @keyframes form-sent-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes form-sent-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes form-sent-draw { to { stroke-dashoffset: 0; } }
+}
+.form-errors:focus-visible { outline-offset: 3px; }
+.form-sent:focus { outline: none; }
+.form-sent:focus-visible { outline: 3px solid var(--purple); outline-offset: 4px; }
+/* The sent state already says it, and it takes focus; the server's flash and the toast would repeat it a third time. */
+body:has([data-covers-flash]) .flash-wrap:not(:has(.flash-error, .flash-info)) { display: none; }
+
+/* ---------------------------------------------------------------- page head */
+.contact-head .page-head-inner { align-items: center; }
+.contact-head-aside { display: flex; align-items: center; justify-content: flex-end; }
+.contact-head-aside .media-frame { width: 100%; max-width: var(--page-head-art-max, 520px); }
+/* the plate drifts a few pixels, slowly, like every page-head picture on the site (styles.css media-float) */
+@media (prefers-reduced-motion: no-preference) { .contact-head-aside .media-frame { animation: media-float 9s var(--ease-in-out) infinite alternate; } }
+@media (max-width: 899.98px) {
+  .contact-head-aside { justify-content: center; }
+  .contact-head-aside .media-frame { max-width: 360px; }
+}
+
+/* ---------------------------------------------------------------- form column */
+.contact-split { align-items: start; }
+.contact-form-col { container: contact-form / inline-size; }
+.contact-form-title { margin: 0 0 var(--space-5); }
+.contact-form-col > .form-card { margin: 0; }
+/* beside the aside (viewports of 900 to about 1060px) the card is 480px inside, 16px short of two shared 240px */
+/* fields, so Name, Email, Team and Subject stacked and the form ran 200px past the aside. Two across from 500px. */
+@container contact-form (min-width: 500px) { .contact-form .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* topic quick-switch: radio inputs styled as chips; the note under the row belongs to the picked topic */
+.contact-topics { margin: 0 0 var(--space-5); padding: 0; border: 0; }
+.contact-topics > legend { padding: 0; margin-bottom: var(--space-3); font-weight: 700; }
+/* chips are sized to their words and wrap as whole chips, so a label never breaks across lines; the rows start at the */
+/* same edge as the legend, the note and the fields below */
+.contact-topic-grid { position: relative; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-3); }
+.contact-topic-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.contact-topic-chip { order: 1; flex: 0 1 auto; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; text-align: center; line-height: 1.2; border: 1.5px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--white); color: var(--purple); font-size: var(--fs-sm); font-weight: 700; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur) var(--ease-spring); }
+/* the topic icon and the tick share one slot, so picking a topic swaps them and the chip keeps its width (the row */
+/* never shifts under the pointer) */
+.contact-topic-icon { flex: none; display: inline-grid; place-items: center; }
+.contact-topic-icon > .icon { grid-area: 1 / 1; transition: opacity var(--dur-fast) var(--ease-out), scale var(--dur) var(--ease-spring); }
+.contact-topic-tick { opacity: 0; scale: 0.4; stroke-width: 3; }
+/* phone-width form: two chips across, so eleven topics are six short rows, not eleven full-width bars; the words may */
+/* wrap inside a chip (greedily, tile rule R3: no balance, VA1-07), and a chip left alone at the end takes the whole row */
+@container contact-form (max-width: 519.98px) {
+  .contact-topic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .contact-topic-chip { white-space: normal; padding-inline: var(--space-2); }
+  .contact-topic-grid > .contact-topic-note { grid-column: 1 / -1; }
+}
+/* From 340px of form width the browser does the measuring: each chip asks for half a row and is never narrower than */
+/* its words on one line (min-width: fit-content), so a label that half a row cannot hold ("Media or photo removal" */
+/* at 390) takes a whole row instead of breaking in two, and a chip left alone on a row (before a long one, or at the */
+/* end) grows to fill it. Two chips that share a row are equal. A label longer than the whole row still wraps. */
+@container contact-form (min-width: 340px) and (max-width: 519.98px) {
+  .contact-topic-grid { display: flex; }
+  .contact-topic-chip { flex: 1 1 calc(50% - var(--space-2) / 2 - 0.1px); min-width: fit-content; }
+}
+/* the narrowest phones: half a row cannot hold the longest label, so the rows the template marked take a whole row */
+@container contact-form (max-width: 339.98px) {
+  .contact-topic-chip--wide { grid-column: 1 / -1; }
+}
+.contact-topic-chip:hover { border-color: var(--purple); background: var(--lavender); transform: translateY(-1px); }
+.contact-topic-chip:active { transform: scale(0.96); }
+.contact-topic-input:checked + .contact-topic-chip { background: var(--purple); border-color: var(--purple); color: var(--white); }
+/* a tick on the picked topic, so the state never depends on colour alone */
+.contact-topic-input:checked + .contact-topic-chip .contact-topic-icon > .icon:not(.contact-topic-tick) { opacity: 0; scale: 0.4; }
+.contact-topic-input:checked + .contact-topic-chip .contact-topic-tick { opacity: 1; scale: 1; }
+.contact-topic-input:focus-visible + .contact-topic-chip { outline: 3px solid var(--purple); outline-offset: 3px; }
+.contact-topic-input[aria-invalid="true"] + .contact-topic-chip { border-color: var(--ember); }
+.contact-topic-note { order: 2; display: none; flex-basis: 100%; margin: var(--space-1) 0 0; padding: var(--space-2) var(--space-3); border-inline-start: 4px solid var(--gold); background: var(--gold-tint); font-size: var(--fs-sm); color: var(--ink); }
+.contact-topic-input:checked + .contact-topic-chip + .contact-topic-note { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .contact-topic-input:checked + .contact-topic-chip + .contact-topic-note { animation: form-sent-in var(--dur) var(--ease-out); }
+}
+
+/* ---------------------------------------------------------------- aside: addresses */
+.contact-aside { display: grid; gap: var(--space-5); align-content: start; container: contact-aside / inline-size; }
+.contact-aside > * { margin: 0; }
+/* the aside card is about 470px wide: each label sits above its value so the value gets the whole row and keeps one line */
+.contact-facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+/* each label wears a small icon (the list's own icon field), so the card is not two bare sentences */
+.contact-facts dt { display: flex; align-items: center; gap: var(--space-2); }
+.contact-facts dt > .icon { flex: none; color: var(--purple); }
+.contact-direct-title { margin: 0 0 var(--space-3); font-size: var(--fs-h3); font-style: normal; }
+.contact-methods { display: grid; margin: 0; padding: 0; list-style: none; }
+.contact-method { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-2) 0; border-bottom: 1px solid var(--hairline); }
+.contact-method:last-child { border-bottom: 0; }
+.contact-method .icon-tile { margin: 0; }
+/* only the row under the pointer answers: the shared card rule would tilt all six icon tiles at once */
+.contact-direct:hover .contact-method .icon-tile { transform: none; }
+.contact-direct .contact-method:hover .icon-tile { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+.contact-method-label { display: block; margin: 0; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; color: var(--green); }
+.contact-method-email { display: block; overflow-wrap: anywhere; font-weight: 700; color: var(--purple); }
+/* live addresses on the narrowest phones: the copy button moves up beside the label, so the address has the whole row */
+/* and never breaks inside its domain */
+@container contact-aside (max-width: 339.98px) {
+  .contact-methods:not(.contact-methods--pending) .contact-method { grid-template-areas: "icon label copy" "icon mail mail"; row-gap: 0; }
+  .contact-methods:not(.contact-methods--pending) .contact-method-body { display: contents; }
+  .contact-methods:not(.contact-methods--pending) .contact-method > .icon-tile { grid-area: icon; }
+  .contact-methods:not(.contact-methods--pending) .contact-method-label { grid-area: label; align-self: end; }
+  .contact-methods:not(.contact-methods--pending) .contact-method-email { grid-area: mail; align-self: start; }
+  .contact-methods:not(.contact-methods--pending) .contact-method-copy { grid-area: copy; }
+}
+/* addresses that are not live yet (switch "WRRF email addresses are live" off) are proposals: quiet text instead of the */
+/* bold purple of a link, and no copy button. The whole row is one link that opens the form with its topic picked. */
+/* the card reads top to bottom as a directory: what a row does, the rows, then the footnote that explains the quiet */
+/* addresses (the "Proposed" chip and the Global note), set off from the last row by a hairline */
+.contact-direct-lead { margin: 0 0 var(--space-2); color: var(--ink); }
+.contact-direct-note { margin: var(--space-2) 0 0; padding-block-start: var(--space-3); border-block-start: 1px solid var(--hairline); }
+.contact-direct-chip { margin-inline-end: var(--space-1); vertical-align: middle; font-style: normal; }
+.contact-methods--pending .contact-method { display: block; padding: 0; }
+.contact-method-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); margin-inline: calc(-1 * var(--space-2)); padding: var(--space-2); border-radius: var(--radius); color: inherit; text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out); }
+.contact-method-link:hover { background: var(--lavender); color: inherit; }
+.contact-method-link .contact-method-body { display: grid; }
+/* the row is the link (64px tall), so the address inside keeps its line height: the 44px touch height that a live */
+/* mail link needs left 20px of air between each label and its address on phones */
+.contact-methods--pending .contact-method-email { min-height: 0; font-weight: 400; color: var(--slate); }
+.contact-method-go { display: inline-grid; place-items: center; color: var(--purple); transition: translate var(--dur) var(--ease-out); }
+.contact-method-link:hover .contact-method-go, .contact-method-link:focus-visible .contact-method-go { translate: var(--space-1) 0; }
+/* the facts card and the address card are a tile row on the fluid engine ("grid grid--max-2" in the template): side by
+   side where the aside holds two text columns of --tile-text (the aside stacked under the form on a tablet), one above
+   the other in the narrow aside beside the form. The aside's own width decides, not the viewport. */
+.contact-info { --tile-text: 30ch; --grid-gap: var(--space-4); }
+.contact-address { display: flex; align-items: center; gap: var(--space-3); padding: var(--pad-card); border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--white); }
+.contact-address address { font-style: normal; font-weight: 600; line-height: 1.4; }
+.contact-safety { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-6); margin: var(--space-6) 0 0; }
+/* title, text, note and link share one even rhythm; the title keeps 12px above its text, like every callout title */
+.contact-safety-copy { flex: 1 1 32ch; display: grid; gap: var(--space-2); }
+.contact-safety-copy > * { margin: 0; }
+.contact-safety-copy .callout-title { margin-bottom: var(--space-1); }
+/* the three one-line rows (safety, sponsor, press) share one centered width, so each button sits beside its text */
+/* instead of far away at the other edge of the container. The width is the text measure plus the icon tile, the gaps */
+/* and the widest button, in font units: the box is the measure (the safety text fills its callout to the button), and */
+/* the row follows the type and the room it has, not a viewport breakpoint. A row that would stop within two space-8 */
+/* of the container's width takes the whole width instead, so it never leaves a thin margin beside it. */
+.contact-main, .contact-sponsor, .contact-press-band { --contact-row: calc(64ch + 26rem); }
+.contact-safety, .contact-press { max-width: clamp(var(--contact-row), (var(--contact-row) + 2 * var(--space-8) - 100%) * 9999, 100%); margin-inline: auto; }
+
+/* ---------------------------------------------------------------- sponsor */
+.contact-sponsor-copy > :last-child { margin-bottom: 0; }
+.contact-taxid { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin-block: var(--space-3); padding: var(--space-2) var(--space-4); border: 1px solid var(--line-dark); border-radius: var(--radius); background: rgb(var(--night-rgb) / 0.5); }
+.contact-taxid-label { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; color: var(--gold); }
+.contact-taxid-number { font-size: var(--fs-h3); font-weight: 800; color: var(--white); font-variant-numeric: tabular-nums; }
+.contact-ways { gap: var(--space-3); }
+.contact-way { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line-dark); border-radius: var(--radius-lg); background: rgb(var(--night-rgb) / 0.55); font-weight: 700; color: var(--white); transition: transform var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out); }
+.contact-way:hover { transform: translateY(-3px); background: rgb(var(--night-rgb) / 0.8); }
+
+/* ---------------------------------------------------------------- press */
+.contact-press { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-4) var(--space-6); }
+.contact-press-copy { flex: 1 1 32ch; max-width: 64ch; }
+.contact-press-copy > * { margin: 0; }
+.contact-press-copy h2 { margin-bottom: var(--space-1); font-size: var(--fs-h3); }
+.contact-press .btn { margin-inline-start: auto; }
+/* the row answers the pointer like a card does: its icon tile tips while the row (or its button) is hovered or focused */
+@media (prefers-reduced-motion: no-preference) {
+  .contact-press:hover > .icon-tile, .contact-press:focus-within > .icon-tile { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+}
+@media (max-width: 719.98px) { .contact-press .btn { margin-inline: 0; } .contact-press { justify-content: flex-start; } }
+
+/* ---------------------------------------------------------------- language band */
+/* the same look as the other small section headings on this page (Sponsor WRRF, Media and Press): upright, green */
+.language-help-title { font-size: var(--fs-h3); }
+
+/* after sending, the success card hugs its content (it never stretches into a tall, mostly empty green panel). Beside */
+/* a taller aside it stays in view while the page scrolls, so the column never shows a hole under it. */
+.contact-form-col, .vol-form-col { display: flex; flex-direction: column; }
+.contact-form-col > .form-sent, .vol-form-col > .form-sent { flex: none; }
+@media (min-width: 900px) {
+  .contact-split:has(.form-sent), .vol-signup .split:has(.form-sent) { align-items: stretch; }
+  .contact-form-col > .form-sent, .vol-form-col > .form-sent { position: sticky; top: calc(var(--chrome-vis) + var(--space-5)); }
+}
+
+/* Windows high contrast removes backgrounds: the picked topic keeps a system highlight */
+@media (forced-colors: active) {
+  .contact-topic-input:checked + .contact-topic-chip { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .contact-topic-input:focus-visible + .contact-topic-chip { outline-color: CanvasText; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-way:hover, .contact-topic-chip:hover, .contact-topic-chip:active { transform: none; }
+  .contact-method-link:hover .contact-method-go, .contact-method-link:focus-visible .contact-method-go { translate: none; }
+  .contact-topic-icon > .icon { scale: 1; }
+  .contact-direct .contact-method:hover .icon-tile { transform: none; }
+}

@@ -1,0 +1,122 @@
+{% extends "layout.html" %}
+{#- Accessibility (/accessibility). Copy: app/content/accessibility.py (group Privacy). WCAG 2.2 Level AA is a TARGET,
+    never a claim of conformance. The address is accessibility_contact() (its own block once filled in, else the
+    primary contact address) and shows only while 'emails_live' is on; requests use the contact form topic
+    "Accessibility or accommodation" (the buttons). The known-issues list prints nothing while it is empty. The
+    report band links to Safety and Reporting (safety_link_label, the same text Volunteer and CalGames use). -#}
+{% from "partials/ui.html" import icon, icon_tile, media with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/trust.css') }}">{% endblock %}
+{% block content %}
+{%- set address = accessibility_contact() %}
+{%- set ask_url = '/contact?topic=accessibility#message' %}
+{%- set status = blocks.accessibility_status_adopted if feature_on('accessibility_policy_adopted') else blocks.accessibility_status_draft %}
+
+{#- 1. Page head with the target card -#}
+<section class="page-head band--art band--art-grid band--art-end trust-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {%- with crumbs = [(blocks.accessibility_crumb_home, '/'), (blocks.accessibility_title, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks.accessibility_eyebrow %}<p class="eyebrow">{{ blocks.accessibility_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.accessibility_title }}</h1>
+      {%- if blocks.accessibility_summary %}<p class="page-head-summary">{{ blocks.accessibility_summary }}</p>{% endif %}
+    </div>
+    {%- if blocks.accessibility_target_value %}
+    <div class="page-head-aside trust-head-aside">
+      <div class="trust-emergency trust-target">
+        {{ icon_tile('accessibility', 'gold', 'lg', 'icon-tile--round') }}
+        {%- if blocks.accessibility_target_label %}<p class="trust-emergency-label">{{ blocks.accessibility_target_label }}</p>{% endif %}
+        <p class="trust-target-value">{{ blocks.accessibility_target_value }}</p>
+        {%- if blocks.accessibility_target_note %}<p class="trust-emergency-text">{{ blocks.accessibility_target_note }}</p>{% endif %}
+      </div>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+
+{#- 2. What the target covers, beside brand artwork -#}
+{%- if lists.accessibility_points %}
+<section class="band band--white" id="target">
+  <div class="container">
+    <div class="split split--5-7 split--center split--reverse trust-split">
+      <div>
+        <h2 class="rule">{{ blocks.accessibility_points_title }}</h2>
+        <ul class="icon-row grid trust-points">
+          {%- for p in lists.accessibility_points if p.title %}
+          <li>{{ icon_tile(p.icon or 'check-circle', 'gold-tint', 'sm') }}<div><strong>{{ p.title }}</strong>{% if p.text %}<p>{{ p.text|hold }}</p>{% endif %}</div></li>
+          {%- endfor %}
+        </ul>
+      </div>
+      {#- joining nodes: the signal picture (card-8) belongs to the mailing-list pages, so each page keeps its own -#}
+      {{ media('accessibility_image', 'card-5', frame='4x3 plate') }}
+    </div>
+  </div>
+</section>
+{%- endif %}
+
+{#- 3. Ask for an accommodation (Non-Discrimination Policy section 3, a draft until adopted) -#}
+{%- if lists.accessibility_ask_steps %}
+<section class="band band--purple band--art band--art-network band--art-sides band--art-soft" id="accommodations">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {%- if blocks.accessibility_ask_eyebrow %}<p class="eyebrow">{{ blocks.accessibility_ask_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.accessibility_ask_title }}</h2>
+    </header>
+    <ol class="trust-steps trust-steps--dark grid grid--even">
+      {%- for s in lists.accessibility_ask_steps if s.title %}
+      <li class="trust-step">
+        <span class="trust-step-visual">{{ icon_tile(s.icon or 'check-circle', 'gold', 'lg') }}<span class="trust-step-num" aria-hidden="true">{{ loop.index }}</span></span>
+        <h3 class="trust-step-title">{{ s.title }}</h3>
+        {%- if s.text %}<p>{{ s.text|hold }}</p>{% endif %}
+      </li>
+      {%- endfor %}
+    </ol>
+    <div class="trust-actions" data-reveal-on-scroll>
+      <div class="btn-row">
+        {%- if blocks.accessibility_ask_button %}<a class="btn btn--gold btn--arrow" href="{{ ask_url }}">{{ blocks.accessibility_ask_button }}</a>{% endif %}
+        {%- if blocks.accessibility_venue_url|url_ok and blocks.accessibility_venue_link %}<a class="btn btn--outline" href="{{ blocks.accessibility_venue_url|url_ok }}">{{ blocks.accessibility_venue_link }}</a>{% endif %}
+      </div>
+      {%- if status %}<p class="trust-status">{{ icon('info', 18) }}<span>{{ status }}</span></p>{% endif %}
+    </div>
+  </div>
+</section>
+{%- endif %}
+
+{#- 4. Report a barrier on this site, and the known issues (hidden while the list is empty). What to tell us is three
+    chips (accessibility_report_points), not a sentence; the block's parts rise in one after another (data-stagger). -#}
+{%- set issues = [] %}
+{%- for i in lists.accessibility_known_issues if i.issue %}{% set _ = issues.append(i) %}{% endfor %}
+{%- set tell = (lists.accessibility_report_points or [])|selectattr('title')|list %}
+<section class="band band--fog band--art band--art-facets band--art-sides" id="report">
+  <div class="container">
+    <div class="trust-conduct" data-stagger>
+      {{ icon_tile('flag', 'purple', 'lg', 'icon-tile--plate') }}
+      <h2>{{ blocks.accessibility_report_title }}</h2>
+      {%- if blocks.accessibility_report_text %}<p class="lead">{{ blocks.accessibility_report_text }}</p>{% endif %}
+      {%- if tell %}
+      <ol class="trust-rule-list trust-tell-list">
+        {%- for t in tell %}<li>{{ icon(t.icon or 'check', 18) }}<span>{{ t.title }}</span></li>{% endfor %}
+      </ol>
+      {%- endif %}
+      <div class="btn-row">
+        {%- if blocks.accessibility_report_button %}<a class="btn btn--purple btn--arrow" href="{{ ask_url }}">{{ blocks.accessibility_report_button }}</a>{% endif %}
+      </div>
+      {#- The address shows only while WRRF addresses are live; until then the button above (the contact form) is the way -#}
+      {%- if address and emails_live() %}<p class="trust-address-line">{{ blocks.accessibility_address_label }} {{ email_link(address) }}</p>{% endif %}
+      {%- if blocks.safety_link_label %}<p><a class="link-arrow" href="/safety">{{ blocks.safety_link_label }}</a></p>{% endif %}
+    </div>
+    {%- if issues %}
+    <div class="trust-issues">
+      <h3>{{ blocks.accessibility_issues_title }}</h3>
+      <ul class="trust-issue-list">
+        {%- for i in issues %}
+        <li class="card card--compact">
+          <p class="trust-issue-name"><strong>{{ i.issue }}</strong>{% if i.status %} <span class="chip chip--soon">{{ i.status }}</span>{% endif %}</p>
+          {%- if i.fix %}<p>{{ i.fix }}</p>{% endif %}
+        </li>
+        {%- endfor %}
+      </ul>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{% endblock %}

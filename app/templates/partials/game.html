@@ -1,0 +1,55 @@
+{#- Game badges: one small emblem per <em>FIRST</em> Robotics Competition season that CalGames could have played (2008 to 2026).
+    Import: {% from "partials/game.html" import game_badge, GAMES %}
+
+    GAMES maps each season to its official game name from the <em>FIRST</em> season history (firstinspires.org, Archived
+    Games), written the way this site shows game names (title case; data.history.game_name gives the same text, tested).
+    The 2008 name is built with an upper filter because it is alt text (plain, no italics) and the brand lint asks for
+    the word in italics wherever it is typed in a template.
+    CalGames plays that season's FRC game, so the badge for a CalGames year is the badge of that season.
+
+    game_badge(year, size=48, cls='', decorative=false)
+      year        a season (int or text; the first four characters are read, so a row's year works as is)
+      size        rendered width and height in px (the drawings are 48 x 48 and stay legible down to 24)
+      cls         extra classes on the <img>
+      decorative  true where the game name is printed right beside the badge: the image then has alt="" so a
+                  screen reader does not read the name twice. Otherwise alt is "Game: <official name> (<year>)".
+      game        optional: the game name a row actually records. When it is not that year's game (a replay of
+                  another season), the badge of the season with that name is used; an unknown name renders nothing.
+    An unknown year renders nothing (never a broken image).
+    The drawings (public/assets/img/art/game/game-YYYY.svg) are original schematics of each season's real game pieces,
+    in the brand palette, each citing its game manual in a comment; see tests/test_game_badges.py. -#}
+
+{%- set GAMES = {
+  2008: ('first'|upper) ~ ' Overdrive',
+  2009: 'Lunacy',
+  2010: 'Breakaway',
+  2011: 'Logo Motion',
+  2012: 'Rebound Rumble',
+  2013: 'Ultimate Ascent',
+  2014: 'Aerial Assist',
+  2015: 'Recycle Rush',
+  2016: 'Stronghold',
+  2017: 'Steamworks',
+  2018: 'Power Up',
+  2019: 'Destination: Deep Space',
+  2020: 'Infinite Recharge',
+  2021: 'Infinite Recharge',
+  2022: 'Rapid React',
+  2023: 'Charged Up',
+  2024: 'Crescendo',
+  2025: 'Reefscape',
+  2026: 'Rebuilt',
+} -%}
+
+{%- macro game_badge(year, size=48, cls='', decorative=false, game='') -%}
+{%- set ns = namespace(y=(year|string|trim)[:4]|int(0)) -%}
+{%- if game and (GAMES.get(ns.y) or '')|lower != (game|string|trim|lower) -%}
+  {#- a year that played another season's game (a replay): the badge of the season with that name, or nothing -#}
+  {%- set ns.y = 0 -%}
+  {%- for k, v in GAMES|dictsort if v|lower == (game|string|trim|lower) %}{% set ns.y = k %}{% endfor -%}
+{%- endif -%}
+{%- set y = ns.y -%}
+{%- if y in GAMES -%}
+<img class="game-badge{% if cls %} {{ cls }}{% endif %}" src="{{ asset('img/art/game/game-' ~ y ~ '.svg') }}" alt="{{ '' if decorative else 'Game: ' ~ GAMES[y] ~ ' (' ~ y ~ ')' }}"{% if decorative %} aria-hidden="true"{% endif %} width="{{ size|int(48) }}" height="{{ size|int(48) }}" loading="lazy" decoding="async">
+{%- endif -%}
+{%- endmacro -%}

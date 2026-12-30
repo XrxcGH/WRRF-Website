@@ -1,0 +1,312 @@
+/* Printable sheets (volunteer flyer, sponsor one-pager), the mailing-list join component, the sign-up pages and
+   the two staff tools (Mailing Lists, Print Codes). Owner: lists-collateral.
+   Colours, type and spacing come from the design tokens in styles.css. No letter-spacing, Barlow only.
+   Paper: the sheets fit both US Letter and A4 (the shared area is 210 by 279 mm); the browser's Print command makes
+   the PDF. Everything reads in black and white: purple and green print as dark greys, gold only decorates. */
+
+/* ---------------------------------------------------------------- join component (Home, Volunteer, sign-up page) */
+.join-card { text-align: start; }
+.join-card-head { display: flex; align-items: center; gap: var(--space-3); }
+.join-card-head .card-title { margin: 0; }
+.join-card-audience { display: flex; align-items: center; gap: var(--space-2); }
+.join-card .card-actions { margin-block-start: auto; }
+.join-card--compact { gap: var(--space-3); padding: var(--space-4); }
+/* compact: the card gap alone separates the title from the button (the same 12px as the card above it on Volunteer) */
+.join-card--compact .card-actions { padding-block-start: 0; }
+.join-lists--compact { display: grid; gap: var(--space-3); }
+.join-lists-note { margin: var(--space-3) auto 0; max-width: 80ch; text-wrap: balance; }
+.join-lists--compact .join-lists-note { margin: var(--space-2) 0 0; }
+.join-lists--grid + .btn-row { margin-block-start: var(--space-5); }
+
+/* ---------------------------------------------------------------- sign-up and confirmation pages */
+.lists-head-aside { display: flex; justify-content: center; }
+.lists-head-aside .media-frame { width: min(300px, 100%); }
+/* stacked page head (under 900px): the picture only decorates, so it steps aside and the form starts on the first screen */
+@media (max-width: 899.98px) { .lists-head-aside { display: none; } }
+/* join-link mode with ONE list: a wide card (name and what it sends on the start side, the button on the end side)
+   centred in the band, instead of one narrow card adrift in it */
+.lists-links .grid > .join-card:only-child { flex: 0 1 min(100%, 80ch); }
+@media (min-width: 640px) {
+  .lists-links .grid > .join-card:only-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-6); row-gap: var(--space-2); }
+  .lists-links .grid > .join-card:only-child > * { grid-column: 1; margin: 0; }
+  .lists-links .grid > .join-card:only-child > .card-actions { grid-column: 2; grid-row: 1 / span 3; padding-block-start: 0; }
+}
+.join-lists--cards .join-lists-note { text-align: center; }
+/* the sign-up pages and the printable sheets place the staff preview notice straight in <main> (the full-width strip in
+   styles.css), like Donate and Records; it never prints */
+.lists-form-title { margin-block: 0 var(--space-5); }
+.lists-form .fieldset { display: grid; gap: var(--space-2); }
+.lists-form .fieldset .check { display: flex; align-items: center; gap: var(--space-2); }
+.lists-form-one { display: flex; align-items: center; gap: var(--space-3); margin: 0; }
+.lists-points { margin: 0; }
+.lists-points p { margin: var(--space-1) 0 0; }
+/* the sign-up page while no list exists (staff preview only): where the button wraps under the sentence (phones) it
+   keeps 24px from it, not the 8px row gap of the shared empty state, and the two sit on one center line instead of
+   the sentence at the start edge and the button at the end edge */
+.lists-empty { text-align: center; row-gap: var(--space-5); }
+@media (max-width: 519.98px) {
+  .lists-empty { justify-content: center; }
+  .lists-empty .btn { margin-inline: 0; }
+}
+/* the box is as wide as a lone join card (80ch) and centered, not the whole container: on a wide screen the sentence
+   and its button no longer sit 700px apart across an empty box */
+.lists-empty { max-inline-size: 80ch; margin-inline: auto; }
+.lists-confirm-card { display: grid; justify-items: center; gap: var(--space-4); text-align: center; padding: clamp(24px, 5vw, 48px); }
+/* the lede uses the card's full inner width (a short two-sentence message reads on one line where it fits) and wraps
+   at the card's edge where it does not; the action keeps the 20px+ gap the spacing standard asks under running text */
+.lists-confirm-card .lead { margin: 0; max-width: none; }
+.lists-confirm-card > .btn, .lists-confirm-form { margin-block-start: calc(var(--space-5) - var(--space-4)); }
+@media (max-width: 419.98px) { .lists-confirm-card > .btn { width: 100%; justify-content: center; } }
+.lists-confirm-list { margin: 0; font-size: var(--fs-lg); color: var(--purple); }
+.lists-confirm-form { margin: 0; }
+
+/* ---------------------------------------------------------------- staff tools */
+.lists-checks { list-style: none; margin: var(--space-4) 0; padding: 0; display: grid; gap: var(--space-2); }
+.lists-checks li { display: flex; align-items: flex-start; gap: var(--space-2); }
+/* a long setting name (GOOGLE_GROUPS_SERVICE_ACCOUNT_FILE) wraps inside its own column; the icon never shrinks away and stays on the first line */
+.lists-checks li > .icon { flex: none; margin-block-start: calc((1lh - 16px) / 2); }
+.lists-checks li > span:not(.visually-hidden) { min-width: 0; overflow-wrap: anywhere; }
+/* the setup problems name long settings (GOOGLE_GROUPS_SERVICE_ACCOUNT_FILE): a setting name too long for its line
+   breaks inside the box; the sentences fill each line like all tile text (they used to be balanced) */
+ul.lists-problems { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: 1.25em; list-style: disc; }   /* ul.: beats the reset's ul[class] */
+.lists-problems li { overflow-wrap: anywhere; }
+/* the "Missing for Automated Mode" callout keeps 20px under the last checklist line */
+.lists-checks + .callout { margin-block-start: var(--space-5); }
+.lists-checks li.is-met .icon { color: var(--green); }
+.lists-checks li.is-missing { color: var(--slate); }
+.lists-checks li.is-missing .icon { color: var(--ember-text); }
+/* Staff > Mailing Lists: three panels, each at the full width and each as tall as its own content (Lists, Mode in
+   Use, the log). No panel is stretched to match a taller neighbor, so an empty log is one short row, never a tall
+   blank box. Mode in Use spends its width inside: from 64rem of panel the checklist sits beside the "Missing for
+   Automated Mode" box; with nothing missing the checklist itself takes two columns, then three. The steps are the
+   widths at which a column holds the longest line (the GOOGLE_GROUPS_SERVICE_ACCOUNT_FILE check, about 31rem with
+   its mark): a narrower column would wrap half the checklist and break that setting name inside the box, so
+   below 64rem the checklist and the box stack and every line stays whole. */
+.lists-admin { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grid-gap); align-items: start; }
+.lists-admin-mode { container: lists-mode / inline-size; }
+@container lists-mode (min-width: 64rem) {
+  /* the mode name, its note and the checklist stack in the first column (the last row takes any height the box
+     adds); the box fills the second column from the top */
+  .lists-admin-mode > .admin-panel-body:has(> .callout) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr; column-gap: var(--space-6); align-items: start; }
+  .lists-admin-mode > .admin-panel-body:has(> .callout) > * { grid-column: 1; }
+  .lists-admin-mode > .admin-panel-body > .callout { grid-column: 2; grid-row: 1 / -1; margin-block-start: 0; }
+  .lists-admin-mode > .admin-panel-body:not(:has(> .callout)) > .lists-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }
+}
+@container lists-mode (min-width: 112rem) {
+  .lists-admin-mode > .admin-panel-body:not(:has(> .callout)) > .lists-checks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* the caption beside "Check the Google connection" keeps a readable line; when the panel is narrower than that it
+   takes its own row above the button */
+.lists-admin .admin-panel-foot > form > .caption { flex: 1 1 24rem; }
+
+/* Staff > Print Codes. The tiles fill the row (auto-fit), and the rows are balanced for the usual counts: six codes
+   sit 3 + 3 where four or five would fit, never 4 + 2 or 5 + 1. The widths are those of the panel, not the screen. */
+.admin-panel-body:has(> .print-codes) { container-type: inline-size; }
+.print-codes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+@container (min-width: 42rem) and (max-width: 56.49rem) {   /* three fit */
+  .print-codes:has(> :last-child:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 56.5rem) and (max-width: 70.99rem) {   /* four fit */
+  .print-codes:has(> :last-child:nth-child(5)), .print-codes:has(> :last-child:nth-child(6)),
+  .print-codes:has(> :last-child:nth-child(9)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (min-width: 71rem) and (max-width: 85.49rem) {   /* five fit */
+  .print-codes:has(> :last-child:nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .print-codes:has(> :last-child:nth-child(7)), .print-codes:has(> :last-child:nth-child(8)),
+  .print-codes:has(> :last-child:nth-child(11)), .print-codes:has(> :last-child:nth-child(12)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (min-width: 85.5rem) {   /* six or more fit */
+  .print-codes:has(> :last-child:nth-child(7)), .print-codes:has(> :last-child:nth-child(8)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .print-codes:has(> :last-child:nth-child(9)), .print-codes:has(> :last-child:nth-child(10)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.print-codes.print-codes--one { grid-template-columns: minmax(0, 15rem); margin-block-start: var(--space-5); }
+/* one tile: code, name, address, actions. The address row takes the spare height, so names and buttons line up
+   across a row even when one address wraps. */
+.print-code { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; align-content: start; gap: var(--space-2);
+  padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--white);
+  text-align: center; break-inside: avoid;
+  transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+.print-code:hover, .print-code:focus-within { border-color: var(--purple); box-shadow: var(--shadow-2); transform: translateY(-2px); }
+.print-code-art { width: 100%; max-width: 200px; }
+.print-code-art .qr-code { display: block; width: 100%; height: auto; }
+.print-code-label { margin: 0; font-weight: 700; color: var(--purple); }
+/* the address breaks after a slash (a <wbr> follows each one), never in the middle of a word while it fits */
+.print-code-url { margin: 0; max-inline-size: 100%; font-size: var(--fs-sm); color: var(--slate); overflow-wrap: break-word; }
+.print-code-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-block-start: var(--space-3); }
+@media (prefers-reduced-motion: reduce) {
+  .print-code { transition: none; }
+  .print-code:hover, .print-code:focus-within { transform: none; }
+}
+@media print { .print-code-actions { display: none; } .print-code { box-shadow: none; transform: none; } }
+/* "Make a code for any page": the field and its button on one line; an error sits directly under the field, also
+   on a phone, where the button moves under both */
+.print-code-form { display: grid; grid-template-columns: minmax(0, 32rem) auto; justify-content: start; align-items: end; gap: var(--space-2) var(--space-3); margin: 0; }
+.print-code-form > .field { grid-column: 1; grid-row: 1; margin: 0; }
+.print-code-form > .btn { grid-column: 2; grid-row: 1; }
+.print-code-form > .field-error { grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 479.98px) {
+  .print-code-form { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-3); }
+  .print-code-form > .btn { grid-column: 1; grid-row: 2; justify-self: start; }
+  .print-code-form > .field-error { margin-block-start: calc(var(--space-2) - var(--space-3)); }
+  .print-code-form:has(> .field-error) > .btn { grid-row: 3; }
+}
+
+/* ---------------------------------------------------------------- printable sheets: screen preview */
+.sheet-band > .container { display: grid; gap: var(--space-5); }
+/* the sheet's width follows the type (100ch: about a Letter page at the base font), so its rows keep their proportions
+   at every screen width instead of squeezing inside a fixed 816px box as the fluid font grows */
+.sheet-tools, .sheet, .sheet-page { width: 100%; max-width: 100ch; margin-inline: auto; }
+.sheet-tools-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.sheet-tools-help { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; max-width: 80ch; color: var(--slate); font-size: var(--fs-sm); }
+.sheet-tools-help .icon { flex: none; margin-block-start: 2px; color: var(--purple); }
+.sheet-layouts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.sheet-layouts .label { margin-inline-end: var(--space-1); color: var(--slate); }
+.sheet-layouts a { text-decoration: none; }
+.sheet-layouts a[aria-current="page"] { background: var(--purple); border-color: var(--purple); color: var(--white); }
+
+.sheet { position: relative; display: flex; flex-direction: column; gap: var(--space-5); padding: clamp(20px, 5vw, 56px);
+  background: var(--white); color: var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-2);
+  border-block-start: 6px solid var(--purple); overflow: hidden; }
+/* the Field Plate corner: a gold triangle in the top end corner */
+.sheet::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-end: 0; width: clamp(56px, 12vw, 104px);
+  aspect-ratio: 1; background: var(--gold); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+[dir="rtl"] .sheet::before { clip-path: polygon(0 0, 100% 0, 0 100%); }
+.sheet { --sheet-corner: clamp(40px, 10vw, 96px); }
+/* the sheet is a box of text: everything in it, its title too, wraps greedily (tile rule R3; styles.css) */
+.sheet { --wrap-display: wrap; --text-cap: none; text-wrap: wrap; }
+.sheet-head { display: grid; justify-items: start; gap: var(--space-2); padding-inline-end: var(--sheet-corner); }
+.sheet-logo { width: 200px; height: auto; margin-block-end: var(--space-3); }
+.sheet-eyebrow { margin: 0; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; color: var(--green); }
+.sheet-title { margin: 0; font-size: clamp(2rem, 6.5vw, 3.6rem); font-weight: 800; line-height: 1.02; color: var(--purple); }
+/* the lede sits below the gold corner, so it uses the whole text width of the sheet and keeps one line where it fits; */
+/* where it needs two lines, the first runs to the sheet's edge (text in a box wraps greedily: tile rule R3) */
+.sheet-lead { margin-block: var(--space-1) 0; margin-inline: 0 calc(-1 * var(--sheet-corner)); font-size: var(--fs-lg); }
+.sheet-section { display: grid; gap: var(--space-3); }
+.sheet-h2 { margin: 0; padding-block-end: var(--space-2); border-block-end: 2px solid var(--green); font-size: var(--fs-h4);
+  font-weight: 700; color: var(--green); }
+.sheet-h3 { margin: 0 0 var(--space-2); font-size: var(--fs-base); font-weight: 700; font-style: italic; color: var(--ink); }
+
+/* On screen the rows of the sheet are rows on the fluid tile engine ("grid" in the templates): their columns follow
+   the room the sheet has, with equal rows (four figures sit 4 or 2 + 2, never 3 + 1) and no breakpoint. On paper each
+   keeps its one row (the print rules at the end of this file). A figure promises its label and note 17.5ch: four sit
+   in one row on the full sheet, two by two on a tablet, one per row on a phone. */
+.sheet-stats { --tile-text: 17.5ch; --tile-chrome: calc(2 * var(--space-3)); --tile-max-cols: 6; --grid-gap: var(--space-3); }
+.sheet-stats li { display: grid; align-content: start; gap: 2px; padding: var(--space-3) var(--space-3) var(--space-2);
+  border-block-start: 4px solid var(--gold); background: var(--fog); text-align: center; }
+.sheet-stat-number { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; line-height: 1.05; color: var(--purple); }
+.sheet-stat-label { font-weight: 600; color: var(--green); }
+.sheet-stat-note { font-size: var(--fs-sm); font-style: italic; color: var(--slate); }
+
+/* the role lists: a role name keeps one line (18ch beside its icon), three lists across where the sheet holds them */
+.sheet-role-cols { --tile-text: 18ch; --tile-chrome: calc(32px + var(--space-2)); --tile-max-cols: 3; --grid-gap: var(--space-4); }
+.sheet-role-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+/* the ways to give: two columns where the list has the sheet's width, one beside the sponsor promises */
+.sheet-ways ul { --tile-text: 28ch; --tile-chrome: calc(32px + var(--space-2)); --tile-max-cols: 2; --grid-gap: var(--space-6); gap: var(--space-3) var(--grid-gap); }
+.sheet-role-col li, .sheet-ways li { display: flex; align-items: center; gap: var(--space-2); }
+.sheet-role-col .icon-tile, .sheet-ways .icon-tile { flex: none; --tile: 32px; }
+.sheet-age { display: inline-block; margin-inline-start: var(--space-1); padding: 0 6px; border: 1px solid var(--line-strong);
+  border-radius: 999px; font-size: var(--fs-xs); font-weight: 600; color: var(--slate); }
+
+/* one row of steps where the sheet holds them, else equal rows (grid--even: four steps sit 4, 2 + 2, or one per row),
+   so a fourth step is never stranded on a row of its own */
+.sheet-steps ol { --tile-text: 12ch; --tile-chrome: calc(2.25rem + var(--space-3)); --tile-max-cols: 4; --grid-gap: var(--space-3); }
+.sheet-steps li { display: flex; align-items: flex-start; gap: var(--space-3); }
+/* a step that is only a title lines up with the centre of its number circle */
+.sheet-steps li:not(:has(p)) { align-items: center; }
+.sheet-steps li p { margin: 2px 0 0; font-size: var(--fs-sm); }
+.sheet-step-num { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  background: var(--purple); color: var(--white); font-weight: 800; }
+
+.sheet-split { display: grid; gap: var(--space-5); }
+/* with the sponsor promises beside it the ways list takes the 7/5 split; alone it spans the sheet (two columns by the
+   room it has: see .sheet-ways ul) */
+@media (min-width: 640px) {
+  .sheet-split:has(> .sheet-promise) { grid-template-columns: 7fr 5fr; align-items: start; }
+}
+.sheet-text { margin: 0; font-size: var(--fs-lg); }
+.sheet-mission { margin: 0 0 var(--space-2); font-style: italic; color: var(--ink); }
+.sheet-way-text { display: block; font-size: var(--fs-sm); color: var(--slate); }
+.sheet-ways li { align-items: flex-start; }
+.sheet-promise { align-content: start; }
+.sheet-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.sheet-checks li { display: flex; align-items: flex-start; gap: var(--space-2); }
+.sheet-checks .icon { flex: none; margin-block-start: 3px; color: var(--green); }
+.sheet-checks--never .icon { color: var(--ember-text); }
+.sheet-promise .sheet-checks + .sheet-h2 { margin-block-start: var(--space-3); }
+.sheet-note { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; font-size: var(--fs-sm); color: var(--slate); }
+.sheet-note .icon { flex: none; color: var(--green); margin-block-start: 2px; }
+
+.sheet-foot { margin-block-start: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5);
+  padding-block-start: var(--space-4); border-block-start: 2px solid var(--line); }
+.sheet-qr { flex: none; width: clamp(112px, 22vw, 140px); }
+.sheet-qr .qr-code { display: block; width: 100%; height: auto; }
+.sheet-scan { display: grid; gap: var(--space-1); }
+.sheet-scan-text { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-lg); font-weight: 700; color: var(--purple); }
+.sheet-url { margin: 0; font-size: var(--fs-lg); font-weight: 600; overflow-wrap: anywhere; }
+.sheet-org { margin: 0 0 0 auto; font-style: italic; color: var(--slate); text-align: end; }
+
+.sheet-page--half { display: grid; gap: var(--space-5); }
+.sheet--half { gap: var(--space-4); }
+.sheet--half .sheet-title { font-size: clamp(1.7rem, 5vw, 2.6rem); }
+.sheet--half .sheet-logo { width: 160px; margin-block-end: var(--space-1); }
+.sheet-cut { height: 0; border-block-start: 2px dashed var(--slate); }
+
+/* ---------------------------------------------------------------- paper */
+@media print {
+  @page { margin: 10mm; }
+  body.print-sheet .site-header, body.print-sheet .site-footer, body.print-sheet .staffbar, body.print-sheet .subbrand,
+  body.print-sheet .sheet-tools, body.print-sheet main > .preview-notice, body.print-sheet .skip-link, body.print-sheet .flash-wrap,
+  body.print-sheet .search-overlay, body.print-sheet .back-to-top { display: none !important; }
+  body.print-sheet main { padding: 0; margin: 0; }
+  body.print-sheet .sheet-band { padding: 0 !important; background: none !important; }
+  body.print-sheet .sheet-band > .container { display: block; padding: 0; max-width: none; width: 100%; }
+  .sheet, .sheet-page { max-width: none; }
+  .sheet { padding: 7mm 9mm; gap: 4mm; border-radius: 0; box-shadow: none; border-block-start-width: 3mm; font-size: 11pt;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet::before { width: 22mm; }
+  .sheet--full { min-height: 246mm; overflow: visible; }
+  .sheet-logo { width: 40mm; margin-block-end: 0; }
+  .sheet-head { gap: 1.5mm; }
+  .sheet-eyebrow { font-size: 10pt; }
+  .sheet-title { font-size: 30pt; }
+  .sheet-lead { font-size: 12.5pt; line-height: 1.4; }
+  .sheet-h2 { font-size: 14pt; padding-block-end: 1.5mm; }
+  .sheet-h3 { font-size: 11pt; }
+  .sheet-stats { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3mm; }
+  .sheet-stats li { padding: 2mm 2mm 1.5mm; }
+  .sheet-stat-number { font-size: 18pt; }
+  .sheet-stat-label { font-size: 9.5pt; }
+  .sheet-stat-note { display: none; }
+  .sheet-role-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .sheet-section { gap: 2.5mm; }
+  .sheet-role-col ul, .sheet-ways ul, .sheet-checks { gap: 1.3mm; }
+  .sheet-role-col li, .sheet-ways li { font-size: 10.5pt; gap: 2mm; }
+  .sheet-role-col .icon-tile, .sheet-ways .icon-tile { --tile: 6.5mm; border-radius: 1.5mm; }
+  .sheet-steps ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4mm; }
+  .sheet-steps li p { font-size: 10pt; }
+  .sheet-step-num { width: 8mm; height: 8mm; font-size: 12pt; }
+  .sheet-split { gap: 7mm; }
+  .sheet-split:has(> .sheet-promise) { grid-template-columns: 1fr 1fr; }
+  .sheet-split:not(:has(> .sheet-promise)) .sheet-ways ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3mm 7mm; }
+  .sheet-promise .sheet-checks + .sheet-h2 { margin-block-start: 1.5mm; }
+  .sheet-text { font-size: 12.5pt; }
+  .sheet-note, .sheet-way-text { font-size: 9pt; line-height: 1.3; }
+  .sheet-checks li, .sheet-mission { font-size: 10pt; line-height: 1.35; }
+  .sheet-ways li { line-height: 1.3; }
+  .sheet-foot { padding-block-start: 3mm; gap: 4mm 7mm; flex-wrap: nowrap; }
+  .sheet-qr { width: 30mm; }
+  .sheet-scan-text, .sheet-url { font-size: 14pt; }
+  .sheet-org { font-size: 10pt; }
+  /* two per page: both flyers get the same share of the paper (Letter or A4), so the cut line lands on the center of */
+  /* the sheet and each half fills its piece (the foot is pinned to the bottom by its margin-block-start: auto) */
+  .sheet-page--half { display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); gap: 3mm; height: calc(100vh - 1px); break-inside: avoid; }
+  .sheet--half { min-height: 0; overflow: visible; break-inside: avoid; padding: 6mm 8mm; gap: 3.5mm; }
+  .sheet--half .sheet-logo { width: 40mm; }
+  .sheet--half .sheet-title { font-size: 26pt; }
+  .sheet--half .sheet-lead { font-size: 12pt; }
+  .sheet--half .sheet-qr { width: 28mm; }
+  .sheet-cut { margin: 0; }
+  .print-code { border-color: var(--line-strong); }
+}

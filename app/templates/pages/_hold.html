@@ -1,0 +1,8 @@
+{#- hold(text): plain text with each hyphenated word (pit-friendly, tax-deductible) kept on one line, so a line never ends
+    in "tax-" with "deductible" alone on the next. Words over 22 characters (long URLs) may still break. -#}
+{%- macro hold(text) -%}
+{%- for w in (text|string).split(' ') -%}
+{%- if '-' in w and w|length <= 22 -%}<span class="nowrap">{{ w }}</span>{%- else -%}{{ w }}{%- endif -%}
+{%- if not loop.last %} {% endif -%}
+{%- endfor -%}
+{%- endmacro -%}

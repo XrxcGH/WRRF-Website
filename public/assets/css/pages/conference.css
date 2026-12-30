@@ -1,0 +1,553 @@
+/* WRRF Conference pages (overview with the Workshop Series 2026, 2025 sessions, past conferences).
+   Design system first: this file only adds what it cannot do. Prefix: conference-. Tokens only, logical properties.
+   Loaded from the page templates through {% block head_extra %}. */
+
+/* ---------------------------------------------------------------- page head: artwork beside the title */
+.conference-head .page-head-inner { align-items: center; }
+/* the art and the countdown card stack in the aside: keep the aside at the 1440 size on every screen and give the title
+   column the rest, so the long title stays on one line and the head stays about one screen tall */
+.conference-head { --page-head-art-max: 560px; }
+@media (min-width: 1200px) {
+  .conference-head .page-head-inner:has(> .page-head-aside):not(:has(> .page-head-aside > .conference-facts)) { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); }
+}
+/* 2025: the facts card is as wide as its longest value (up to about half the head), so "Notre Dame High School, San
+   Jose" and the check-in address stay on one line, and the short title keeps the rest */
+@media (min-width: 900px) {
+  .conference-head .page-head-inner:has(> .page-head-aside > .conference-facts) { grid-template-columns: minmax(0, 1fr) fit-content(48%); }
+}
+/* the summary is one short sentence: it uses the title column (one line when it fits, two even lines when it does not) */
+.conference-head .page-head-summary { max-inline-size: none; text-wrap: var(--wrap-display, balance); }
+.conference-head-art { max-width: var(--page-head-art-max); width: 100%; margin-inline: auto; }
+@media (min-width: 900px) { .conference-head-art { margin-inline-end: 0; } }
+.conference-head-art .media-frame { border-radius: var(--radius-lg); box-shadow: var(--shadow-3); }
+/* overview: the countdown card sits under the artwork with a gap. It used to overlap the artwork, which hid its
+   lower rows of session cards at 1280 wide. */
+.conference-head-aside { position: relative; display: grid; min-width: 0; }
+.conference-head-aside > .conference-head-art { max-width: none; margin: 0; }
+.conference-facts { --fg: var(--ink); --fg-muted: var(--slate); --eyebrow: var(--green); color: var(--ink); }
+.conference-facts dd { color: var(--ink); }
+.conference-facts dt { color: var(--green); }
+/* the term column is as wide as the longest label ("Admission"), not a fixed share, so the values get the room */
+@media (min-width: 420px) {
+  .conference-facts { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-4); }
+  .conference-facts > div { grid-column: 1 / -1; grid-template-columns: subgrid; }
+}
+
+/* ---------------------------------------------------------------- countdown card (in the page head) */
+.conference-status {
+  position: relative; z-index: 1; gap: var(--space-2); justify-items: start;
+  margin-block-start: var(--space-4); margin-inline: 0;
+  background: rgb(var(--night-rgb) / 0.86);
+  container: conference-status / inline-size;
+}
+.conference-status > * { margin-block: 0; }
+.conference-status-title { font-size: var(--fs-h4); font-weight: 700; font-style: normal; line-height: 1.15; color: var(--white); }
+.conference-status-event { font-size: var(--fs-h3); font-weight: 800; line-height: 1.1; }
+.conference-status-event a { color: var(--gold); text-decoration: none; }
+/* touch screens and stacked layouts: the day link is a 44px target */
+@media (pointer: coarse), (max-width: 899.98px) {
+  .conference-status-event a { display: inline-flex; align-items: center; min-block-size: 44px; }
+}
+.conference-status-event a:hover { text-decoration: underline; }
+.conference-status-text { font-size: var(--fs-sm); line-height: 1.45; color: var(--fg); }
+/* the chip and the heading follow the countdown: "Save the date" and "Next Workshop Day" while it runs, the live
+   heading while the day is on (is-live: set by the server on the card, or by main.js on the countdown), and the
+   after heading once the countdown says the day has ended. A countdown that is still running (the visitor's clock is
+   a little behind the server's) wins over the server's mark, so the card never says "Today" above a countdown. */
+.conference-status-when--live, .conference-status-when--done { display: none; }
+.conference-status:is(.is-live, :has(.countdown.is-live)):not(:has(.countdown:is(.is-running, .is-done))) .conference-status-when--live,
+.conference-status:has(.countdown.is-done) .conference-status-when--done { display: inline; }
+.conference-status:is(.is-live, :has(.countdown.is-live)):not(:has(.countdown:is(.is-running, .is-done))):has(.conference-status-when--live) .conference-status-when--next,
+.conference-status:has(.countdown.is-done):has(.conference-status-when--done) .conference-status-when--next,
+.conference-status:is(:has(.countdown.is-live), :has(.countdown.is-done), .is-live:not(:has(.countdown.is-running))) .conference-status-chip { display: none; }
+.conference-status-facts { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--fg); }
+.conference-status-facts li { display: flex; align-items: center; gap: var(--space-2); }
+.conference-status-facts .icon { flex: none; color: var(--gold); }
+.conference-status .countdown:empty { display: none; }
+/* the four units always share one row of four equal tiles inside the card, at every width (they used to wrap to a
+   3 + 1 split on wide screens, and to size to their labels on phones: 62, 71, 83, and 86px) */
+.conference-status .countdown.is-running { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); justify-self: stretch; align-self: stretch; }
+.conference-status .countdown-unit { min-width: 0; padding-inline: var(--space-1); }
+.conference-status .countdown-label { font-size: var(--fs-xs); }
+/* A narrow card (a phone, or the half-width card beside the artwork on a small tablet): tighter tiles and a smaller
+   label, so MINUTES and SECONDS stay inside their tiles. The card's own width decides (it is the size container), not
+   the viewport: the card is as narrow at 600px, in two columns, as it is on a 320px phone. */
+@container conference-status (max-width: 19rem) {
+  .conference-status .countdown.is-running { gap: var(--space-1); }
+  .conference-status .countdown-unit { padding-inline: 0; }
+  .conference-status .countdown-label { font-size: 0.6875rem; }
+}
+.conference-status .countdown.is-running .countdown-unit { background: rgb(var(--white-rgb) / 0.08); border-color: rgb(var(--white-rgb) / 0.2); }
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .conference-head-aside { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); align-items: center; }
+  .conference-head-aside > .conference-status { margin: 0; }
+}
+
+/* ---------------------------------------------------------------- the three workshop days */
+/* A card is two rows: the body (head, facts, topics, note, button) and the foot (the deadline line under a rule).
+   The body is the size container for the head. The card itself cannot be one: a size container never shares its
+   rows with its neighbors, and the cards do (below). */
+.conference-day { gap: var(--space-3); scroll-margin-top: calc(var(--chrome-h, 120px) + var(--space-4)); }
+.conference-day > *, .conference-day-body > * { margin: 0; }
+.conference-day-body { container: conference-day / inline-size; flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+/* The day cards are a row on the fluid tile engine (.grid in the template): as many across as fit with a 32ch text
+   column each (the chip and "Received by November 10 at noon" on one line), three at most. The width of the band decides,
+   no breakpoint does. */
+.conference-days { --tile-text: 32ch; --tile-max-cols: 3; }
+/* Cards that sit side by side share their two rows, so every foot starts at one height and the rules above the
+   deadline lines form one line across the row, whatever each card holds (a button, a note, a deadline text that
+   wraps under its chip). Up to three days: two across with a lone last card centered under them at the column width
+   (grid--center: never stretched across the row; it spans both columns only to sit in the middle) once the row (the size
+   container around it) is 74ch wide, one row from 113ch: the widths at which two and three cards of 32ch, their
+   padding, and the gaps fit, so these steps never come before the engine's own. More days than that, and any width
+   between the engine's step and these, keep the engine's row. */
+.conference-days-wrap { container: conference-days / inline-size; }
+@supports (grid-template-rows: subgrid) {
+  @container conference-days (min-width: 74ch) {
+    .conference-days:not(:has(> :nth-child(4))) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .conference-days:not(:has(> :nth-child(4))) > .conference-day { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--space-3); }
+    .conference-days:not(:has(> :nth-child(4))) > .conference-day:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; inline-size: calc((100% - var(--grid-gap)) / 2); }
+  }
+  @container conference-days (min-width: 113ch) {
+    .conference-days:not(:has(> :nth-child(4))) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .conference-days:not(:has(> :nth-child(4))) > .conference-day:last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; inline-size: auto; }
+  }
+}
+.conference-day-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
+/* a narrow card (a phone, or three across on a small laptop): the round theme icon is decoration and the date tile
+   already names the day, so the title and the date keep the width and stay on one line each. Both steps are in ch,
+   so they follow the font the date is set in. */
+@container conference-day (max-width: 40ch) {
+  .conference-day-head { grid-template-columns: auto minmax(0, 1fr); }
+  .conference-day-head > :last-child:not(.conference-day-heading) { display: none; }
+}
+/* the narrowest cards (a 320px phone, three across at 1024px): "Saturday, November 21, 2026" no longer fits beside
+   the date tile, and the tile already says SAT, so the weekday word is kept for screen readers only and every card
+   shows its date on one line */
+@container conference-day (max-width: 31ch) {
+  .conference-day-weekday { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+.conference-date-tile {
+  display: grid; justify-items: center; align-content: center; min-width: 4.4rem; padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius); background: var(--purple); color: var(--white); line-height: 1; text-align: center;
+}
+.conference-date-weekday, .conference-date-month { font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; }
+.conference-date-weekday { color: var(--gold); }
+.conference-date-day { font-size: var(--fs-h2); font-weight: 800; margin-block: 0.12em; }
+.conference-day-heading > * { margin: 0; }
+.conference-day .card-title { font-size: var(--fs-h3); }
+.conference-day-date { font-size: var(--fs-sm); font-weight: 600; color: var(--slate); }
+.conference-day-facts { display: grid; gap: var(--space-2); padding: 0; list-style: none; }
+.conference-day-facts li { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; }
+.conference-day-facts .icon { flex: none; color: var(--green); }
+/* A place is plain text (the venue and the city are spans the templates keep as hooks): it fills its line and breaks
+   only at the edge of its card (tile rule R3). As inline blocks, the city dropped to a second line with room to spare. */
+.conference-day-topics { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; list-style: none; }
+/* the topic pills are a chip row under the facts text: 24px above it (the body gap plus this), not 12px */
+.conference-day-body > .conference-day-topics { margin-block-start: var(--space-3); }
+/* the radius is half the height of a one-line topic: a pill on one line, a rounded box (not a blob) when a long topic
+   wraps to two */
+.conference-day-topics li {
+  padding: var(--space-1) var(--space-3); border-radius: calc(0.675em + var(--space-1)); background: var(--lavender); color: var(--purple);
+  font-size: var(--fs-sm); font-weight: 600; line-height: 1.35;
+}
+/* the proposal button sits above the rule, pinned to the end of the body, so the deadline line under the rule reads
+   the same on every card */
+.conference-day-action { display: flex; margin-block-start: auto; padding-block-start: var(--space-3); }
+.conference-day-foot {
+  display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; justify-content: space-between; gap: var(--space-5) var(--space-3);
+  padding-block-start: var(--space-3); border-block-start: 1px solid var(--hairline);
+}
+.conference-deadline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-sm); font-weight: 600; }
+.conference-deadline.is-closed span { color: var(--slate); }
+/* The day that is next leads the row and wears a gold ring and a deeper shadow, so the eye lands on it first. The days
+   already held keep their full strength (they used to fade to 86%): a held day is a success, not a leftover. */
+.conference-day.is-next { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), var(--shadow-2); }
+/* "Up next" sits over the day's name; its dot breathes like the live dot of the countdown */
+.conference-day-flag { margin: 0 0 var(--space-1); line-height: 1; }
+.conference-day-flag .chip--dot::before { animation: pulse-dot 1.6s var(--ease-in-out) infinite; }
+/* Held carries a check: on the day cards, and on the series card and the year tiles of the past conferences page */
+.conference-day.is-past .conference-deadline .chip::before, .conference-series-day .chip--open::before, .conference-year-title .chip--open::before {
+  content: ""; flex: none; inline-size: 0.95em; block-size: 0.95em; background: currentColor;
+  -webkit-mask: var(--icon-check) center / contain no-repeat; mask: var(--icon-check) center / contain no-repeat;
+}
+/* the card answers the pointer: its date tile lifts a little (the accent bar, the icon, and the chip already do) */
+.conference-date-tile { transition: transform var(--dur) var(--ease-spring); }
+.conference-day:hover .conference-date-tile { transform: translateY(-2px) scale(1.04); }
+
+/* ---------------------------------------------------------------- attend, present, volunteer */
+/* The same row as the day cards above it (fluid tile engine, 32ch text column, three at most), so the two rows of
+   cards change their columns at the same width. The text is centred and fills each line to the edge of its card. */
+.conference-ways { --tile-text: 32ch; --tile-max-cols: 3; }
+.conference-way { text-align: center; justify-items: center; }
+.conference-way > .icon-tile { align-self: center; }
+.conference-way > p { margin: 0; }
+/* centred like the rest of the card, with a gap so it reads as its own fact and not as the end of the paragraph; the
+   check icon sits in the text flow, so it hugs the first word even when the fact wraps to two centred lines */
+.conference-way-fact { font-weight: 600; text-align: center; }
+.conference-way-fact .icon { display: inline-block; vertical-align: -0.16em; margin-inline-end: var(--space-2); color: var(--green); }
+.conference-way > .conference-way-fact { margin-block-start: var(--space-3); }
+.conference-way-action { display: flex; justify-content: center; margin-block-start: auto; padding-block-start: var(--space-5); }
+/* a card with no button says so in one quiet line that stands where the button would: as tall as a button, so the
+   three cards end on one line */
+.conference-way-note { display: flex; align-items: center; margin: 0; font-size: var(--fs-sm); font-style: italic; color: var(--slate); text-align: center; }
+@media (min-width: 600px) { .conference-way-note { min-block-size: 48px; } }
+/* a line staff typed that sits above the Calendar button (it does not stand in a button's place) keeps its own height */
+.conference-way-note.conference-way-note--inline { min-block-size: 0; margin-block-start: var(--space-2); }
+/* phones: buttons that stack share one width (the Home and About pages do the same), so a column of two never
+   shows two different widths */
+@media (max-width: 479.98px) {
+  .conference-head .btn-row > .btn, .conference-host-actions > .btn, .conference-next-actions > .btn { flex: 1 1 100%; justify-content: center; }
+}
+.conference-form-note { margin: var(--space-5) auto 0; max-width: 60ch; text-align: center; }
+
+/* ---------------------------------------------------------------- about */
+.conference-about-text { max-width: 56ch; }
+.conference-about-text p { margin: 0 0 var(--space-3); font-size: var(--fs-lg); line-height: 1.5; }
+.conference-about-media .media-frame { box-shadow: var(--shadow-2); }
+/* below the desktop split the artwork is decoration: it keeps a modest size (never half a screen), in the middle on
+   phones and beside the text on tablets, where there is room for both */
+@media (max-width: 899.98px) {
+  .conference-about-media, .conference-day-side > :is(.media-frame, figure) { inline-size: 100%; max-inline-size: 28rem; margin-inline: auto; }
+}
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .split:has(> .conference-about-media) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; }
+  .conference-day-side:has(> :is(.media-frame, figure)) { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: center; }
+  .conference-day-side > :is(.media-frame, figure) { grid-row: 1 / span 2; }
+}
+
+/* ---------------------------------------------------------------- numbers (centred tiles on purple) */
+.conference-stats { text-align: center; overflow-x: clip; }
+/* VB-07: four numbers read 2 + 2 on a tablet and four across only where each gets a 19ch label column (at 768px four
+   150px tiles broke "CONFERENCE / SESSIONS"). The band's container is a size container (it holds only this row): from
+   48ch the minimum is 19ch plus chrome, so two across on a phone as before, 2 + 2 from about 600 to 900px, and four
+   across from about 960px. A query on the row's container, not the viewport (tile rule R2). */
+.conference-stats-band > .container { container: conference-stats / inline-size; }
+@container conference-stats (min-width: 48ch) {
+  .conference-stats:has(> .stat:nth-child(4):last-child) { --tile-min: max(calc(19ch + var(--tile-chrome)), calc(3 * var(--fs-stat) + var(--tile-chrome))); }
+}
+.conference-stats .stat { align-items: center; padding-inline: var(--space-3); border-inline-start: 0; }
+.conference-stats .stat-label { color: var(--white); }
+.conference-stats .stat-note { color: rgb(var(--white-rgb) / 0.86); }
+/* A hairline between neighbours: every stat but the first draws it in the middle of the gap BEFORE it, and the row
+   clips what leaves it. The first stat of each row therefore has none at the band edge, whatever the number of
+   columns the row has room for (four, two by two, or one). */
+.conference-stats .stat { position: relative; }
+.conference-stats .stat + .stat::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--grid-gap) / -2); border-inline-start: 1px solid var(--line-dark); }
+
+/* ---------------------------------------------------------------- host or sponsor (centred band on night) */
+.conference-host { display: grid; justify-items: center; gap: var(--space-3); max-width: 46rem; margin-inline: auto; text-align: center; }
+.conference-host > * { margin: 0; }
+.conference-host-text p { text-wrap: var(--wrap-display, balance); margin: 0; font-size: var(--fs-lg); color: var(--white); }
+.conference-host-actions { justify-content: center; }
+/* the buttons keep one step (24px) under the sentence: the 12px grid gap alone left them 17px from the text */
+.conference-host > .conference-host-actions { margin-block-start: var(--space-3); }
+
+/* ---------------------------------------------------------------- 2025: schedule side column */
+.conference-day-side { display: grid; gap: var(--space-5); align-content: start; }
+.conference-mini-stats { text-align: center; }
+.conference-mini-stats .stat { align-items: center; padding-inline: var(--space-2); border-inline-start: 0; }
+.conference-partner-note p { margin: 0 0 var(--space-2); }
+.conference-schedule .schedule-row { grid-template-columns: minmax(7.5em, 11em) minmax(0, 1fr) auto; }
+@media (max-width: 559.98px) {
+  .conference-schedule .schedule-row { grid-template-columns: minmax(0, 1fr); }
+  .conference-schedule .schedule-meta { grid-column: 1; }
+}
+
+/* ---------------------------------------------------------------- session lists: filters (shown only with JavaScript) */
+.conference-filters { display: none; }
+.js .conference-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-block-end: var(--space-5); }
+.conference-filter-top { margin: 0; justify-content: space-between; }
+.conference-filter-top .field--search { flex: 1 1 18rem; max-width: 34rem; }
+.conference-filter-top .filter-count { margin-inline-start: auto; margin-block: 0; font-weight: 600; }
+.conference-filter-top .conference-reset { flex: none; }
+/* the pressed chip keeps its width: no check icon, a gold inset ring marks it instead, so the row never shifts. The
+   site-wide pressed chip gives up side padding to make room for its check; with no check here the chip keeps the full
+   padding (it used to shrink by 21px when pressed, with the label 6px from the edge), and the gap between its icon,
+   its label, and its count stays 6px (the site-wide pressed chip tightens it to 4px for the check). */
+.conference-filters .chip-filter[aria-pressed="true"]::before { content: none; display: none; }
+.conference-filters .chip-filter[aria-pressed="true"] { gap: 6px; padding-inline: var(--space-4); box-shadow: inset 0 0 0 2px var(--gold); }
+/* Each topic chip carries the topic's icon in its color and the number of sessions it holds, so the row of filters is
+   also a picture of the day: which topics there were and how much of each. The count is a small tabular badge. */
+.conference-filters .chip-filter { --tone: var(--purple); --tone-tint: var(--lavender); --tone-ink: var(--purple); }
+.conference-filters .chip-filter[data-tone="gold"] { --tone: var(--gold); --tone-tint: var(--gold-tint); --tone-ink: var(--ink); }
+.conference-filters .chip-filter[data-tone="green"] { --tone: var(--green); --tone-tint: var(--green-tint); --tone-ink: var(--green); }
+.conference-chip-icon { flex: none; color: var(--tone-ink); transition: transform var(--dur) var(--ease-spring); }
+.conference-filters .chip-filter:hover .conference-chip-icon { transform: scale(1.18) rotate(-6deg); }
+.conference-chip-count {
+  flex: none; min-inline-size: 1.7em; padding: 0.1em 0.45em; border-radius: var(--radius-pill); background: var(--tone-tint); color: var(--tone-ink);
+  font-size: var(--fs-xs); font-weight: 700; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums;
+}
+.conference-filters .chip-filter[aria-pressed="true"] :is(.conference-chip-icon, .conference-chip-count) { color: var(--white); }
+.conference-filters .chip-filter[aria-pressed="true"] .conference-chip-count { background: rgb(var(--white-rgb) / 0.2); }
+/* nothing matches: a centred message with its own centred action under it */
+.conference-sessions ~ .empty { flex-direction: column; justify-content: center; gap: var(--space-2); padding-block: var(--space-6); text-align: center; }
+.conference-sessions ~ .empty .link-arrow { margin: 0; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; }
+/* The mix of the day: one bar above the topic chips. A segment per topic, in the topic's color, grows with the
+   number of its sessions (data-n, 1 to 12, set by the template) and carries the topic's icon. Shares of one bar, not
+   tiles: the segments have no text and never wrap. */
+.conference-mix { display: flex; gap: 3px; block-size: 2rem; overflow: hidden; border-radius: var(--radius-pill); }
+.conference-mix-part { flex: 1 1 0; min-inline-size: 1.5rem; display: grid; place-items: center; background: var(--purple); color: var(--white); }
+.conference-mix-part[data-tone="gold"] { background: var(--gold); color: var(--night); }
+.conference-mix-part[data-tone="green"] { background: var(--green); }
+.conference-mix-part[data-n="2"] { flex-grow: 2; }
+.conference-mix-part[data-n="3"] { flex-grow: 3; }
+.conference-mix-part[data-n="4"] { flex-grow: 4; }
+.conference-mix-part[data-n="5"] { flex-grow: 5; }
+.conference-mix-part[data-n="6"] { flex-grow: 6; }
+.conference-mix-part[data-n="7"] { flex-grow: 7; }
+.conference-mix-part[data-n="8"] { flex-grow: 8; }
+.conference-mix-part[data-n="9"] { flex-grow: 9; }
+.conference-mix-part[data-n="10"] { flex-grow: 10; }
+.conference-mix-part[data-n="11"] { flex-grow: 11; }
+.conference-mix-part[data-n="12"] { flex-grow: 12; }
+.conference-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.conference-filter-row .label { flex: none; min-width: 4.25em; color: var(--slate); }
+/* tablets and up: the nine topics do not fit one row below about 1700px, so they flow as text and the rows are
+   balanced (5 + 4, never 8 + 1); the label lines up with the first row */
+@media (min-width: 560px) {
+  .conference-filter-row { flex-wrap: nowrap; align-items: flex-start; }
+  .conference-filter-row .label { display: inline-flex; align-items: center; min-block-size: 40px; }
+  .conference-filter-row .chip-group { display: block; flex: 1 1 0; min-width: 0; margin-block-end: calc(-1 * var(--space-3)); text-wrap: var(--wrap-display, balance); }
+  .conference-filter-row .chip-filter { margin-block: 0 var(--space-3); margin-inline: 0 var(--space-2); vertical-align: top; }
+}
+/* phones: nine topic chips would stack into a tall block, so they scroll sideways in one row. The padding keeps the
+   gold ring, the focus outline and the hover lift from being clipped, and the mask fades the end without hiding the first chip. */
+@media (max-width: 559.98px) {
+  .conference-filter-row .label { flex-basis: 100%; }
+  .conference-filter-row .chip-group {
+    flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter)); padding: var(--space-2) var(--gutter); scroll-padding-inline: var(--gutter);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--ink) 14px, var(--ink) calc(100% - 36px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, var(--ink) 14px, var(--ink) calc(100% - 36px), transparent 100%);
+  }
+  .conference-filter-row .chip-group::-webkit-scrollbar { display: none; }
+  .conference-filter-row .chip-filter { flex: none; white-space: nowrap; }
+}
+
+/* ---------------------------------------------------------------- session lists: chunked by time block */
+/* Quantity-aware rows, like the site grid, inside one flat list (the live filter needs the cards as direct children).
+   The list is its own size container. --cols is how many cards of 36ch (a 32ch text column plus the card padding) it
+   holds across, four at most, and each card knows how many cards its block holds (data-of), so a block is laid out
+   in even rows that fill the width: five cards run 3 + 2 at a three or four column width, four run 2 + 2 at three
+   columns, and a block of one (Lunch) runs as one full row. No lone card, no empty cell. The steps are in ch (k cards
+   of 36ch and k - 1 gaps of up to 2.5ch), so the list's own width and the font decide: a narrow window, zoom, or a
+   large base font drops a column instead of squeezing the text. --tile-* state the same numbers for the tile audit. */
+.conference-sessions { container: conference-sessions / inline-size; display: flex; flex-wrap: wrap; gap: var(--grid-gap); --tile-text: 32ch; --tile-min: 36ch; --tile-max-cols: 4; }
+.conference-session { flex: 1 1 36ch; min-width: 0; max-width: 100%; --cols: 1; --n: 60; }
+@container conference-sessions (min-width: 74.5ch) { .conference-session { --cols: 2; } }
+@container conference-sessions (min-width: 113ch) { .conference-session { --cols: 3; } }
+@container conference-sessions (min-width: 151.5ch) { .conference-session { --cols: 4; } }
+.conference-session[data-of="1"] { --n: 1; }
+.conference-session[data-of="2"] { --n: 2; }
+.conference-session[data-of="3"] { --n: 3; }
+.conference-session[data-of="4"] { --n: 4; }
+.conference-session[data-of="5"] { --n: 5; }
+.conference-session[data-of="6"] { --n: 6; }
+.conference-session[data-of="7"] { --n: 7; }
+.conference-session[data-of="8"] { --n: 8; }
+.conference-session[data-of="9"] { --n: 9; }
+.conference-session[data-of="10"] { --n: 10; }
+.conference-session[data-of="11"] { --n: 11; }
+.conference-session[data-of="12"] { --n: 12; }
+/* a filtered list is one flat set of cards: plain columns, and a short last row keeps its column width */
+.conference-sessions:has(> .is-filtered-out) > .conference-session { --n: 60; flex-grow: 0; }
+@supports (width: round(up, 1px, 1px)) {
+  .conference-session {
+    --rows: round(up, var(--n) / var(--cols), 1);
+    --per: round(up, var(--n) / var(--rows), 1);
+    flex-basis: calc((100% - (var(--per) - 1) * var(--grid-gap)) / var(--per) - 0.1px);
+  }
+}
+/* a block of one card is a full-width row: the head (icon, title, presenter), then the summary, then the topic, side by side */
+@container conference-sessions (min-width: 74.5ch) {
+  .conference-sessions:not(:has(> .is-filtered-out)) > .conference-session[data-of="1"] {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; align-items: center; column-gap: var(--space-6);
+    grid-template-areas: "head summary topic";
+  }
+  .conference-sessions:not(:has(> .is-filtered-out)) > .conference-session[data-of="1"] > .conference-session-head { grid-area: head; align-items: center; margin: 0; }
+  .conference-sessions:not(:has(> .is-filtered-out)) > .conference-session[data-of="1"] > .conference-session-summary { grid-area: summary; margin: 0; }
+  .conference-sessions:not(:has(> .is-filtered-out)) > .conference-session[data-of="1"] > .conference-session-topic { grid-area: topic; margin: 0; padding: 0; border: 0; }
+}
+.conference-block-head {
+  flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: var(--space-1) var(--space-4); margin: var(--space-4) 0 0; padding-block-end: var(--space-2);
+  border-block-end: 2px solid var(--green); font-size: var(--fs-h3);
+}
+.conference-block-head:first-child { margin-block-start: 0; }
+.conference-block-name { font-style: italic; }
+.conference-block-time { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-base); font-style: normal; font-weight: 700; color: var(--purple); font-variant-numeric: tabular-nums; }
+.conference-block-time .icon { color: var(--green); }
+/* a filtered list is one flat set of cards (each says its block and time); the unfiltered list is chunked */
+.conference-sessions:has(> .is-filtered-out) > .conference-block-head { display: none; }
+.conference-sessions:not(:has(> .is-filtered-out)) .conference-session-meta { display: none; }
+.conference-session { gap: 0; }
+/* Topic color: data-tone on the card (purple, gold, or green, from the topic list) sets --tone. It colors a short bar
+   along the top edge, which runs the full width on hover like the accent bar of the day cards, and the icon tile at
+   the head of the card carries the topic's icon in the same color. With the icon, the color, and the topic name at
+   the foot, a visitor can follow a topic down the page without reading every card. */
+.conference-session { --tone: var(--purple); padding-block-start: calc(var(--pad-card) + 4px); }
+.conference-session[data-tone="gold"] { --tone: var(--gold); }
+.conference-session[data-tone="green"] { --tone: var(--green); }
+.conference-session::after {
+  content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; block-size: 4px; background: var(--tone);
+  transform: scaleX(0.2); transform-origin: 0 50%; transition: transform var(--dur-slow) var(--ease-out);
+}
+.conference-session-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block-end: var(--space-3); }
+.conference-session-time { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--purple); text-align: end; }
+.conference-session-head { display: flex; align-items: flex-start; gap: var(--space-3); margin-block-end: var(--space-2); }
+.conference-session-heading { flex: 1 1 auto; min-width: 0; }
+.conference-session-heading > :last-child { margin-block-end: 0; }
+.conference-session .card-title { font-size: var(--fs-h4); margin-block-end: 0.2em; }
+.conference-session-head:has(+ .conference-session-topic) { margin-block-end: var(--space-3); }
+.conference-session-presenter { margin: 0 0 var(--space-2); font-weight: 600; color: var(--green); }
+/* the summary fills each line of its card and breaks only at the card's edge, like all tile text (tile rule R3) */
+.conference-session-summary { flex: 1; margin-block-end: var(--space-3); font-size: var(--fs-sm); line-height: 1.45; }
+.conference-session-summary > :last-child { margin-block-end: 0; }
+.conference-session-topic {
+  margin: auto 0 0; padding-block-start: var(--space-2); border-block-start: 1px solid var(--hairline);
+  color: var(--slate);
+}
+
+/* ---------------------------------------------------------------- 2025: planning committee (team chips, centred) */
+.conference-roster-group + .conference-roster-group { margin-block-start: var(--space-5); }
+.conference-roster-title { margin: 0 0 var(--space-3); text-align: center; }
+.conference-roster { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.conference-member {
+  display: inline-flex; align-items: center; gap: var(--space-2); padding: 6px 14px 6px 10px;
+  border: 1px solid var(--hairline); border-radius: var(--radius-pill); background: var(--white); font-weight: 600;
+}
+.conference-member .icon { flex: none; color: var(--purple); }
+/* a team chip answers the pointer: it lifts a little and its border takes the brand purple */
+.conference-member { transition: transform var(--dur) var(--ease-spring), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+.conference-member:hover { transform: translateY(-2px); border-color: var(--purple); box-shadow: var(--shadow-1); }
+.conference-thanks { margin: var(--space-6) 0 0; text-align: center; }
+
+/* ---------------------------------------------------------------- 2025: closing band (centred) */
+.conference-next { display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
+.conference-next h2 { margin: 0; }
+.conference-next-actions { justify-content: center; }
+
+/* ---------------------------------------------------------------- past conferences: Conference years */
+.conference-years { list-style: none; margin: 0; padding: 0; }
+/* each year is a row (title, facts, link at the end) so a tile is only as tall as what it says */
+/* the list uses the container, like the session lists between the bands, so every band on the page shares one pair
+   of edges. The year tiles stay full rows, each only as tall as what it says (two across, the short 2024 tile was
+   either stretched half empty or left the row ragged); the short Workshops rows sit two across from 1280px, and a
+   lone last row spans both columns. */
+ol.conference-years { display: grid; gap: var(--space-4); }
+/* a tile is a row of facts, not a feature card: on wide screens the card padding (30px and more) made the short
+   tiles two fifths empty, so the row keeps one fixed block padding */
+.conference-year { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-5); padding-block: var(--space-5); }
+/* tablets: title and body side by side, the link drops under the body so the body keeps a readable width */
+@media (min-width: 720px) {
+  .conference-year, .conference-year:not(:has(.card-link)) { grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr); }
+  .conference-year .card-link { grid-column: 2; justify-self: start; }
+}
+@media (min-width: 1024px) {
+  .conference-year { grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr) auto; }
+  .conference-year:not(:has(.card-link)) { grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); }
+  .conference-year .card-link { grid-column: auto; justify-self: end; }
+}
+.conference-year > * { margin: 0; }
+.conference-year-body { margin: 0; padding: 0; }
+.conference-year-body > * { margin: 0 0 var(--space-1); }
+.conference-year-body > :last-child { margin-bottom: 0; }
+.conference-year .card-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; }
+.conference-year-badge { font-size: var(--fs-h1); font-weight: 800; line-height: 1; color: var(--purple); }
+.conference-year-name { flex-basis: 100%; font-size: var(--fs-base); font-weight: 700; font-style: normal; color: var(--ink); }
+.conference-year-kicker { flex-basis: 100%; font-size: var(--fs-sm); font-style: normal; font-weight: 700; text-transform: uppercase; color: var(--green); }
+.is-next .conference-year-title { font-size: var(--fs-h3); }
+.conference-year-dates { font-weight: 700; }
+/* a fact of a year leads with its icon (date, host, format), like the place with its pin */
+.conference-year-line { display: flex; align-items: flex-start; gap: var(--space-2); }
+.conference-year-line > .icon { flex: none; margin-block-start: 0.22em; color: var(--green); }
+.conference-year-format.conference-year-line > .icon { margin-block-start: 0.12em; }
+.conference-year-venue { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--slate); font-style: italic; }
+.conference-year-venue .icon { flex: none; margin-block-start: 0.2em; color: var(--green); }
+.conference-year-people { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-weight: 600; color: var(--green); }
+/* with its icon the line is two parts, the icon and the names; the names wrap among themselves, so a second line
+   starts under the first name and not under the icon */
+.conference-year-people.conference-year-line { flex-wrap: nowrap; gap: var(--space-2); }
+.conference-year-names { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); min-width: 0; }
+.conference-year-format { font-size: var(--fs-sm); line-height: 1.45; }
+.conference-year-body > .conference-year-count { margin-block-start: var(--space-5); }
+.conference-year-title .chip { margin-inline-start: 0; }
+.conference-year.is-next { background: var(--gold-tint); }
+.conference-series-days { display: grid; gap: var(--space-2); list-style: none; }
+.conference-series-days li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+/* a day's name with its chip (Held, or Up next): one unit, so the chip never wraps away from its day */
+.conference-series-day { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.conference-series-day .chip--dot::before { animation: pulse-dot 1.6s var(--ease-in-out) infinite; }
+/* the place sits on the baseline of its day and date: its text gives the baseline, the pin is centred on the line */
+.conference-series-days .conference-year-venue { align-items: baseline; }
+.conference-series-days .conference-year-venue .icon { align-self: center; margin-block-start: 0; }
+/* where the three parts of a day fit one line, they sit in three shared columns (day, date, place), so the dates
+   and the places line up down the card */
+@media (min-width: 1280px) {
+  .conference-series-days { grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: var(--space-4); }
+  .conference-series-days li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+}
+
+/* ---------------------------------------------------------------- past conferences: the Workshops (expandable rows) */
+/* The rows are a row on the fluid tile engine (.grid in the template): two across once the band can give each row a
+   30ch column (the row's own title and date, with room to spare) beside its year, its count chip, the chevron, and the
+   padding (--tile-chrome, about 24ch), otherwise one per line; a lone last row takes the whole line. The band decides,
+   no breakpoint does: two across from about 1230px, where one row per line left each closed row two thirds empty. A
+   long session title inside an open row wraps at the edge of its row.
+   The rows keep their own height (an open row does not stretch its neighbour's box: the box is the accordion inside). */
+ol.conference-workshops { --tile-text: 30ch; --tile-chrome: 24ch; --tile-max-cols: 2; row-gap: var(--space-3); align-items: start; }
+.conference-workshop-row { margin: 0; background: var(--white); }
+.conference-workshop-row > summary, .conference-workshop-summary {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4);
+  font-size: var(--fs-base); font-weight: 400; color: var(--ink);
+}
+.conference-workshop-row > summary { grid-template-columns: auto minmax(0, 1fr) auto auto; padding-inline: var(--space-5) var(--space-4); }
+.conference-workshop-row > summary::after { grid-column: 4; color: var(--purple); }
+.conference-workshop-summary { padding: var(--space-4) var(--space-5); }
+/* The site-wide accordion hover is a lavender fill. Here that is the colour of the band behind the row and of the
+   count chip inside it, so a hovered row melted into the band and its chip lost its pill. The row stays white and
+   answers with its border and a lift (the accordion already eases both). */
+.conference-workshop-row > summary:hover { background: var(--white); }
+.conference-workshop-row:has(> summary:hover) { border-color: var(--purple); box-shadow: var(--shadow-2); }
+.conference-workshop-text strong { font-weight: 700; color: var(--ink); }
+.conference-workshop-year { font-size: var(--fs-h2); font-weight: 800; line-height: 1; color: var(--purple); font-variant-numeric: tabular-nums; }
+.conference-workshop-text { display: grid; gap: 2px; min-width: 0; }
+.conference-workshop-text span { font-size: var(--fs-sm); color: var(--slate); }
+.conference-workshop-count { justify-self: end; }
+@media (max-width: 559.98px) {
+  .conference-workshop-row > summary, .conference-workshop-summary { column-gap: var(--space-3); }
+  .conference-workshop-year { font-size: var(--fs-h3); }
+  .conference-workshop-row > summary { grid-template-columns: auto minmax(0, 1fr) auto; padding-inline: var(--space-4); }
+  .conference-workshop-row > summary::after { grid-column: 3; grid-row: 1; }
+  .conference-workshop-count { grid-column: 2; grid-row: 2; justify-self: start; }
+}
+.conference-workshop-row .accordion-body { padding: var(--space-4) var(--space-5) var(--space-5); }
+@media (max-width: 559.98px) { .conference-workshop-row .accordion-body { padding-inline: var(--space-4); } }
+/* the tinted session rows are boxes: the heading keeps the 20px+ gap the spacing standard asks above them */
+.conference-workshop-on-record { margin: 0 0 var(--space-5); font-size: var(--fs-h4); }
+.conference-workshop-sessions { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.conference-workshop-sessions li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); align-items: baseline;
+  padding: var(--space-3); border-radius: var(--radius); background: var(--fog);
+}
+.conference-workshop-title { font-weight: 700; }
+.conference-workshop-meta { grid-column: 1; font-size: var(--fs-sm); color: var(--green); font-weight: 600; }
+.conference-workshop-sessions .conference-session-topic { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; padding: 0; border: 0; text-align: end; }
+@media (max-width: 559.98px) {
+  .conference-workshop-sessions li { grid-template-columns: minmax(0, 1fr); }
+  .conference-workshop-sessions .conference-session-topic { grid-column: 1; grid-row: auto; text-align: start; }
+}
+.conference-gap-note { margin: var(--space-4) 0 0; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .conference-session, .conference-year, .conference-day, .conference-date-tile, .conference-chip-icon, .conference-session::after, .conference-member { transition: none; }
+  .conference-day:hover .conference-date-tile, .conference-filters .chip-filter:hover .conference-chip-icon, .conference-member:hover { transform: none; }
+  .conference-day-flag .chip--dot::before, .conference-series-day .chip--dot::before { animation: none; }
+}
+
+/* ---------------------------------------------------------------- centred section heads: centre the short rule too */
+.section-head--center .rule::after { inset-inline-start: 50%; margin-inline-start: -1.2em; transform-origin: center; }
+
+/* the section lead under a centred heading uses the width it needs (one line when it fits, balanced when it truly wraps) */
+.section-head--center .lead { max-width: min(100%, 90ch); margin-inline: auto; text-wrap: var(--wrap-display, balance); }

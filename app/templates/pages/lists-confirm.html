@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{#- Mailing list confirmation (/lists/confirm?t=...), automated mode only (app/routes/lists.py). Never indexed.
+    Context: state (confirm | done | expired | failed), heading, text, row (the list, or None), token. -#}
+{% from "partials/ui.html" import icon, icon_tile with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/collateral.css') }}">{% endblock %}
+
+{% block content %}
+{% include "partials/preview-notice.html" %}
+<section class="page-head lists-head">
+  <div class="container page-head-inner">
+    {#- a compact title band at every width, no picture: the message and its one button start on the first screen -#}
+    <div class="page-head-main">
+      {%- with crumbs = [(blocks.contact_crumb_home, '/'), (blocks.contact_crumb, '/contact'), (heading, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks.maillists_page_eyebrow %}<p class="eyebrow">{{ blocks.maillists_page_eyebrow }}</p>{% endif %}
+      <h1>{{ heading }}</h1>
+    </div>
+  </div>
+</section>
+
+<section class="band band--fog lists-confirm">
+  <div class="container container--narrow">
+    <div class="card card--accent-gold lists-confirm-card lists-confirm-card--{{ state }}">
+      {{ icon_tile('check-circle' if state == 'done' else ('warning' if state in ('expired', 'failed') else 'megaphone'), 'gold-tint', 'lg') }}
+      <p class="lead">{{ text }}</p>
+      {%- if row and state in ('confirm', 'done', 'failed') %}
+      <p class="lists-confirm-list"><strong>{{ row.label }}</strong></p>
+      {%- endif %}
+      {%- if state == 'confirm' %}
+      <form method="post" action="{{ url_for('maillists.confirm_post') }}" class="lists-confirm-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="t" value="{{ token }}">
+        <button class="btn btn--green btn--lg btn--arrow" type="submit">{{ blocks.maillists_confirm_button }}</button>
+      </form>
+      {%- elif state == 'done' and blocks.maillists_done_button and blocks.maillists_done_button_url|url_ok %}
+      <a class="btn btn--outline-purple btn--arrow" href="{{ blocks.maillists_done_button_url|url_ok }}">{{ blocks.maillists_done_button }}</a>
+      {%- elif state == 'expired' %}
+      <a class="btn btn--outline-purple btn--arrow" href="{{ url_for('maillists.join') }}">{{ blocks.maillists_back_label }}</a>
+      {%- elif state == 'failed' %}
+      <a class="btn btn--outline-purple btn--arrow" href="/contact">{{ blocks.maillists_none_link }}</a>
+      {%- endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

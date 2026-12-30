@@ -1,0 +1,57 @@
+{% extends "admin/_base.html" %}
+{#- Staff > Print Codes (lists-collateral): QR codes for signs and handouts, drawn on the server (app/routes/collateral.py).
+    Context: codes [{label, path, url, display, svg}], asked (the custom path typed), custom (a code or None), refused,
+    base (SITE_URL), public_site (bool). Codes point only at pages of this site. -#}
+{% from "partials/ui.html" import icon %}
+{% block head_extra %}{{ super() }}<link rel="stylesheet" href="{{ asset('css/pages/collateral.css') }}">{% endblock %}
+{% block caption %}<p class="caption">QR codes for signs and handouts. Each one opens a page of this website. Download a code as an image, or print this page. The list is "Print codes" in Website Content, Global.</p>{% endblock %}
+{% block actions %}<a class="btn btn--outline-purple" href="{{ url_for('admin_content.index', group='global') }}#block-collateral_codes">{{ icon('edit') }} Edit the list</a>{% endblock %}
+{#- One tile: the code, its name, the address it opens (with its #anchor, so two codes for one page can be told
+    apart), then Download (a PNG from collateral.print_code_file) and Copy link. The buttons do not print. -#}
+{% macro code_tile(c) -%}
+<li class="print-code">
+  <div class="print-code-art">{{ c.svg }}</div>
+  <p class="print-code-label">{{ c.label }}</p>
+  <p class="print-code-url">{{ c.display_html }}</p>
+  <div class="print-code-actions">
+    <a class="btn btn--outline-purple btn--sm" href="{{ url_for('collateral.print_code_file', path=c.path) }}" download="{{ c.filename }}" data-prefetch="off">{{ icon('download', 16) }} Download<span class="visually-hidden"> the code for {{ c.label }}</span></a>
+    <button type="button" class="btn btn--ghost btn--icon btn--sm" data-copy="{{ c.url }}" data-copy-label="Link copied" data-tooltip="Copy link" aria-label="Copy the link for {{ c.label }}">{{ icon('copy', 18) }}</button>
+  </div>
+</li>
+{%- endmacro %}
+{% block admin %}
+{% if not public_site %}
+<div class="callout callout--ember"><h2 class="callout-title">These codes open {{ base }}</h2>
+  <p>This copy of the site is not the public one (SITE_URL), so its codes do not open wrrf.org. Print codes from the live site.</p></div>
+{% endif %}
+<section class="admin-panel">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">Make a code for any page</h2></header>
+  <div class="admin-panel-body">
+    <form class="print-code-form" method="get" action="{{ url_for('collateral.print_codes') }}">
+      <div class="field"><label for="pc-path">Path on this site</label>
+        <input id="pc-path" name="path" type="text" value="{{ asked }}" placeholder="/calgames" maxlength="200" pattern="/.*"{% if refused %} aria-invalid="true" aria-describedby="pc-err"{% endif %}></div>
+      {% if refused %}<p class="field-error" id="pc-err">Only a path on this site works, starting with a single / (for example /volunteer#signup).</p>{% endif %}
+      <button class="btn btn--purple" type="submit">Make code</button>
+    </form>
+    {% if custom %}
+    <ul class="print-codes print-codes--one">
+      {{ code_tile(custom) }}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+<section class="admin-panel">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">Ready-Made Codes</h2></header>
+  <div class="admin-panel-body">
+    {% if codes %}
+    <ul class="print-codes">
+      {% for c in codes %}
+      {{ code_tile(c) }}
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty empty--compact admin-empty"><p class="empty-title">No codes listed. Add rows to "Print codes" in Website Content.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

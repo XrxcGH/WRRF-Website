@@ -1,0 +1,98 @@
+/* Merch. Design-system classes first; this file only adds what they cannot do. Prefix: merch-.
+   Tokens only, logical properties, no letter-spacing. */
+
+/* ---- page head ---- */
+.merch-head .page-head-inner { align-items: center; }
+.merch-head-art { display: grid; place-items: center; }
+.merch-head-art .media { display: block; width: min(100%, 560px); height: auto; margin-inline: auto; }
+.merch-head-art .media:not(.media--art) { aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow-3); }
+@media (max-width: 899.98px) { .merch-head-art .media { width: min(100%, 380px); } }
+@media (min-width: 1920px) { .merch-head-art .media { width: min(100%, 700px); } }
+/* the brand illustration drifts a few pixels, slowly (the idle float of styles.css, .media--float): transform only,
+   off for readers who ask for less motion; an uploaded photo stays still */
+@media (prefers-reduced-motion: no-preference) { .merch-head-art .media--art { animation: media-float 9s var(--ease-in-out) infinite alternate; } }
+.merch-store-note { margin: var(--space-3) 0 0; color: rgb(var(--white-rgb) / 0.9); }
+
+/* ---- category cards: the product picture runs edge to edge at the top; a narrow box gets compact picture-left rows ---- */
+/* A row on the fluid tile engine (styles.css): three picture cards across wherever the box (merch-cats-box, a query
+   container) holds three cards of --tile-text; no breakpoint decides it. A picture card never sits two and one with
+   a full-width picture: below that width the cards are a list of compact rows (further down). */
+.merch-cats-box { container: merch-cats / inline-size; }
+.merch-cats { --tile-text: 24ch; --tile-max-cols: 3; }
+.merch-card { padding: 0; }
+.merch-card-media { position: relative; aspect-ratio: var(--ratio-4-3, 4 / 3); overflow: hidden; background: var(--lavender); }
+/* built-in artwork carries its own tint: the slot takes the same one, so nothing shows where the picture ends */
+.merch-card-media--cap { background: var(--gold-tint); }
+.merch-card-media--bottle { background: var(--green-tint); }
+.merch-card-media .media { display: block; width: 100%; height: 100%; object-fit: cover; }
+.merch-card-body { padding: var(--space-4) var(--pad-card) var(--pad-card); }
+.merch-card-body > * { margin-block: 0; }
+.merch-card-body > * + * { margin-top: var(--space-2); }
+.merch-card .card-link { display: inline-flex; align-items: center; gap: 0.4em; padding-top: var(--space-2); }
+.merch-card-link > .icon { flex: none; }
+/* Compact rows: one card per row, a square thumbnail beside the text. The whole product shows (a tall cover crop cut
+   the cap and the sleeves off at the card edge), inset by space-3 so it clears the accent bar and the card corners.
+   This is the state in which three cards no longer fit the box, so the query repeats the engine's own sum for three
+   columns: three tiles of --tile-text (24ch) with their padding (--pad-card each side) and two gaps (--grid-gap).
+   A phone, a narrow window, browser zoom, and a large base font all land here. */
+@container merch-cats (width < calc(72ch + 6 * clamp(18px, 1.7vw, 30px) + 2 * clamp(14px, 1.6vw, 28px))) {
+  .merch-cats { --tile-max-cols: 1; }
+  .merch-card { display: grid; grid-template-columns: clamp(88px, 30cqi, 168px) minmax(0, 1fr); align-items: center; }
+  .merch-card-media { aspect-ratio: var(--ratio-1-1, 1); margin: var(--space-3) 0 var(--space-3) var(--space-3); border-radius: var(--radius); }
+  .merch-card-body { padding: var(--space-4); }
+}
+/* Only a card that is a link answers like one: the picture zooms and the arrow moves. A card without a link keeps
+   the quiet tile response every card on the site has, and its picture stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  .merch-card-media .media { transition: transform var(--dur-enter) var(--ease-out); }
+  .merch-card:has(.card-link):hover .merch-card-media .media { transform: scale(1.05); }
+  .merch-card-link > .icon { transition: transform var(--dur) var(--ease-out); }
+  .merch-card:hover .merch-card-link > .icon { transform: translate(3px, -3px); }
+}
+.merch-card:not(:has(.card-link)):hover .merch-card-media .media { transform: none; }
+.merch-shop-all { display: flex; justify-content: center; margin: var(--space-6) 0 0; }
+
+/* ---- where the money goes ---- */
+/* the field motif keeps to the outer edges from 900px: the row of labels spans the container, so the shared clear
+   centre (34 to 66 percent) left line work running behind the first and last labels */
+@media (min-width: 900px) {
+  .merch-uses-band.band--art-sides::before { -webkit-mask-image: linear-gradient(90deg, var(--white) 0%, transparent 13%, transparent 87%, var(--white) 100%); mask-image: linear-gradient(90deg, var(--white) 0%, transparent 13%, transparent 87%, var(--white) 100%); }
+}
+/* --tile-text: the longest label on one line in its larger type ("Volunteer meals"). The row is a query container:
+   where two labels no longer fit side by side (the engine's sum for two columns: two tiles of 16ch with their
+   padding, clamp(12px, 1.2vw, 20px) each side, and one gap), each use is a compact row, the icon beside its label,
+   instead of four tall centered tiles. */
+.merch-uses { container: merch-uses / inline-size; --tile-text: 16ch; justify-content: center; }
+.merch-use { display: grid; justify-items: center; align-content: start; gap: var(--space-3); padding: var(--space-4) var(--space-3); text-align: center; }
+.merch-use-label { font-size: var(--fs-lg); font-weight: 700; line-height: 1.2; color: var(--white); }
+/* a use answers the pointer the way the cards above do: its icon tips and lifts (transform only) */
+@media (prefers-reduced-motion: no-preference) { .merch-use:hover .icon-tile { transform: translateY(-2px) rotate(-4deg) scale(1.06); } }
+@container merch-uses (width < calc(32ch + 4 * clamp(12px, 1.2vw, 20px) + clamp(14px, 1.6vw, 28px))) {
+  .merch-use { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; column-gap: var(--space-4); padding-block: var(--space-2); text-align: start; }
+}
+
+/* ---- team orders and giving: stacked on narrow cards, icon beside the text when there is room ---- */
+/* Two cards side by side once the row holds two text columns of 40ch (the fluid tile engine; no breakpoint). The row
+   is a query container, so the icon moves beside the text by the width of the row, never of the viewport. */
+.merch-pair { container: merch-pair / inline-size; --tile-text: 40ch; }
+.merch-pair--single { max-width: 72ch; margin-inline: auto; }
+.merch-pair-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; align-content: start; row-gap: 0; }
+.merch-pair-card > .card-actions { align-self: end; }
+.merch-pair-card > * { margin-block: 0; }
+.merch-pair-card > .icon-tile { margin-block-end: var(--space-3); }
+.merch-pair-card > p { margin-top: var(--space-2); }
+.merch-pair-card > .card-actions { margin-top: var(--space-4); }
+/* The icon stands beside the text wherever a card still keeps its 40ch text column next to it: a card is then at
+   least 40ch plus its padding (--pad-card each side), the large icon tile (clamp(56px, 4.6vw, 88px)), and the 24px
+   between them. That is true in two states: one card per row in a row that wide (up to the width where the engine
+   seats two cards), and two cards per row in a row twice that wide plus the gap. Between the two, the cards sit
+   side by side with the icon on top. */
+@container merch-pair ((min-width: calc(40ch + 2 * clamp(18px, 1.7vw, 30px) + clamp(56px, 4.6vw, 88px) + 24px)) and (width < calc(80ch + 4 * clamp(18px, 1.7vw, 30px) + clamp(14px, 1.6vw, 28px)))) or (min-width: calc(80ch + 4 * clamp(18px, 1.7vw, 30px) + 2 * clamp(56px, 4.6vw, 88px) + 48px + clamp(14px, 1.6vw, 28px))) {
+  .merch-pair-card { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--space-5); }
+  .merch-pair-card > * { grid-column: 2; }
+  .merch-pair-card > .icon-tile { grid-column: 1; grid-row: 1 / span 3; margin-block-end: 0; }
+}
+/* (a single card, when only one of the two is switched on, sits in a row of 72ch at most: always the first state) */
+
+/* anchors land just under the sticky header: the page already has scroll-padding-top, so no extra scroll-margin */
+section[id] { scroll-margin-top: 0; }

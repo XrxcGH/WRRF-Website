@@ -1,0 +1,38 @@
+{#- Sub-brand bar. CalGames and the WRRF Conference are sections of this one site: WRRF colours and type,
+    marked only by their Field Plate (never drawn below 160px wide). Links come from the staff-editable
+    lists layout_nav_calgames and layout_nav_conference. A row whose `hide_after` is on is left out once the last
+    Workshop Series day has passed (conference_series_over(), from app/routes/conference.py, California time). -#}
+{%- set _section = section if section is defined else (nav_section if nav_section is defined else none) -%}
+{%- set _here = here if here is defined else ((request.path.rstrip('/') or '/') if request is defined and request else '/') -%}
+{%- set _lists = lists if lists is defined and lists else {} -%}
+{%- set sb = {
+  'calgames': {'logo': 'img/CalGames-Logo-Color.svg', 'w': 174, 'home': '/calgames',
+               'alt': blocks.layout_subbrand_calgames_alt, 'label': blocks.layout_subbrand_calgames_label,
+               'links': _lists.get('layout_nav_calgames') or []},
+  'conference': {'logo': 'img/Conference-Logo-Color.svg', 'w': 196, 'home': '/conference',
+                 'alt': blocks.layout_subbrand_conference_alt, 'label': blocks.layout_subbrand_conference_label,
+                 'links': _lists.get('layout_nav_conference') or []},
+}.get(_section) -%}
+{%- set _series_over = conference_series_over() if _section == 'conference' and conference_series_over is defined else false -%}
+{% if sb %}
+<div class="subbrand subbrand--{{ _section }}" data-subbrand>
+  <div class="container subbrand-inner">
+    <a class="subbrand-lockup" href="{{ sb.home }}"{% if _here == sb.home %} aria-current="page"{% endif %}>
+      <img src="{{ asset(sb.logo) }}" alt="{{ sb.alt }}" width="{{ sb.w }}" height="56">
+    </a>
+    {% if sb.links %}
+    <nav class="subbrand-nav" aria-label="{{ sb.label }}" data-scrollspy>
+      <ul>
+        {% for link in sb.links if link.label and link.url|url_ok and not (link.hide_after == 'on' and _series_over) %}
+        {%- set lpath = (link.url.split('#')[0].rstrip('/') or '/') -%}
+        {#- a year page belongs to a tab of its section: CalGames years to the tab that links a year (Recaps), and a
+            Conference year page (/conference/2025) to Past Conferences, so every page shows where it sits -#}
+        {%- set year_tab = (lpath[:12] == '/calgames/20' and _here[:12] == '/calgames/20') or (lpath == '/conference/archive' and _here[:14] == '/conference/20') -%}
+        <li><a href="{{ link.url }}"{% if (lpath == _here or year_tab) and '#' not in link.url %} aria-current="page"{% endif %}>{{ link.label }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endif %}

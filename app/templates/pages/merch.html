@@ -1,0 +1,116 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon, icon_tile, media with context %}
+{% from "pages/_hold.html" import hold %}
+{#- Merch (the store; canonical address /merch). Copy: app/content/merch.py (group Merch).
+    The store itself is external: every "Visit the store" action uses the one block store_url. -#}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/merch.css') }}">{% endblock %}
+{% block content %}
+{%- set store = blocks.store_url|url_ok -%}
+{%- set cats = lists.merch_categories or [] -%}
+{#- a row with a feature_key (grants_show for team grants, a Board proposal) shows only while that switch is on -#}
+{%- set uses = [] -%}
+{%- for u in lists.merch_uses or [] if u.label and (not u.feature_key or feature_on(u.feature_key)) -%}{%- set _ = uses.append(u) -%}{%- endfor -%}
+{%- set crumbs = [(blocks.merch_crumb_home, '/'), (blocks.merch_title, None)] -%}
+{%- set product_art = ['tee', 'cap', 'bottle'] -%}
+
+<section class="page-head merch-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {% include "partials/breadcrumb.html" %}
+      {% if blocks.merch_eyebrow %}<p class="eyebrow">{{ blocks.merch_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.merch_title }}</h1>
+      <p class="page-head-summary">{{ blocks.merch_summary }}</p>
+      <div class="btn-row">
+        {% if store %}<a class="btn btn--gold btn--lg" href="{{ store }}" rel="noopener">{{ blocks.merch_store_button }} {{ icon('arrow-up-right', 18) }}</a>{% endif %}
+        {% if blocks.merch_team_button and blocks.merch_team_button_url|url_ok and blocks.merch_teams_toggle == 'on' %}<a class="btn btn--outline btn--lg" href="{{ blocks.merch_team_button_url|url_ok }}">{{ blocks.merch_team_button }}</a>{% endif %}
+      </div>
+      {% if store and blocks.merch_store_note %}<p class="caption merch-store-note">{{ blocks.merch_store_note }}</p>
+      {% elif not store and current_user %}<p class="staff-hint">{{ blocks.merch_store_missing }}</p>{% endif %}
+    </div>
+    <div class="page-head-aside merch-head-art">{{ media('merch_hero_image', 'hero-merch', cls='media--bare', eager=true) }}</div>
+  </div>
+</section>
+
+{% if cats %}
+<section class="band band--white" id="shop">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.merch_cats_eyebrow %}<p class="eyebrow">{{ blocks.merch_cats_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.merch_cats_title }}</h2>
+    </header>
+    {#- merch-cats-box is the query container: three picture cards across where the box holds them, compact rows where not -#}
+    <div class="merch-cats-box">
+    <div class="grid merch-cats">
+      {% for c in cats if c.title %}
+      {% set art_name = c.art if c.art in product_art else product_art[loop.index0 % 3] %}
+      {% set own = c.url|url_ok if c.url else '' %}
+      <article class="card card--accent-{{ ['purple', 'gold', 'green'][loop.index0 % 3] }} merch-card">
+        <div class="merch-card-media{% if not c.image|media_ok %} merch-card-media--{{ art_name }}{% endif %}">
+          {%- if c.image|media_ok %}{{ media('', 'card-5', src=c.image, alt=c.image_alt) }}
+          {%- else %}<img class="media media--art merch-art" src="{{ asset('img/merch/product-' ~ art_name ~ '.svg') }}" alt="" aria-hidden="true" width="400" height="400" loading="lazy" decoding="async">{% endif %}
+        </div>
+        <div class="merch-card-body">
+          <h3 class="card-title">{{ c.title }}</h3>
+          {% if c.text %}<p>{{ hold(c.text) }}</p>{% endif %}
+          {#- a link that leaves the site carries the up-right arrow, like the store buttons; a page of this site the right arrow -#}
+          {% set href = own or store %}
+          {% if c.cta and href %}<a class="card-link {{ 'merch-card-link' if href.startswith('http') else 'link-arrow' }}" href="{{ href }}" rel="noopener">{{ c.cta }}{% if href.startswith('http') %} {{ icon('arrow-up-right', 16) }}{% endif %}</a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    </div>
+    {% if store %}<p class="merch-shop-all" data-reveal-on-scroll><a class="btn btn--purple btn--lg" href="{{ store }}" rel="noopener">{{ blocks.merch_store_button }} {{ icon('arrow-up-right', 18) }}</a></p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if blocks.merch_uses_toggle == 'on' %}
+<section class="band band--purple band--art band--art-field band--art-sides merch-uses-band" id="support">
+  <div class="container">
+    <header class="section-head section-head--center">
+      {% if blocks.merch_uses_eyebrow %}<p class="eyebrow">{{ blocks.merch_uses_eyebrow }}</p>{% endif %}
+      <h2>{{ blocks.merch_uses_title }}</h2>
+      {% if blocks.merch_uses_text %}<p class="lead">{{ blocks.merch_uses_text }}</p>{% endif %}
+    </header>
+    {% if uses %}
+    <ul class="grid grid--min-sm merch-uses">
+      {% for u in uses %}
+      <li class="merch-use">
+        {{ icon_tile(u.icon or 'star', '', 'lg', 'icon-tile--round') }}
+        <span class="merch-use-label">{{ u.label }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% set show_teams = blocks.merch_teams_toggle == 'on' %}
+{% set show_give = blocks.merch_give_toggle == 'on' %}
+{% if show_teams or show_give %}
+<section class="band band--fog" id="teams">
+  <div class="container">
+    <div class="grid grid--max-2 merch-pair{% if not (show_teams and show_give) %} merch-pair--single{% endif %}">
+      {% if show_teams %}
+      <article class="card card--accent-green merch-pair-card">
+        {{ icon_tile('team', 'green-tint', 'lg') }}
+        <h2 class="card-title h3">{{ blocks.merch_teams_title }}</h2>
+        <p>{{ hold(blocks.merch_teams_text) }}</p>
+        {% if blocks.merch_teams_button and blocks.merch_teams_button_url|url_ok %}<div class="card-actions"><a class="btn btn--purple btn--arrow" href="{{ blocks.merch_teams_button_url|url_ok }}">{{ blocks.merch_teams_button }}</a></div>{% endif %}
+      </article>
+      {% endif %}
+      {% if show_give %}
+      <article class="card card--accent-gold merch-pair-card" id="give">
+        {{ icon_tile('hand-heart', 'gold-tint', 'lg') }}
+        <h2 class="card-title h3">{{ blocks.merch_give_title }}</h2>
+        <p>{{ hold(blocks.merch_give_text) }}</p>
+        {% if blocks.merch_give_button and blocks.merch_give_button_url|url_ok %}<div class="card-actions"><a class="btn btn--outline-purple btn--arrow" href="{{ blocks.merch_give_button_url|url_ok }}">{{ blocks.merch_give_button }}</a></div>{% endif %}
+      </article>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

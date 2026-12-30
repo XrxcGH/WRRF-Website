@@ -1,0 +1,57 @@
+{#- "Follow WRRF" band. Accounts with a feed get a card (the feed loads only when the visitor asks, unless
+    staff set feed loading to auto); linked accounts without a feed are compact follow chips; accounts that
+    are not linked yet are shown to signed-in staff only, as a hint. Nothing is rendered for the public
+    when no account is linked. Needs `social`; optional `feed_loading`, `social_band` (band colour class). -#}
+{%- set _accounts = social if social is defined and social else [] -%}
+{%- set _mode = feed_loading if feed_loading is defined and feed_loading else 'click' -%}
+{%- set _staff = current_user is defined and current_user -%}
+{%- set _feeds = _accounts|selectattr('feed')|list -%}
+{%- set _linked = _accounts|selectattr('url')|rejectattr('feed')|list -%}
+{%- set _missing = _accounts|rejectattr('url')|list -%}
+{% if _feeds or _linked or (_staff and _missing) %}
+<section class="band {{ social_band if social_band is defined and social_band else 'band--lavender' }}" id="social">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">{{ blocks.layout_social_eyebrow }}</p>
+      <h2>{{ blocks.layout_social_heading }}</h2>
+      {% if blocks.layout_social_intro %}<p class="lead">{{ blocks.layout_social_intro }}</p>{% endif %}
+    </header>
+    {% if _feeds %}
+    <div class="grid grid--min-lg social-grid-cards">
+      {% for a in _feeds %}
+      <article class="social-card social-{{ a.key }}">
+        <header class="social-card-head">
+          <span class="social-icon social-icon-lg">{% with k = a.key %}{% include "partials/social-icon.html" %}{% endwith %}</span>
+          <h3>{{ a.name }}</h3>
+          <a class="btn btn--outline-purple btn--sm" href="{{ a.url }}" rel="noopener" aria-label="{{ blocks.layout_social_follow_on }} {{ a.name }}">{{ blocks.layout_social_follow }}</a>
+        </header>
+        <div class="social-feed">
+          {% if _mode == 'auto' %}
+          <iframe src="{{ a.feed }}" title="{{ blocks.layout_social_frame_title }} {{ a.name }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+                  allow="clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen{% if a.key not in ('facebook', 'youtube') %} sandbox="allow-scripts allow-same-origin allow-popups"{% endif %}></iframe>
+          {% else %}
+          <div class="feed-facade" data-feed-src="{{ a.feed }}" data-feed-key="{{ a.key }}" data-feed-title="{{ blocks.layout_social_frame_title }} {{ a.name }}" data-text-loading="{{ blocks.layout_social_loading }}" data-text-blocked="{{ blocks.layout_social_blocked }}">
+            <p>{{ blocks.layout_social_facade }} {{ a.name }}.</p>
+            <button type="button" class="btn btn--purple btn--sm feed-load" aria-label="{{ blocks.layout_social_show_from }} {{ a.name }}">{{ blocks.layout_social_show }}</button>
+            <p class="feed-note">{{ blocks.layout_social_note|rich }}</p>
+            <noscript><p><a href="{{ a.url }}" rel="noopener">{{ blocks.layout_social_follow_on }} {{ a.name }}</a></p></noscript>
+          </div>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if _linked %}
+    <ul class="social-chips">
+      {% for a in _linked %}
+      <li><a class="social-chip" href="{{ a.url }}" rel="noopener"><span class="social-icon">{% with k = a.key %}{% include "partials/social-icon.html" %}{% endwith %}</span>{{ blocks.layout_social_follow_on }} {{ a.name }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if _staff and (_missing or _linked) %}
+    <p class="staff-hint">Staff: {% if _missing %}{{ _missing|map(attribute='name')|join(', ') }} {{ 'is' if _missing|length == 1 else 'are' }} not linked yet, so visitors do not see {{ 'it' if _missing|length == 1 else 'them' }}. {% endif %}Add account links and feeds under <a href="/staff/content#social">Website Content, Social media</a>.</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

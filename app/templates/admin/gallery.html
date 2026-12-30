@@ -1,0 +1,90 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import csrf, version, error_summary, input, select, check, dropzone, delete_button, move_buttons %}
+{% block caption %}<p class="caption">"From the Field" photos for the Home, CalGames, and Conference pages. Post only photos from the Approved for Publication folder, and identifiable students only with a signed media release. Every gallery links visitors to a removal request on the Contact page.</p>{% endblock %}
+{% block actions %}<a class="btn btn--purple" href="#add-photo">{{ icon('plus') }} Add a photo</a>{% endblock %}
+
+{#- The browser check and the server speak the same words: `messages` is cms_store.PHOTO_MESSAGES (alt, image_file,
+    release_confirmed), passed in by the route. -#}
+{% macro photo_fields(prefix, p, errors, is_new) -%}
+<div class="admin-field-grid admin-field-grid--2">
+  {{ dropzone('image_file', 'Photo' if is_new else 'Replace the photo (optional)', 'image/jpeg,image/png,image/webp,image/gif', limits.image_types ~ ', up to ' ~ limits.image_mb ~ ' MB. Large photos are resized.', errors=errors, key=prefix ~ 'image_file', required=is_new, required_msg=messages.image_file if is_new else None) }}
+  {{ input('alt', 'Describe the photo (alt text)', p.alt, errors=errors, key=prefix ~ 'alt', required=True, maxlength=300, full=True, hint='What it shows, for people who cannot see it: "Two robots climbing the stage at CalGames 2025".', required_msg=messages.alt) }}
+  {{ input('caption', 'Caption', p.caption, errors=errors, key=prefix ~ 'caption', maxlength=300, full=True, hint='Optional. Shown under the photo.') }}
+  {{ input('credit', 'Photo credit', p.credit, errors=errors, key=prefix ~ 'credit', maxlength=120) }}
+  {{ input('taken_on', 'Date taken', p.taken_on, type='date', errors=errors, key=prefix ~ 'taken_on') }}
+  {{ select('section', 'Where it shows', sections, p.section or 'general', errors=errors, key=prefix ~ 'section') }}
+  {{ check('active', 'Show on the site', p.active in (1, '1', 'on', True), key=prefix ~ 'active') }}
+</div>
+{{ release_check(prefix, p, errors, is_new) }}
+{%- endmacro %}
+
+{#- WRRF's Media Consent and Opt-Out Procedure (SOP-007, a draft): no consent on file means no photo. Required on every
+    upload and every replacement; stored with the photo (release_confirmed_at, _by) and written to the activity log. -#}
+{% macro release_check(prefix, p, errors, is_new) -%}
+{% set k = prefix ~ 'release_confirmed' %}{% set fid = 'f-' ~ k|replace('.', '-') %}{% set err = errors and errors.get(k) %}
+<div class="callout callout--gold admin-release{% if err %} is-error{% endif %}" role="group" aria-labelledby="t-{{ fid }}">
+  <p class="callout-title" id="t-{{ fid }}">Media Release{% if is_new %} <span class="req" aria-hidden="true">*</span>{% endif %}</p>
+  <p class="caption" id="h-{{ fid }}">No consent on file means no photo. A student appears only with a signed media release from a parent or guardian and no opt-out marker (a red lanyard or red dot sticker, or a name on the opt-out list). Post only photos from the Approved for Publication folder; a second person reviews any photo of minors.</p>
+  <label class="check" for="{{ fid }}"><input type="checkbox" id="{{ fid }}" name="release_confirmed" value="on" aria-describedby="h-{{ fid }}{% if err %} e-{{ k|replace('.', '-') }}{% endif %}"{% if err %} aria-invalid="true"{% endif %}{% if is_new %} required data-error-required="{{ messages.release_confirmed }}" data-error-plain{% endif %}>
+    <span>{% if is_new %}Media release confirmed: everyone identifiable in this photo has a release on file and no opt-out marker{% else %}Media release confirmed for this photo (required when you replace it){% endif %}</span></label>
+  {% if not is_new %}<p class="caption">{% if p.release_confirmed_at %}Confirmed by {{ p.release_confirmed_by_name or 'a former staff member' }}, {{ p.release_confirmed_at|staff_time }}.{% else %}No confirmation recorded: this photo was added before the check existed. Confirm it, or hide it.{% endif %}</p>{% endif %}
+  {% if err %}<p class="field-error" id="e-{{ k|replace('.', '-') }}">{{ err }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{% block admin %}
+<section class="admin-panel" id="add-photo">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">Add a photo</h2></header>
+  <form class="form admin-photo-form" method="post" enctype="multipart/form-data" action="{{ url_for('admin_gallery.create') }}" data-unsaved-guard data-validate data-error-title="Please fix {count} fields (nothing was saved):" data-error-title-one="Please fix this field (nothing was saved):" novalidate>
+    {{ csrf() }}
+    <div class="admin-panel-body">
+      {{ error_summary(errors, 'new.', focus=True) }}
+      {{ photo_fields('new.', values, errors, True) }}
+    </div>
+    <footer class="admin-panel-foot"><button class="btn btn--green" type="submit">{{ icon('upload') }} Add photo</button></footer>
+  </form>
+</section>
+
+{#- One card per photo: the picture, its caption, its chips, then one action row pinned to the card's foot in a fixed
+    order (Edit first, then the move pair, the quiet delete last), so the rows line up across a row of cards. Edit
+    turns the card into a full-width row (picture, caption and chips, actions at the end) with the form under it at
+    the card's full width, never inside a 240px card and never as a tall column beside a small picture. -#}
+<div class="admin-grid admin-photo-groups">
+{% for g in groups %}
+<section class="admin-panel" id="photos-{{ g.section }}">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">{{ g.label }} <span class="admin-badge">{{ g.photos|length }}</span></h2></header>
+  <div class="admin-panel-body">
+    {% if g.photos %}
+    <ul class="admin-media-grid">
+      {% for p in g.photos %}
+      {% set editing = open_id == p.id %}
+      <li class="admin-thumb{% if not p.active %} is-hidden{% endif %}" id="photo-{{ p.id }}">
+        <img src="{{ p.image }}" alt="{{ p.alt }}" loading="lazy">
+        <p class="admin-thumb-name">{{ p.caption or p.alt }}</p>
+        <p class="admin-chips">{% if p.active %}{{ chip('Shown', 'open') }}{% else %}{{ chip('Hidden', 'past') }}{% endif %}{% if not p.release_confirmed_at %}{{ chip('Release Not Recorded', 'closed') }}{% endif %}</p>
+        <div class="admin-row-actions">
+          <a class="btn btn--outline-purple btn--sm" href="#edit-photo-{{ p.id }}" data-reveal="#edit-photo-{{ p.id }}">{{ icon('edit', 16) }} Edit<span class="visually-hidden"> photo: {{ p.alt }}</span></a>
+          {{ move_buttons(url_for('admin_gallery.move', photo_id=p.id), 'this photo', loop.first, loop.last) }}
+          {{ delete_button(url_for('admin_gallery.delete', photo_id=p.id), 'this photo', quiet=True, note='It comes off every page that shows it.') }}
+        </div>
+        <form id="edit-photo-{{ p.id }}" class="form admin-inline-form" method="post" enctype="multipart/form-data" action="{{ url_for('admin_gallery.update', photo_id=p.id) }}" data-unsaved-guard novalidate{% if not editing %} hidden{% endif %}>
+          {{ csrf() }}{{ version('gallery_photos', p.id) }}
+          <input type="hidden" name="sort" value="{{ p.sort }}">
+          {{ error_summary(errors, p.id ~ '.', focus=True) }}
+          {#- one wrapper for the fields and the Media Release box: they share the row when the form is wide enough
+              (staff.css 9.7, a container query on the form's own width) -#}
+          <div class="admin-photo-edit">{{ photo_fields(p.id ~ '.', dict(p, **open_values) if editing and open_values else p, errors, False) }}</div>
+          <div class="btn-row"><button class="btn btn--green btn--sm" type="submit">Save photo</button></div>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty empty--compact admin-empty"><p class="empty-title">No photos here yet.</p><p>Until there are, the page shows brand artwork in this spot.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+</div>
+{% endblock %}

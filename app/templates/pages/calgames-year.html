@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+{#- Shared layout of the CalGames year recaps (pages/calgames-2026.html, pages/calgames-2025.html extend it).
+    Context: year (int), row (that year's archive row, cleaned by data.history.normalise_calgames: dates, location,
+    place, game, teams, notes, winners, finalists, awards, tba_url, frc_events_url), figures (days and events held,
+    worked out from the archive list), photos (gallery, CalGames section, taken that year), others (another year with
+    a recap page). The facts, alliances, awards, and result links are the archive's own data, typed once in Staff.
+    Copy: blocks calgames_<year>_*, calgames_recap_* and the shared calgames_archive_* labels. -#}
+{% from "partials/ui.html" import icon, icon_tile, stat, media with context %}
+{% import "pages/_calgames_parts.html" as cg with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/calgames.css') }}">{% endblock %}
+{% block content %}
+{%- set p = 'calgames_' ~ year -%}
+{%- set results = row.tba_url|url_ok -%}
+{%- set frc = row.frc_events_url|url_ok -%}
+{%- set video = blocks[p ~ '_video_url']|url_ok -%}
+{%- set addr = [row.address, row.city, row.state]|select|join(', ') if row.address else '' -%}
+{%- set has_facts = row.dates or row.location or row.game or row.teams or row.notes or addr or row.format -%}
+{%- set tiles = lists[p ~ '_stats'] or [] -%}
+{%- set has_figures = figures.days or figures.edition or tiles -%}
+
+<section class="page-head calgames-head calgames-head--year">
+  <div class="container page-head-inner calgames-head-inner">
+    <div class="page-head-main">
+      {% with crumbs = [(blocks.calgames_crumb_home, '/'), (blocks.calgames_crumb, url_for('calgames.index')), (blocks[p ~ '_title'], None)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      <p class="eyebrow">{{ blocks.calgames_recap_eyebrow }}</p>
+      <h1>{{ blocks[p ~ '_title'] }}</h1>
+      {% if blocks[p ~ '_summary'] %}<p class="page-head-summary">{{ blocks[p ~ '_summary'] }}</p>{% endif %}
+    </div>
+    <div class="page-head-aside calgames-head-aside">
+      <div class="calgames-year-plate{% if year % 2 %} calgames-year-plate--flip{% endif %} media--float">
+        {{ media(p ~ '_hero_image', 'hero-season', eager=true, frame='3x2') }}
+        <span class="calgames-year-num" aria-hidden="true">{{ year }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- The weekend: facts and figures beside a picture slot (brand artwork until a photo is uploaded) -#}
+<section class="band band--white calgames-recap-main">
+  <div class="container">
+    <div class="split split--center calgames-recap-split">
+      <div class="calgames-recap-info">
+        {% if has_facts %}
+        <h2 class="rule">{{ blocks.calgames_recap_facts_title }}</h2>
+        <dl class="facts calgames-recap-facts">
+          {% if row.dates %}<div><dt>{{ blocks.calgames_archive_col_dates }}</dt><dd>{% if row.start %}<time datetime="{{ row.start }}">{{ row.dates }}</time>{% else %}{{ row.dates }}{% endif %}</dd></div>{% endif %}
+          {% if row.location %}<div><dt>{{ blocks.calgames_archive_col_venue }}</dt><dd>{{ row.location }}{% if row.place %}<span class="calgames-place">{{ row.place }}</span>{% endif %}</dd></div>{% endif %}
+          {% if addr %}<div class="calgames-recap-note"><dt>{{ blocks.calgames_archive_l_address }}</dt><dd>{{ addr }}</dd></div>{% endif %}
+          {% if row.game %}<div><dt>{{ blocks.calgames_archive_col_game }}</dt><dd>{{ cg.game(row) }}</dd></div>{% endif %}
+          {% if row.teams %}<div><dt>{{ blocks.calgames_archive_col_teams }}</dt><dd>{{ row.teams }}</dd></div>{% endif %}
+          {% if row.format %}<div class="calgames-recap-note"><dt>{{ blocks.calgames_archive_l_format }}</dt><dd>{{ row.format }}</dd></div>{% endif %}
+          {% if row.notes %}<div class="calgames-recap-note"><dt>{{ blocks.calgames_archive_col_notes }}</dt><dd>{{ row.notes|first_em }}</dd></div>{% endif %}
+        </dl>
+        {% endif %}
+        {% if has_figures %}
+        <div class="grid grid--min-sm stats stats--tiles calgames-recap-stats">
+          {% if figures.days %}{{ stat(figures.days, blocks.calgames_recap_stat_days) }}{% endif %}
+          {% if figures.edition %}{{ stat(figures.edition, blocks.calgames_recap_stat_edition, blocks.calgames_recap_stat_edition_note) }}{% endif %}
+          {% for t in tiles if t.number %}{{ stat(t.number, t.label, t.note) }}{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {#- Game art rule: card-2 is the 2026 REBUILT field, so only the 2026 recap shows it. A year without a drawing
+          of its own game gets an abstract card (gears, or the timeline), never another season's field. -#}
+      {%- set season_art = {2026: 'card-2'} -%}
+      <div class="calgames-recap-media">{{ media(p ~ '_photo', season_art.get(year, 'card-7' if year % 2 else 'card-9'), frame='4x3 plate') }}</div>
+    </div>
+  </div>
+</section>
+
+{#- Playoff results and team awards, from the archive row; then the links to every match -#}
+{% if row.winners or row.finalists or row.semi_groups or row.awards or results or frc or video %}
+<section class="band band--lavender calgames-recap-results" id="results">
+  <div class="container">
+    {% if row.winners or row.finalists or row.semi_groups %}
+    {#- the season's game emblem heads the results (the badge and the name through cg.game, the one insertion point) -#}
+    <header class="section-head section-head--center calgames-results-head">
+      {% if row.game %}<p class="calgames-results-game">{{ cg.game(row, 'calgames-game--emblem') }}</p>{% endif %}
+      <h2>{{ blocks.calgames_recap_alliances_title }}</h2>
+    </header>
+    {#- a fluid tile row: one card per alliance (each semifinal alliance is a card of its own), so the row is four
+        across, two by two, or one column with equal rows at every width -#}
+    <div class="grid calgames-recap-alliances">
+      {% if row.winners %}
+      <article class="card card--accent-gold calgames-recap-alliance">
+        <div class="calgames-recap-alliance-head">{{ icon_tile('trophy', 'gold', 'lg') }}<h3 class="card-title">{{ blocks.calgames_archive_h_winners }}</h3></div>
+        {{ cg.teams(row.winners, 'calgames-teams--lg') }}
+      </article>
+      {% endif %}
+      {% if row.finalists %}
+      <article class="card card--accent-purple calgames-recap-alliance">
+        <div class="calgames-recap-alliance-head">{{ icon_tile('award', '', 'lg') }}<h3 class="card-title">{{ blocks.calgames_archive_h_finalists }}</h3></div>
+        {{ cg.teams(row.finalists, 'calgames-teams--lg') }}
+      </article>
+      {% endif %}
+      {% for g in row.semi_groups %}
+      <article class="card card--accent-green calgames-recap-alliance calgames-recap-alliance--semis">
+        <div class="calgames-recap-alliance-head">{{ icon_tile('flag-checkered', 'green-tint', 'lg') }}<div><h3 class="card-title">{{ blocks.calgames_archive_h_semis }}</h3>{% if g.group %}<p class="calgames-semi-name">{{ g.group }}</p>{% endif %}</div></div>
+        {{ cg.teams(g.teams, 'calgames-teams--lg') }}
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if row.awards %}
+    <div class="calgames-recap-awards">
+      <h2 class="calgames-recap-awards-title" data-reveal-on-scroll>{{ icon_tile('star', 'green-tint') }}{{ blocks.calgames_archive_h_awards }}</h2>
+      {{ cg.awards(row.awards, 'grid--center calgames-awards--grid') }}
+    </div>
+    {% endif %}
+    {% if results or frc or video %}
+    <article class="card card--dark calgames-results" data-reveal-on-scroll>
+      {{ icon_tile('trophy', 'gold', 'xl', 'calgames-results-icon') }}
+      <div class="calgames-results-body">
+        <h2 class="card-title">{{ blocks.calgames_recap_results_title }}</h2>
+        {#- the name of the results site never breaks across two lines (no copy change: the block text is untouched) -#}
+        {%- set tba_name = blocks.calgames_archive_link_tba|trim %}
+        {% if results %}<p>{% if tba_name %}{{ blocks.calgames_recap_results_note|replace(tba_name, ('<span class="nowrap">'|safe) ~ tba_name ~ ('</span>'|safe)) }}{% else %}{{ blocks.calgames_recap_results_note }}{% endif %}</p>{% endif %}
+      </div>
+      <div class="btn-row calgames-results-actions">
+        {#- every link here leaves the site: the external icon (cg.ext_mark), never the sliding arrow of an inside link -#}
+        {% if results %}<a class="btn btn--gold {{ cg.arrow(results) }}" href="{{ results }}" rel="noopener">{{ blocks.calgames_recap_results_button }}<span class="visually-hidden">: {{ blocks.calgames_archive_link_tba }}</span>{{ cg.ext_mark(results) }}</a>{% endif %}
+        {% if frc %}<a class="btn btn--outline" href="{{ frc }}" rel="noopener">{{ blocks.calgames_archive_link_frc }}{{ cg.ext_mark(frc) }}</a>{% endif %}
+        {% if video %}<a class="btn btn--outline" href="{{ video }}" rel="noopener">{{ icon('video') }} {{ blocks[p ~ '_video_label'] }}{{ cg.ext_mark(video) }}</a>{% endif %}
+      </div>
+    </article>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if photos %}
+<section class="band band--fog calgames-photos" id="photos">
+  <div class="container">
+    <header class="section-head section-head--center"><h2>{{ blocks.calgames_recap_photos_title }}</h2></header>
+    <div class="gallery">
+      {% for ph in photos %}
+      <a class="gallery-item" href="{{ ph.image }}" data-lightbox="calgames-{{ year }}" data-caption="{{ ph.caption }}"><img src="{{ ph.image }}" alt="{{ ph.alt }}" loading="lazy" decoding="async">{% if ph.caption %}<span class="gallery-caption">{{ ph.caption }}</span>{% endif %}</a>
+      {% endfor %}
+    </div>
+    {% include "partials/gallery-removal.html" %}
+  </div>
+</section>
+{% endif %}
+
+{#- Other years: one line of links (the sub-brand bar and the archive carry the rest) -#}
+<section class="band band--white band--tight calgames-more">
+  <div class="container">
+    <h2 class="visually-hidden">{{ blocks.calgames_recap_more_title }}</h2>
+    <div class="btn-row calgames-more-row" data-reveal-on-scroll>
+      {% for o in others %}<a class="btn btn--outline-purple btn--arrow" href="{{ o.page|url_ok }}">{{ blocks.calgames_title }} {{ o.year }}<span class="visually-hidden">: {{ blocks.calgames_recap_link }}</span></a>{% endfor %}
+      <a class="btn btn--purple btn--arrow" href="{{ url_for('calgames.archive') }}#y{{ year }}">{{ blocks.calgames_recap_archive_label }}</a>
+    </div>
+  </div>
+</section>
+{% include "partials/language-help.html" %}
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+{#- Search results. Context: query, results (filtered by ?type=), all_results (every match; the chips filter these live),
+    counts (type_key -> n), type_filter, too_short, search_failed, search_partial (the index is still being built). title_html and snippet_html are pre-escaped Markup with
+    <mark> around matches. Every string comes from blocks and lists (app/content/search.py). -#}
+{% from "partials/ui.html" import icon, icon_tile, art with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/search.css') }}">{% endblock %}
+
+{#- Suggested searches and quick links, shared by the intro, no-results, too-short and error states -#}
+{% macro help_blocks(level=3) -%}
+{%- if lists.search_suggestions %}
+<div class="search-suggest">
+  <h{{ level }} class="search-suggest-title">{{ blocks.search_suggestions_title }}</h{{ level }}>
+  <ul class="search-suggest-list">
+    {%- for s in lists.search_suggestions if s.label %}
+    <li><a class="chip-filter" href="{{ url_for('resources.search', q=s.label) }}">{{ icon('search', 16) }}{{ s.label }}</a></li>
+    {%- endfor %}
+  </ul>
+</div>
+{%- endif %}
+{%- if lists.search_links %}
+<div class="search-links">
+  <h{{ level }} class="search-suggest-title">{{ blocks.search_links_title }}</h{{ level }}>
+  {#- grid--max-3: this grid sits in the 960px state column, so it never divides into more than three across -#}
+  <div class="grid grid--min-sm grid--max-3 search-links-grid">
+    {%- for l in lists.search_links if l.title and (l.url|url_ok) %}
+    <article class="card card--accent-{{ ['gold', 'green', 'purple'][loop.index0 % 3] }} search-link-card">
+      {{ icon_tile(l.icon or 'arrow-right', 'purple', 'sm') }}
+      <h{{ level + 1 }} class="card-title"><a class="card-link" href="{{ l.url|url_ok }}">{{ l.title }}</a></h{{ level + 1 }}>
+      {%- if l.text %}<p>{{ l.text }}</p>{% endif %}
+    </article>
+    {%- endfor %}
+  </div>
+</div>
+{%- endif %}
+{%- endmacro %}
+
+{% block content %}
+{% set has_query = query and not too_short %}
+{% set type_icons = {'page': 'document', 'event': 'calendar', 'person': 'user', 'document': 'folder'} %}
+{#- each type keeps one tile color down the whole list, so a long page of results sorts itself by eye before a word is
+    read: pages purple, events gold, people green, documents green tint (the label still names the type in words) -#}
+{% set type_tiles = {'page': 'purple', 'event': 'gold', 'person': 'green', 'document': 'green-tint'} %}
+{#- a page result wears the icon of the part of the site it opens (its address, or the first step of it), the same
+    icons the menu cards and the error page use, so a list of pages is not one document icon thirty times over -#}
+{% set page_icons = {'': 'home', 'about': 'users', 'board': 'team', 'interns': 'graduation', 'safety': 'shield',
+                     'calgames': 'trophy', 'conference': 'presentation', 'resources': 'book', 'documents': 'folder',
+                     'volunteer': 'hand-heart', 'calendar': 'calendar', 'merch': 'shirt', 'contact': 'mail',
+                     'contact/sponsor': 'handshake', 'privacy': 'lock', 'accessibility': 'accessibility',
+                     'donate': 'gift', 'records': 'clipboard', 'faq': 'question'} %}
+
+{#- 1. Head with the search box -#}
+<section class="page-head page-head--night search-head">
+  {#- media--float: the artwork drifts a few pixels, slowly, like every page-head picture (off under reduced motion) -#}
+  {{ art('hero-search', 'art-bg art-bg--end search-head-art media--float') }}
+  <div class="container search-head-inner">
+    {%- with crumbs = [(blocks.search_crumb_home, '/'), (blocks.search_crumb, none)] %}{% include "partials/breadcrumb.html" %}{% endwith %}
+    {%- if blocks.search_eyebrow %}<p class="eyebrow">{{ blocks.search_eyebrow }}</p>{% endif %}
+    <h1>{{ blocks.search_title }}</h1>
+    <p class="page-head-summary" role="status">
+      {#- a search that finds nothing says so once, in the band below with its suggestions: the head keeps the intro -#}
+      {%- if has_query and not search_failed and all_results %}{{ all_results|length }} {{ blocks.search_count_one if all_results|length == 1 else blocks.search_count_many }} "{{ query }}"
+      {%- else %}{{ blocks.search_intro }}{% endif -%}
+    </p>
+    <form class="search-page-form" role="search" action="{{ url_for('resources.search') }}" method="get">
+      {{ icon('search', 26) }}
+      <label class="visually-hidden" for="search-page-q">{{ blocks.search_label }}</label>
+      <input id="search-page-q" type="search" name="q" value="{{ query }}" maxlength="100" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="{{ blocks.search_placeholder }}"{% if not query %} autofocus{% endif %}>
+      <button class="btn btn--gold" type="submit">{{ blocks.search_submit }}</button>
+    </form>
+  </div>
+</section>
+
+{#- 2. Results, or the state that explains why there are none -#}
+<section class="band band--white search-body" id="results">
+  <div class="container">
+
+    {#- loading state: shown by CSS while the search form is being submitted -#}
+    <div class="search-loading" role="status" aria-live="polite">
+      <p class="search-loading-text">{{ blocks.search_loading }}</p>
+      {%- for n in range(3) %}
+      <div class="search-skeleton"><span class="skeleton search-skeleton-tile"></span><span class="search-skeleton-lines"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></span></div>
+      {%- endfor %}
+    </div>
+
+    <div class="search-region">
+    {%- if search_failed %}
+    <div class="search-state search-state--error">
+      {{ icon_tile('warning', 'gold-tint', 'xl') }}
+      <h2>{{ blocks.search_error_title }}</h2>
+      <p>{{ blocks.search_error_text }}</p>
+      {{ help_blocks() }}
+    </div>
+
+    {%- elif too_short %}
+    <div class="search-state">
+      {{ icon_tile('search', 'purple', 'xl') }}
+      <p class="search-state-line">{{ blocks.search_too_short }}</p>
+      {{ help_blocks(2) }}
+    </div>
+
+    {%- elif has_query and all_results %}
+    {%- if search_partial %}
+    <p class="search-partial" role="status">{{ blocks.search_updating_more }} <a href="{{ url_for('resources.search', q=query, type=type_filter) }}">{{ blocks.search_updating_retry }}</a></p>
+    {%- endif %}
+    {#- type chips only help when the results mix two or more types -#}
+    {%- if counts|length > 1 or type_filter %}
+    <form class="search-chips" action="{{ url_for('resources.search') }}" method="get">
+      <input type="hidden" name="q" value="{{ query }}">
+      <div class="chip-group" role="group" aria-label="{{ blocks.search_filter_label }}" data-filter-group="#search-results" data-filter-attr="type">
+        <button type="submit" name="type" value="" class="chip-filter" aria-pressed="{{ 'false' if type_filter else 'true' }}" data-filter-value="">{{ blocks.search_filter_all }} <span class="search-chip-count">{{ all_results|length }}</span></button>
+        {%- for key, label in type_labels if counts.get(key) %}
+        <button type="submit" name="type" value="{{ key }}" class="chip-filter" aria-pressed="{{ 'true' if type_filter == key else 'false' }}" data-filter-value="{{ key }}">{{ icon(type_icons.get(key, 'document'), 16) }}{{ blocks['search_type_' ~ key] or label }} <span class="search-chip-count">{{ counts[key] }}</span></button>
+        {%- endfor %}
+      </div>
+    </form>
+    {%- endif %}
+    {#- not `search-results`: that class is the header overlay's scrolling dropdown (styles.css) -#}
+    <ol class="result-list search-page-results tiles" id="search-results">
+      {%- for r in all_results %}
+      <li class="result-item search-result{% if type_filter and r.type_key != type_filter %} is-filtered-out{% endif %}" data-type="{{ r.type_key }}">
+        {%- set where = (r.url or '').split('?')[0].split('#')[0].strip('/') %}
+        {%- set result_icon = page_icons.get(where, page_icons.get(where.split('/')[0], 'document')) if r.type_key == 'page' else type_icons.get(r.type_key, 'document') %}
+        {{ icon_tile(result_icon, type_tiles.get(r.type_key, 'purple')) }}
+        <div class="search-result-body">
+          <p class="result-type label"><span>{{ blocks['search_label_' ~ r.type_key] or r.type }}{% if r.staff_only %} <span class="chip chip--staff">{{ blocks.search_staff_only }}</span>{% endif %}</span><span class="search-result-url">{{ r.url }}</span></p>
+          <h2 class="result-title"><a href="{{ r.url|url_ok }}">{{ r.title_html }}</a></h2>
+          {%- if r.snippet %}<p class="result-snippet">{{ r.snippet_html }}</p>{% endif %}
+        </div>
+      </li>
+      {%- endfor %}
+    </ol>
+
+    {%- elif has_query and search_partial %}
+    <div class="search-state search-state--updating">
+      {{ icon_tile('search', 'purple', 'xl') }}
+      <h2>{{ blocks.search_updating_title }}</h2>
+      <p>{{ blocks.search_updating_text }}</p>
+      <a class="btn btn--purple" href="{{ url_for('resources.search', q=query) }}">{{ blocks.search_updating_retry }}</a>
+      {{ help_blocks() }}
+    </div>
+
+    {%- elif has_query %}
+    <div class="search-state">
+      {{ icon_tile('search', 'purple', 'xl') }}
+      <h2>{{ blocks.search_empty_title }} "{{ query }}"</h2>
+      <p>{{ blocks.search_no_results }}</p>
+      {{ help_blocks() }}
+    </div>
+
+    {%- else %}
+    <div class="search-state search-state--intro">
+      {{ help_blocks(2) }}
+    </div>
+    {%- endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

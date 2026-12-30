@@ -1,0 +1,152 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import csrf, version, error_summary, input, select, dropzone, delete_button, move_buttons %}
+{% block caption %}<p class="caption">Public files are listed on the Document Library page, each under the heading of its folder. The page stays hidden from visitors (and from every menu and link) until one file is public. Staff-only files can be downloaded only while signed in.</p>{% endblock %}
+{% block actions %}
+  <a class="btn btn--purple" href="#upload">{{ icon('upload') }} Upload a document</a>
+  <a class="btn btn--outline-purple" href="/documents" target="_blank" rel="noopener" data-prefetch="off">{{ icon('external') }} View the library<span class="visually-hidden"> (opens in a new tab)</span></a>
+{% endblock %}
+
+{#- What each status means: one short line per status under the select (the select points at it with
+    aria-describedby), instead of five definitions run together in one paragraph. -#}
+{% macro status_key(id) -%}
+<div class="field field--full admin-status-key" id="{{ id }}">
+  <ul class="admin-key-list">
+    <li><strong>Reference:</strong> a plain file with no chip on the public page (the default).</li>
+    <li><strong>Draft:</strong> waiting for the Board. It always carries a draft chip.</li>
+    <li><strong>Adopted:</strong> approved by the Board. It needs the adoption date, which shows in place of a chip.</li>
+    <li><strong>Filed:</strong> submitted to an agency. It shows a Filed chip.</li>
+    <li><strong>Superseded:</strong> replaced by a newer version. It is marked Superseded.</li>
+  </ul>
+  <p class="field-hint">Only Adopted and Filed files are listed under Governing Documents and Policies. A draft, reference, or superseded file filed there is listed under a heading of its own.</p>
+</div>
+{%- endmacro %}
+
+{% block admin %}
+{% set folder_options = {'': 'No folder'} %}
+{% for c in categories %}{% set _ = folder_options.update({c.id|string: c.name}) %}{% endfor %}
+{% set is_admin = current_user.role == 'admin' %}
+<div class="admin-grid">
+  <section class="admin-panel" id="upload">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Upload a document</h2></header>
+    <form class="form" method="post" enctype="multipart/form-data" action="{{ url_for('admin_documents.upload') }}" data-unsaved-guard data-validate data-error-title="Please fix {count} fields (nothing was saved):" data-error-title-one="Please fix this field (nothing was saved):" novalidate>
+      {{ csrf() }}
+      <div class="admin-panel-body">
+        {{ error_summary(errors, 'new.', focus=True) }}
+        {%- if blocks.documents_staff_upload_hint %}<p class="admin-note">{{ blocks.documents_staff_upload_hint|rich }}</p>{% endif %}
+        <div class="admin-field-grid admin-field-grid--2">
+          {{ dropzone('file', 'File', accept, limits.document_types ~ '. Up to ' ~ limits.document_mb ~ ' MB.', errors=errors, key='new.file', required=True, required_msg='Choose a file to upload.') }}
+          {{ input('title', 'Title', values.title, errors=errors, key='new.title', maxlength=200, placeholder='From the file name', full=True) }}
+          {{ input('description', 'One-line description', values.description, errors=errors, key='new.description', maxlength=400, full=True) }}
+          {{ select('category_id', 'Folder', folder_options, values.category_id or '', errors=errors, key='new.category_id') }}
+          {{ select('visibility', 'Who can see it', {'staff': 'Staff only', 'public': 'Public, on the Document Library page'}, values.visibility or 'staff', errors=errors, key='new.visibility') }}
+          {{ select('status', 'Document status', statuses, values.status or 'reference', errors=errors, key='new.status', described_by='key-new-status', full=True) }}
+          {{ input('adopted_on', 'Adopted on', values.adopted_on, type='date', errors=errors, key='new.adopted_on', hint='The date the Board adopted it.', show_when='status=adopted,superseded') }}
+          {{ status_key('key-new-status') }}
+        </div>
+      </div>
+      <footer class="admin-panel-foot"><button type="submit" class="btn btn--green">{{ icon('upload') }} Upload</button></footer>
+    </form>
+  </section>
+
+  <section class="admin-panel admin-panel--flush" id="folders">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Folders <span class="admin-badge">{{ categories|length }}</span></h2>
+      {% if is_admin %}<div class="admin-panel-tools"><a class="btn btn--outline-purple btn--sm" href="#add-folder" data-reveal="#add-folder">{{ icon('plus') }} Add a folder</a></div>{% endif %}
+    </header>
+    <div class="admin-panel-body">
+      {% if not is_admin %}<p class="admin-note">The folder list is a board decision, so only administrators can add, rename, or remove folders.</p>{% endif %}
+      {% if is_admin %}
+      <form id="add-folder" class="form admin-inline-form admin-folder-new" method="post" action="{{ url_for('admin_documents.folder_create') }}" hidden>
+        {{ csrf() }}
+        <p class="admin-note">Add a folder only after a board decision.</p>
+        <div class="admin-field-grid">
+          {{ input('name', 'Folder name', '', key='folder-new-name', required=True, maxlength=80) }}
+          {{ input('description', 'Description', '', key='folder-new-desc', maxlength=300) }}
+        </div>
+        <div class="btn-row"><button class="btn btn--green btn--sm" type="submit">Add folder</button></div>
+      </form>
+      {% endif %}
+      {#- One row per folder, like Staff Accounts and Sponsors: the name and its count, then one action cluster in a
+          fixed order (rename, move, remove), then the rename form, which opens under the row. A folder that holds
+          documents cannot be removed, so its remove slot stays empty and the move arrows line up down the list. -#}
+      <ul class="admin-folder-list">
+        {% for c in categories %}
+        <li class="admin-folder" id="folder-{{ c.id }}">
+          <div class="admin-folder-main">
+            <p class="admin-folder-name"><strong>{{ c.name }}</strong></p>
+            <p class="caption">{{ c.doc_count }} document{{ 's' if c.doc_count != 1 }}{% if c.description and not is_admin %}. {{ c.description }}{% endif %}</p>
+          </div>
+          {% if is_admin %}
+          <div class="admin-row-actions">
+            <a class="btn btn--ghost btn--icon btn--sm" href="#edit-folder-{{ c.id }}" data-reveal="#edit-folder-{{ c.id }}" aria-label="Rename or describe {{ c.name }}" data-tooltip="Rename or describe">{{ icon('edit', 18) }}</a>
+            {{ move_buttons(url_for('admin_documents.folder_move', cat_id=c.id), c.name, loop.first, loop.last) }}
+            {% if not c.doc_count %}{{ delete_button(url_for('admin_documents.folder_delete', cat_id=c.id), 'the folder "' ~ c.name ~ '"', 'Remove', quiet=True) }}{% else %}<span class="admin-slot" aria-hidden="true"></span>{% endif %}
+          </div>
+          <form id="edit-folder-{{ c.id }}" class="form admin-inline-form" method="post" action="{{ url_for('admin_documents.folder_update', cat_id=c.id) }}" hidden>
+            {{ csrf() }}{{ version('doc_categories', c.id) }}
+            <div class="admin-field-grid">
+              {{ input('name', 'Folder name', c.name, key='folder-' ~ c.id ~ '-name', required=True, maxlength=80) }}
+              {{ input('description', 'Description', c.description, key='folder-' ~ c.id ~ '-desc', maxlength=300) }}
+            </div>
+            <div class="btn-row"><button class="btn btn--green btn--sm" type="submit">Save folder</button></div>
+          </form>
+          {% endif %}
+        </li>
+        {% else %}
+        <li class="admin-folder"><p class="caption">No folders yet.</p></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+</div>
+
+<section class="admin-panel admin-panel--flush" id="library">
+  <header class="admin-panel-head"><h2 class="admin-panel-title">Library <span class="admin-badge"{% if documents %} data-filter-count="#doc-rows" data-count-text="{shown} of {total}" data-count-all-text="{total}"{% endif %}>{{ documents|length }}</span></h2>
+    {% if documents %}<div class="admin-panel-tools field field--search"><label for="doc-q" class="visually-hidden">Filter documents by title or file name</label><input id="doc-q" type="search" placeholder="Filter documents" data-live-filter="#doc-rows"></div>{% endif %}
+  </header>
+  <div class="admin-panel-body">
+    {% if documents %}
+    {#- One row per file: the title with its chips beside it, the details under it, one action cluster (Edit first,
+        the destructive action last), and the edit form opening under the whole row. -#}
+    <ul class="doc-list admin-doc-list" id="doc-rows" data-empty-text="No documents match.">
+      {% for d in documents %}
+      {% set editing = open_id == d.id %}
+      {% set row = open_values if editing and open_values else d %}
+      <li class="doc-row admin-doc-row" id="doc-{{ d.id }}" data-filter-text="{{ d.title }} {{ d.original_name }} {{ d.category_name or '' }}">
+        <span class="doc-badge" data-type="{{ d.ext }}">{{ d.ext|upper }}</span>
+        <div class="doc-body">
+          <a class="doc-title" href="{{ d.download }}" data-prefetch="off">{{ d.title }}<span class="visually-hidden">, download</span></a>
+          <p class="doc-meta">{{ d.category_name or 'No folder' }}, {{ d.size|file_size }}, {{ d.original_name }}, uploaded <time class="admin-stamp" datetime="{{ d.uploaded_at }}"><span>{{ d.uploaded_at|staff_date }}</span></time>{% if d.uploaded_by_name %} by {{ d.uploaded_by_name }}{% endif %}</p>
+          <p class="admin-chips">{% if d.visibility == 'public' %}{{ chip('Public', 'open') }}{% else %}{{ chip('Staff Only', 'staff') }}{% endif %}
+            {%- if d.status == 'adopted' %}{{ chip(('Adopted ' ~ d.adopted_label)|trim, 'open') }}{% elif d.status == 'superseded' %}{{ chip('Superseded', 'past') }}{% elif d.status == 'filed' %}{{ chip('Filed', 'info') }}{% elif d.status == 'reference' %}{{ chip('Reference', 'past') }}{% else %}{{ chip('Draft for Board Adoption', 'soon') }}{% endif %}</p>
+        </div>
+        <div class="doc-action admin-row-actions">
+          <a class="btn btn--outline-purple btn--sm" href="#edit-doc-{{ d.id }}" data-reveal="#edit-doc-{{ d.id }}">{{ icon('edit', 16) }} Edit<span class="visually-hidden">, rename, or replace {{ d.title }}</span></a>
+          <a class="btn btn--ghost btn--icon btn--sm" href="{{ d.download }}" data-prefetch="off" aria-label="Download {{ d.title }}" data-tooltip="Download">{{ icon('download', 18) }}</a>
+          {{ delete_button(url_for('admin_documents.delete', doc_id=d.id), '"' ~ d.title ~ '"', note='The file and its link stop working.') }}
+        </div>
+        <form id="edit-doc-{{ d.id }}" class="form admin-inline-form" method="post" enctype="multipart/form-data" action="{{ url_for('admin_documents.update', doc_id=d.id) }}" data-unsaved-guard novalidate{% if not editing %} hidden{% endif %}>
+          {{ csrf() }}{{ version('documents', d.id) }}
+          {{ error_summary(errors, d.id ~ '.', focus=True) }}
+          <div class="admin-field-grid admin-field-grid--2">
+            {{ input('title', 'Title', row.title, key=d.id ~ '.title', errors=errors, required=True, maxlength=200) }}
+            {{ input('original_name', 'File name when downloaded', row.original_name, key=d.id ~ '.original_name', maxlength=120) }}
+            {{ input('description', 'One-line description', row.description, key=d.id ~ '.description', maxlength=400, full=True) }}
+            {{ select('category_id', 'Folder', folder_options, row.category_id or '', key=d.id ~ '.category_id') }}
+            {{ select('visibility', 'Who can see it', {'staff': 'Staff only', 'public': 'Public, on the Document Library page'}, row.visibility, key=d.id ~ '.visibility') }}
+            {{ select('status', 'Document status', statuses, row.status or 'draft', errors=errors, key=d.id ~ '.status', described_by='key-' ~ d.id ~ '-status', full=True) }}
+            {{ input('adopted_on', 'Adopted on', row.adopted_on, type='date', errors=errors, key=d.id ~ '.adopted_on', hint='The date the Board adopted it. Kept when the file is later superseded.', show_when='status=adopted,superseded') }}
+            {{ status_key('key-' ~ d.id ~ '-status') }}
+            {{ dropzone('file', 'Replace the file (optional)', accept, 'Keeps the title and link. ' ~ limits.document_types ~ ', up to ' ~ limits.document_mb ~ ' MB.', key=d.id ~ '.file', errors=errors) }}
+          </div>
+          <div class="btn-row"><button type="submit" class="btn btn--green btn--sm">Save document</button></div>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty empty--compact admin-empty"><p class="empty-title">No documents yet.</p><p>Upload the first one above. The Document Library page lists public files only.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

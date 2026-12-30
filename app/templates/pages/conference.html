@@ -1,0 +1,268 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon, icon_tile, chip, media, divider with context %}
+{% from "partials/faq.html" import faq_band with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/conference.css') }}">{% endblock %}
+{% block content %}
+{#- Conference overview. This year it presents the WRRF Workshop Series 2026: three day cards built from the list
+    block conference_series_days (date tile, venue, start, topics, and a proposal deadline chip worked out on the
+    server from the deadline date in California time), a countdown to the next day, and the attend, present and
+    volunteer cards the sub-brand bar links to (#attend, #present, #volunteer).
+    The days that are still ahead come first, in date order, and the first of them carries an "Up next" chip; the
+    days already held follow with a green Held chip. While some days are held and another is ahead (mid) the section
+    heading names the next day and thanks everyone who came to the earlier ones.
+    Once the last day has passed (series_over, California time) the page is a recap: the sign-up buttons and the
+    attend, present and volunteer cards are gone, the hero has one button to the archive, and the days read as held.
+    call_closed (routes/conference.py, cd.proposals_closed) is true once every proposal deadline has passed: the
+    Present card then thanks the presenters and links to a past session list in place of its form button, the second
+    hero button points at the Volunteer card, and the note about "both buttons" is left out.
+    There is no attendee sign-up link, and none is promised: the Attend card offers the Calendar until staff set one. -#}
+{%- set crumbs = [(blocks.conference_crumb_home, '/'), (blocks.conference_crumb_conference, None)] -%}
+{%- set nd = next_day -%}
+{%- set over = series_over and not nd -%}
+{%- set held = days|selectattr('past')|list -%}
+{%- set mid = held and nd and not over -%}
+{%- set day_name = blocks.conference_days_name_pattern -%}
+{%- set accents = ['gold', 'green', 'purple'] -%}
+{%- set present_url = blocks.conference_present_form_url|url_ok -%}
+{%- set volunteer_url = blocks.conference_volunteer_form_url|url_ok -%}
+{%- set present_open = present_url and blocks.conference_present_form_label and not (call_closed and blocks.conference_present_closed_text) -%}
+{%- set cta2_swap = call_closed and (blocks.conference_head_cta2_url or '')[-8:] == '#present' and blocks.conference_head_cta2_closed_label and blocks.conference_head_cta2_closed_url|url_ok -%}
+{%- set cta2_label = blocks.conference_head_cta2_closed_label if cta2_swap else blocks.conference_head_cta2_label -%}
+{%- set cta2_url = (blocks.conference_head_cta2_closed_url if cta2_swap else blocks.conference_head_cta2_url)|url_ok -%}
+{%- set attend_signup = (blocks.conference_attend_signup_url|url_ok) if blocks.conference_attend_signup_label else '' -%}
+{%- set attend_date = (blocks.conference_attend_date_url|url_ok) if blocks.conference_attend_date_label and not attend_signup else '' -%}
+{%- set present_more = (blocks.conference_present_closed_link_url|url_ok) if blocks.conference_present_closed_link_label else '' -%}
+
+{#- A sign-up button. A link that leaves this website (the Google Form) ends in the external icon in place of the
+    sliding arrow and tells screen readers where it goes; a link inside the site keeps the arrow. -#}
+{% macro signup(url, label, cls='', hidden='') -%}
+{%- set ext = url[:4] == 'http' -%}
+<a class="btn btn--purple{% if cls %} {{ cls }}{% endif %}{% if not ext %} btn--arrow{% endif %}" href="{{ url }}" rel="noopener">{{ label }}{% if hidden %}<span class="visually-hidden">: {{ hidden }}</span>{% endif %}{% if ext %}{% if blocks.conference_external_note %}<span class="visually-hidden"> ({{ blocks.conference_external_note }})</span>{% endif %}{{ icon('external', 16) }}{% endif %}</a>
+{%- endmacro %}
+
+<section class="page-head page-head--night conference-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {% include "partials/breadcrumb.html" %}
+      <p class="eyebrow">{{ (blocks.conference_over_eyebrow if over and blocks.conference_over_eyebrow else blocks.conference_head_eyebrow) }}</p>
+      <h1>{{ blocks.conference_head_title }}</h1>
+      <p class="page-head-summary">{{ (blocks.conference_over_summary if over and blocks.conference_over_summary else blocks.conference_head_summary) }}</p>
+      <div class="btn-row">
+        {% if over %}
+        {% if blocks.conference_over_cta_url|url_ok and blocks.conference_over_cta_label %}<a class="btn btn--gold btn--arrow" href="{{ blocks.conference_over_cta_url|url_ok }}">{{ blocks.conference_over_cta_label }}</a>{% endif %}
+        {% else %}
+        {% if blocks.conference_head_cta_url|url_ok and blocks.conference_head_cta_label %}<a class="btn btn--gold btn--arrow" href="{{ blocks.conference_head_cta_url|url_ok }}">{{ blocks.conference_head_cta_label }}</a>{% endif %}
+        {% if cta2_url and cta2_label %}<a class="btn btn--outline" href="{{ cta2_url }}">{{ cta2_label }}</a>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="page-head-aside conference-head-aside">
+      {#- media--float: the picture drifts a few pixels, slowly, like every page-head picture on the site
+          (styles.css; off under reduced motion) -#}
+      <div class="conference-head-art media--float">
+        {{ media('conference_hero_image', 'hero-conference', 'conference-hero-img', eager=true, frame='3x2') }}
+      </div>
+      <article class="card card--glass conference-status{% if next_live %} is-live{% endif %}" id="status" aria-labelledby="conference-status-title">
+        {% if nd %}
+        {#- The countdown (main.js) marks itself is-live while the day is on and is-done after it; conference.css then
+            hides the "save the date" chip and shows the matching heading, so the card never says "next" about today. -#}
+        {% if blocks.conference_status_chip %}<p class="conference-status-chip">{{ chip(blocks.conference_status_chip, 'soon', true) }}</p>{% endif %}
+        <h2 class="conference-status-title" id="conference-status-title"><span class="conference-status-when conference-status-when--next">{{ blocks.conference_status_title }}</span>{% if blocks.conference_status_title_live %}<span class="conference-status-when conference-status-when--live">{{ blocks.conference_status_title_live }}</span>{% endif %}{% if blocks.conference_status_title_done %}<span class="conference-status-when conference-status-when--done">{{ blocks.conference_status_title_done }}</span>{% endif %}</h2>
+        <p class="conference-status-event"><a href="#{{ nd.anchor or 'days' }}">{{ blocks.conference_days_name_pattern|replace('{name}', nd.name) }}</a></p>
+        <p class="countdown" data-countdown="{{ nd.start_iso }}" data-countdown-end="{{ nd.end_iso }}" data-countdown-live="{{ blocks.conference_status_live }}" data-countdown-done="{{ blocks.conference_status_done }}"></p>
+        <ul class="conference-status-facts">
+          <li>{{ icon('calendar', 16) }}<span>{{ nd.label }}{% if nd.start_time %}, {{ nd.start_time|replace(' a.m.', ' a.m.')|replace(' p.m.', ' p.m.') }}{% endif %}</span></li>
+          {% if nd.place %}<li>{{ icon('map-pin', 16) }}<span>{{ nd.place }}</span></li>{% endif %}
+        </ul>
+        {% elif over %}
+        {% if blocks.conference_over_chip %}<p class="conference-status-chip">{{ chip(blocks.conference_over_chip, 'open') }}</p>{% endif %}
+        <h2 class="conference-status-title" id="conference-status-title">{{ blocks.conference_over_card_title or blocks.conference_status_title }}</h2>
+        <p class="conference-status-text">{{ blocks.conference_status_none }}</p>
+        {% else %}
+        <h2 class="conference-status-title" id="conference-status-title">{{ blocks.conference_status_title }}</h2>
+        <p class="conference-status-text">{{ blocks.conference_status_none }}</p>
+        {% endif %}
+      </article>
+    </div>
+  </div>
+</section>
+
+{% if days %}
+<section class="band band--fog" id="days" aria-labelledby="conference-days-title">
+  {#- the sign-up cards are gone once the last day has passed: older links to them land here and on the host band -#}
+  {% if over %}<span id="attend"></span>{% endif %}
+  <div class="container">
+    <header class="section-head section-head--center">
+      <p class="eyebrow">{{ (blocks.conference_over_days_eyebrow if over and blocks.conference_over_days_eyebrow else blocks.conference_days_eyebrow) }}</p>
+      {#- mid: at least one day is held and another is ahead, so the heading names the next day ("Business Day is
+          next", and "Business Day is today" while it is on) -#}
+      {%- set mid_pattern = (blocks.conference_mid_days_title_live if next_live and blocks.conference_mid_days_title_live else blocks.conference_mid_days_title) if mid else '' -%}
+      {%- set mid_title = mid_pattern|replace('{next}', day_name|replace('{name}', nd.name)) if mid_pattern else '' -%}
+      <h2 class="rule" id="conference-days-title">{{ mid_title or (blocks.conference_over_days_title if over and blocks.conference_over_days_title else blocks.conference_days_title) }}</h2>
+      {%- set days_lead = (blocks.conference_over_days_lead if over else (blocks.conference_mid_days_lead if mid else blocks.conference_days_lead)) -%}
+      {% if days_lead %}<p class="lead">{{ days_lead }}</p>{% endif %}
+    </header>
+    {#- conference-days-wrap is the size container the day cards read: conference.css lines their feet up (shared rows)
+        once this row is wide enough for two, then three, cards. The row itself is a fluid tile row. -#}
+    <div class="conference-days-wrap">
+    <div class="grid grid--max-3 grid--center conference-days">
+      {#- One day card. i is the day's place in the list, so a day keeps its accent color and its icon tile wherever
+          the card sits. is_next marks the first day still ahead: it carries the "Up next" chip (the live text while
+          the day is on) above its name. -#}
+      {% macro day_card(d, i) %}
+      {%- set dl = d.deadline -%}
+      {%- set is_next = nd and not d.past and d is sameas(nd) -%}
+      {%- set flag = (blocks.conference_status_live if next_live and blocks.conference_status_live else blocks.conference_days_next_label) if is_next else '' -%}
+      <article class="card card--accent-{{ accents[i % 3] }} conference-day{% if d.past %} is-past{% elif is_next %} is-next{% endif %}"{% if d.anchor %} id="{{ d.anchor }}"{% endif %} aria-labelledby="day-{{ i + 1 }}-title">
+        {#- The body and the foot are the card's two rows. On a row of cards conference.css shares those rows (subgrid),
+            so the rule above the deadline sits at one height on every card, whatever each card holds. The body is also
+            the size container: the head drops its round icon and the weekday word when the card is narrow. -#}
+        <div class="conference-day-body">
+        <header class="conference-day-head">
+          {% if d.day %}
+          <time class="conference-date-tile" datetime="{{ d.iso }}">
+            <span class="conference-date-weekday">{{ d.weekday_short }}</span>
+            <span class="conference-date-day">{{ d.day_number }}</span>
+            <span class="conference-date-month">{{ d.month_short }}</span>
+          </time>
+          {% endif %}
+          <div class="conference-day-heading">
+            {% if flag %}<p class="conference-day-flag">{{ chip(flag, 'live' if next_live else 'soon', true) }}</p>{% endif %}
+            <h3 class="card-title" id="day-{{ i + 1 }}-title">{{ day_name|replace('{name}', d.name) }}</h3>
+            {% if d.label %}<p class="conference-day-date"><span class="conference-day-weekday">{{ d.weekday }}, </span><span class="nowrap">{{ d.date_words }}</span></p>{% endif %}
+          </div>
+          {% if d.icon %}{{ icon_tile(d.icon, ['gold-tint', 'green-tint', ''][i % 3], 'sm', 'icon-tile--round') }}{% endif %}
+        </header>
+        <ul class="conference-day-facts">
+          {% if d.place %}<li>{{ icon('map-pin', 18) }}<span>{% if d.venue and d.city %}<span class="conference-place-part">{{ d.venue }},</span> <span class="conference-place-part">{{ d.city }}</span>{% else %}{{ d.place }}{% endif %}</span></li>{% endif %}
+          {% if d.start_time %}<li>{{ icon('clock', 18) }}<span>{% if d.end_time %}{{ d.start_time }} {{ blocks.conference_days_range_word }} {{ d.end_time }}{% else %}{{ (blocks.conference_days_started_label if d.past and blocks.conference_days_started_label else blocks.conference_days_starts_label) }} {{ d.start_time }}{% endif %}</span></li>{% endif %}
+        </ul>
+        {% if d.topic_list %}
+        <ul class="conference-day-topics" aria-label="{{ blocks.conference_days_topics_label }}">
+          {% for t in d.topic_list %}<li>{{ t }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {#- the note is an invitation ("hands-on sessions are encouraged"), so a day that is over no longer shows it -#}
+        {% if d.note and not d.past %}<p class="card-meta">{{ d.note }}</p>{% endif %}
+        {#- the button sits above the rule, at the foot of the body, so the deadline line reads the same on every card -#}
+        {% if dl.state == 'open' and not d.past and present_url and blocks.conference_days_propose_label %}<div class="conference-day-action">{{ signup(present_url, blocks.conference_days_propose_label, 'btn--sm', day_name|replace('{name}', d.name)) }}</div>{% endif %}
+        </div>
+        {#- The foot says where the day stands, as good news: Held (green, with a check) once the day is over, Open
+            with the deadline while proposals are welcome, and "Proposals in" with the date they came in by after it.
+            A chip of the ember "closed" kind is never used here. -#}
+        <footer class="conference-day-foot">
+          {% if d.past %}<p class="conference-deadline">{{ chip(blocks.conference_days_past_label, 'open') }}</p>
+          {% elif dl.state == 'open' %}<p class="conference-deadline is-open" data-deadline="{{ dl.iso }}">{{ chip(blocks.conference_days_open_label, 'open', true) }}<span>{{ blocks.conference_days_open_text|replace('{until}', dl.until) }}</span></p>
+          {% elif dl.state == 'closed' %}<p class="conference-deadline is-closed" data-deadline="{{ dl.iso }}">{{ chip(blocks.conference_days_closed_label, 'info') }}<span>{{ blocks.conference_days_closed_text|replace('{until}', dl.until) }}</span></p>{% endif %}
+        </footer>
+      </article>
+      {% endmacro %}
+      {#- the days still ahead lead (date order), the days already held follow (date order) -#}
+      {% for d in days %}{% if not d.past %}{{ day_card(d, loop.index0) }}{% endif %}{% endfor %}
+      {% for d in days %}{% if d.past %}{{ day_card(d, loop.index0) }}{% endif %}{% endfor %}
+    </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if not over %}
+<section class="band band--white" id="take-part" aria-labelledby="conference-take-title">
+  <div class="container">
+    <header class="section-head section-head--center">
+      <p class="eyebrow">{{ blocks.conference_take_eyebrow }}</p>
+      <h2 class="rule" id="conference-take-title">{{ blocks.conference_take_title }}</h2>
+    </header>
+    <div class="grid grid--max-3 grid--center conference-ways">
+      <article class="card card--accent-gold conference-way" id="attend">
+        {{ icon_tile('ticket', 'gold-tint', 'lg', 'icon-tile--round') }}
+        <h3 class="card-title">{{ blocks.conference_attend_title }}</h3>
+        <p>{{ blocks.conference_attend_text }}</p>
+        {% if blocks.conference_attend_cost %}<p class="conference-way-fact">{{ icon('check', 18) }}<span>{{ blocks.conference_attend_cost }}</span></p>{% endif %}
+        {#- No sign-up link: the card offers the Calendar (a way to save the date, not a sign-up) and never a "soon"
+            chip, because nothing is promised. A line staff typed sits above that button, or stands in its place when
+            the button is switched off. -#}
+        {% if attend_date and blocks.conference_attend_soon %}<p class="conference-way-note conference-way-note--inline">{{ blocks.conference_attend_soon }}</p>{% endif %}
+        {% if attend_signup or attend_date or blocks.conference_attend_soon %}
+        <div class="conference-way-action">
+          {% if attend_signup %}{{ signup(attend_signup, blocks.conference_attend_signup_label) }}
+          {% elif attend_date %}<a class="btn btn--outline-purple btn--arrow" href="{{ attend_date }}">{{ blocks.conference_attend_date_label }}</a>
+          {% elif blocks.conference_attend_soon %}<p class="conference-way-note">{{ blocks.conference_attend_soon }}</p>{% endif %}
+        </div>
+        {% endif %}
+      </article>
+      <article class="card card--accent-green conference-way" id="present">
+        {{ icon_tile('presentation', 'green-tint', 'lg', 'icon-tile--round') }}
+        <h3 class="card-title">{{ blocks.conference_present_title }}</h3>
+        {% if call_closed and blocks.conference_present_closed_text %}
+        <p>{{ blocks.conference_present_closed_text }}</p>
+        {% if present_more %}<div class="conference-way-action"><a class="btn btn--outline-purple btn--arrow" href="{{ present_more }}">{{ blocks.conference_present_closed_link_label }}</a></div>{% endif %}
+        {% else %}
+        <p>{{ blocks.conference_present_text }}</p>
+        {% if present_open %}<div class="conference-way-action">{{ signup(present_url, blocks.conference_present_form_label) }}</div>{% endif %}
+        {% endif %}
+      </article>
+      <article class="card card--accent-purple conference-way" id="volunteer">
+        {{ icon_tile('hand-heart', '', 'lg', 'icon-tile--round') }}
+        <h3 class="card-title">{{ blocks.conference_volunteer_title }}</h3>
+        <p>{{ blocks.conference_volunteer_text }}</p>
+        {% if volunteer_url and blocks.conference_volunteer_form_label %}<div class="conference-way-action">{{ signup(volunteer_url, blocks.conference_volunteer_form_label) }}</div>{% endif %}
+      </article>
+    </div>
+    {% if blocks.conference_form_note and present_open and volunteer_url and blocks.conference_volunteer_form_label %}<p class="caption conference-form-note">{{ blocks.conference_form_note }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section class="band band--lavender" id="about" aria-labelledby="conference-about-title">
+  <div class="container">
+    <div class="split split--5-7 split--center split--reverse">
+      <div class="conference-about">
+        <p class="eyebrow">{{ blocks.conference_about_eyebrow }}</p>
+        <h2 class="rule" id="conference-about-title">{{ blocks.conference_about_title }}</h2>
+        <div class="conference-about-text">{{ blocks.conference_intro|rich }}</div>
+        {% if blocks.conference_about_link_url|url_ok and blocks.conference_about_link_label %}<p><a class="link-arrow" href="{{ blocks.conference_about_link_url|url_ok }}">{{ blocks.conference_about_link_label }}</a></p>{% endif %}
+      </div>
+      <div class="conference-about-media">
+        {{ media('conference_about_image', 'card-7', 'conference-about-img', frame='4x3 plate') }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if lists.conference_stats %}
+<section class="band band--purple band--tight conference-stats-band" aria-label="{{ blocks.conference_about_eyebrow }}">
+  <div class="container">
+    <div class="grid grid--min-sm stats conference-stats">
+      {% for s in lists.conference_stats %}
+      {%- set shown = (s.number or '')|replace('{sessions}', session_count|string) -%}
+      {%- set n = shown|replace(',', '')|trim -%}
+      <div class="stat stat--bare">
+        <span class="stat-number"{% if n.isdigit() %} data-count-to="{{ n }}"{% if s.suffix %} data-count-suffix="{{ s.suffix }}"{% endif %}{% endif %}>{{ shown }}{{ s.suffix }}</span>
+        <span class="stat-label">{{ s.label }}</span>
+        {% if s.note %}<span class="stat-note">{{ s.note }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="band band--night band--facets" id="host" aria-labelledby="conference-host-title">
+  {% if over %}<span id="present"></span><span id="volunteer"></span>{% endif %}
+  <div class="container">
+    <div class="conference-host" id="partner" data-stagger>
+      {{ icon_tile('school', 'gold', 'lg', 'icon-tile--round') }}
+      <p class="eyebrow">{{ blocks.conference_host_eyebrow }}</p>
+      <h2 id="conference-host-title">{{ blocks.conference_host_title }}</h2>
+      <div class="conference-host-text">{{ blocks.conference_host_text|rich }}</div>
+      <div class="btn-row conference-host-actions">
+        {% if blocks.conference_host_url|url_ok and blocks.conference_host_action_label %}<a class="btn btn--gold btn--arrow" href="{{ blocks.conference_host_url|url_ok }}">{{ blocks.conference_host_action_label }}</a>{% endif %}
+        {% if blocks.conference_partner_link_url|url_ok and blocks.conference_partner_link_label %}<a class="btn btn--outline" href="{{ blocks.conference_partner_link_url|url_ok }}">{{ blocks.conference_partner_link_label }}</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{{ faq_band('conference') }}
+{% include "partials/language-help.html" %}
+{% endblock %}

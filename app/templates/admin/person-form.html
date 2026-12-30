@@ -1,0 +1,47 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon %}
+{% from "admin/_macros.html" import csrf, version, error_summary, input, textarea, select, check, savebar, dropzone, delete_button %}
+{% block crumbs %}<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('admin_people.index') }}">People</a></li><li aria-current="page">{{ 'Add a Person' if is_new else person.name }}</li></ol></nav>{% endblock %}
+{% block caption %}<p class="caption">Only publish a name and photo with the person's consent. Interns start hidden until you tick "Show on the public page".</p>{% endblock %}
+{% block actions %}{% if not is_new %}{{ delete_button(url_for('admin_people.delete', person_id=person.id), person.name, 'Remove person', False, note='They come off the public page.') }}{% endif %}{% endblock %}
+{% block admin %}
+{#- The role placeholder follows the group, and the public email shows only for the groups whose page prints it
+    (never for interns): main.js, data-placeholder-from and data-show-when. Without JavaScript every field shows. -#}
+{% set role_examples = {'board': 'President', 'lead': 'Event Lead', 'intern': 'Events Intern'} %}
+<form class="form admin-panel" method="post" enctype="multipart/form-data" action="{{ url_for('admin_people.create') if is_new else url_for('admin_people.update', person_id=person.id) }}" data-unsaved-guard data-validate data-error-title="Please fix {count} fields (nothing was saved):" data-error-title-one="Please fix this field (nothing was saved):" novalidate>
+  {{ csrf() }}
+  {% if not is_new %}{{ version('people', person.id) }}{% endif %}
+  <div class="admin-panel-body">
+    {{ error_summary(errors, focus=True) }}
+    <div class="admin-split">
+      <div class="admin-field-grid admin-field-grid--2">
+        {{ input('name', 'Name', person.name, errors=errors, required=True, maxlength=120, autocomplete='off', full=True, required_msg="Enter the person's name.") }}
+        {{ select('kind', 'Group', kinds, person.kind or 'board', errors=errors) }}
+        {{ input('role', 'Role or title', person.role, errors=errors, maxlength=120, placeholder=role_examples.get(person.kind or 'board', 'President'), attrs={'data-placeholder-from': 'kind', 'data-placeholders': 'board=President|lead=Event Lead|intern=Events Intern'}) }}
+        {{ input('email', 'Public email', person.email, type='email', errors=errors, maxlength=254, autocomplete='off', full=True, hint='Shown on the public page. Use a role address (president@wrrf.org), not a personal one.', format_msg='Enter a full email address, like name@example.org.', show_when='kind=board,lead') }}
+        {{ textarea('bio', 'Short bio', person.bio, errors=errors, maxlength=1500, rows=4, hint='Two or three sentences. Optional.') }}
+      </div>
+      {#- The aside stays beside the fields while you scroll (staff.css) and holds the visibility settings. -#}
+      <div class="admin-aside">
+      <div class="admin-preview">
+        <p class="label">Photo</p>
+        {% if person.photo and person.photo|media_ok %}
+          <img class="admin-image-preview admin-image-preview--round" src="{{ person.photo }}" alt="Current photo of {{ person.name }}">
+          <div class="field field--check"><label class="check" for="f-remove_photo"><input type="checkbox" id="f-remove_photo" name="remove_photo" value="on"> <span>Remove the photo and show initials</span></label></div>
+        {% else %}
+          <span class="admin-avatar admin-avatar--lg is-placeholder" aria-hidden="true">{{ (person.name or '?')|initials }}</span>
+          <p class="caption">No photo: initials show instead.</p>
+        {% endif %}
+        {{ dropzone('photo_file', 'Upload a photo' if not person.photo else 'Replace the photo', 'image/jpeg,image/png,image/webp,image/gif', limits.image_types ~ ', up to ' ~ limits.image_mb ~ ' MB. Square crops work best.', errors=errors) }}
+      </div>
+      <div class="admin-aside-settings" role="group" aria-labelledby="person-visibility">
+        <p class="label" id="person-visibility">On the site</p>
+        {{ check('active', 'Show on the public page', person.active in (1, '1', 'on', True)) }}
+        {{ check('is_lead', 'Highlight as a lead', person.is_lead in (1, '1', 'on', True), hint='Leads are listed first and marked.') }}
+      </div>
+      </div>
+    </div>
+  </div>
+  {{ savebar('Add person' if is_new else 'Save changes', 'Changes go live when you save.', url_for('admin_people.index')) }}
+</form>
+{% endblock %}

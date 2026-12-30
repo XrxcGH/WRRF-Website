@@ -1,0 +1,129 @@
+{#- Site footer: one slim band (owner direction). It repeats nothing from the header menu.
+    1. Brand: the small reverse logo (the Home link) with the editable tagline beside it.
+    2. Link row: only what the menu lacks. The contact email with a copy button (or a link to the contact form when
+       "Footer: show the contact email" is off), the privacy policy, Accessibility (printed only while the
+       /accessibility route exists, so the link can never be broken), staff sign-in, and published custom pages
+       marked "show in footer".
+    3. Connect: WRRF's social accounts and community links as icons (the name of each is read aloud and shown as a
+       tooltip) and the join button. The button is the first mailing list whose "Show on" includes footer (list
+       block maillists, Global group; app/routes/lists.py), the same source as the join buttons on Home and
+       Volunteer, so one edit in Mailing lists hides or moves all of them, and the button follows the automated
+       mode. Its words are the one join label of the site (block layout_footer_join, "Join the mailing list"), the
+       same words every other join button prints. A community link that repeats the button's address is not printed
+       again as an icon.
+    4. Legal line: copyright, nonprofit status with the Tax ID, and the required trademark notice on every page
+       (Brand and Document Standards 9.7 and 9.8).
+    chrome = 'minimal' (staff sign-in) keeps the privacy and accessibility links and the legal line only.
+    Every string is an editable block (app/content/layout.py and the Global group). Styles: css/pages/shell.css. -#}
+{% from "partials/ui.html" import icon %}
+{%- set _lists = lists if lists is defined and lists else {} -%}
+{%- set _mail = blocks.contact_email|mailto if blocks.contact_email else '' -%}
+{%- set _show_email = _mail and (blocks.layout_footer_email_show|string|lower) != 'off' and (emails_live is not defined or emails_live()) -%}
+{%- set _pages = get_published_pages(true) if get_published_pages is defined else [] -%}
+{%- set _a11y = path_exists is defined and path_exists('/accessibility') -%}
+{%- set _accounts = (social if social is defined and social else [])|selectattr('url')|list -%}
+{%- set _community = (_lists.get('layout_footer_community') or [])|selectattr('label')|selectattr('url')|list -%}
+{%- set _join = ((maillists('footer') if maillists is defined else [])|first) if blocks.layout_footer_join else none -%}
+{%- set _signed_in = current_user is defined and current_user -%}
+{#- Home shows its own join button in the closing band whenever a mailing list is placed on Home (pages/home.html
+    reads the same maillists('home')); home.css then leaves the footer's copy out, and the footer centres its link
+    row (shell.css: footer-inner--band-join). -#}
+{%- set _band_join = (here is defined and here == '/') and maillists is defined and maillists('home') -%}
+{#- The plain links of the row, in order. On phones the row is two links across (shell.css), so the template works
+    out where each link lands: a link too long for half a row (a staff-made page title, a reworded label) is marked
+    footer-links-wide and takes a centered row of its own there, and a short link that would then sit alone beside
+    an empty cell (before a wide link, or last of an odd number) is marked footer-links-lone and is centered too.
+    The contact email with its copy button always has its own row and is not part of the count. -#}
+{%- set _wide_from = 17 -%}
+{%- set _row = [] -%}
+{%- if not minimal and not _show_email %}{% set _ = _row.append({'href': '/contact', 'icon': 'mail', 'label': blocks.layout_footer_contact}) %}{% endif -%}
+{%- set _ = _row.append({'href': '/privacy', 'icon': 'shield', 'label': blocks.layout_footer_privacy}) -%}
+{%- if not minimal and blocks.language_footer_link == 'on' and blocks.language_footer_label %}{% set _ = _row.append({'href': '/contact?' ~ ({'topic': 'language', 'page': here if here is defined else '/'}|urlencode) ~ '#message', 'icon': 'globe', 'label': blocks.language_footer_label}) %}{% endif -%}
+{%- if _a11y %}{% set _ = _row.append({'href': '/accessibility', 'icon': 'accessibility', 'label': blocks.layout_footer_accessibility}) %}{% endif -%}
+{%- if not minimal and not _signed_in %}{% set _ = _row.append({'href': '/staff/login', 'icon': 'lock', 'label': blocks.layout_footer_staff, 'prefetch_off': true}) %}{% endif -%}
+{%- if not minimal %}{% for p in _pages %}{% set _ = _row.append({'href': '/p/' ~ p.slug, 'icon': 'document', 'label': p.title}) %}{% endfor %}{% endif -%}
+{%- set _phone = namespace(col=0, lone=[]) -%}
+{%- for it in _row -%}
+  {%- if (it.label|string|length) >= _wide_from -%}
+    {%- if _phone.col %}{% set _ = _phone.lone.append(loop.index0 - 1) %}{% endif -%}
+    {%- set _phone.col = 0 -%}
+  {%- else -%}
+    {%- set _phone.col = 1 - _phone.col -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if _phone.col and _row %}{% set _ = _phone.lone.append(_row|length - 1) %}{% endif -%}
+{#- Laptops and up (shell.css): the link row sits on one line between the logo and the icons. A row with a long
+    link does not fit there at every width, and a stylesheet cannot measure words, so the template estimates the
+    row and names each layout in which it does not fit (footer-row-stack-<width>, on the list): there the row
+    takes a full line of its own under the logo and the icons, and from the first width at which it fits it stays
+    on the one line. A link of 17 characters is long for half a phone row, not for a 1440px screen. The estimate
+    runs a little wide on purpose: 0.52em for a character (these labels measure 0.43 to 0.51em in Barlow
+    semibold), 24px for an icon and its gap, the logo with a two-line tagline, 48px for a round icon, and the
+    join button. Each layout below is (its class, room inside the container at its narrowest, footer font size,
+    gap between the three parts, gap between links); five or more links sit 16px apart at most. Only a row with
+    a long link is estimated: the rules in shell.css that count the links lay out the short default ones. -#}
+{%- set _fit = namespace(chars=0, n=_row|length, wide=false) -%}
+{%- for it in _row -%}
+  {%- set _fit.chars = _fit.chars + (it.label|string|length) -%}
+  {%- if (it.label|string|length) >= _wide_from %}{% set _fit.wide = true %}{% endif -%}
+{%- endfor -%}
+{%- if _show_email and not minimal %}{% set _fit.chars = _fit.chars + (blocks.contact_email|string|length) + 5 %}{% set _fit.n = _fit.n + 1 %}{% endif -%}
+{%- set _stack = [] -%}
+{%- if _fit.wide and not minimal -%}
+  {%- set _brand_px = 330 if blocks.footer_tagline else 140 -%}
+  {%- set _icons_px = 48 * (_accounts|length + _community|length) -%}
+  {%- for _cls, _room, _font, _part_gap, _link_gap in [
+        ('footer-row-stack-1200', 1104, 15.3, 12, 12), ('footer-row-stack-1280', 1177, 15.5, 24, 16),
+        ('footer-row-stack-1440', 1320, 15.7, 24, 24), ('footer-row-stack-1600', 1440, 16.0, 24, 24),
+        ('footer-row-stack-1920', 1680, 16.5, 24, 24), ('footer-row-stack-2400', 2080, 17.0, 24, 24)] -%}
+    {%- set _ch = 0.52 * _font -%}
+    {%- set _gap = 16 if (_link_gap > 16 and _fit.n >= 5) else _link_gap -%}
+    {%- set _links_px = 24 * _fit.n + _ch * _fit.chars + _gap * (_fit.n - 1) -%}
+    {%- set _join_px = (64 + 0.9 * _ch * (blocks.layout_footer_join|string|length)) if _join else 0 -%}
+    {%- if _brand_px + _icons_px + _join_px + 2 * _part_gap + _links_px > _room %}{% set _ = _stack.append(_cls) %}{% endif -%}
+  {%- endfor -%}
+{%- endif -%}
+<footer class="site-footer">
+  <div class="container footer-inner{% if _band_join %} footer-inner--band-join{% endif %}">
+    {% if not minimal %}
+    <div class="footer-brand">
+      <a class="site-logo-link footer-home" href="/" aria-label="{{ blocks.layout_home_label }}"><img class="footer-logo" src="{{ asset('img/WRRF-Logo-Horizontal-Reverse.svg') }}" alt="{{ blocks.layout_logo_alt }}" width="143" height="72" loading="lazy"></a>
+      {% if blocks.footer_tagline %}<p class="footer-tagline">{{ blocks.footer_tagline }}</p>{% endif %}
+    </div>
+    {% endif %}
+
+    <nav class="footer-links" aria-label="{{ blocks.layout_footer_nav_label }}">
+      <ul{% if _stack %} class="{{ _stack|join(' ') }}"{% endif %}>
+        {% if not minimal %}
+        {% if _show_email %}
+        <li class="footer-email"><a href="{{ _mail }}">{{ icon('mail', 18) }}<span>{{ blocks.contact_email }}</span></a><button class="btn btn--ghost btn--icon btn--sm footer-copy" type="button" data-copy="{{ blocks.contact_email }}" aria-label="{{ blocks.contact_direct_copy }}: {{ blocks.contact_email }}">{{ icon('copy', 16) }}</button></li>
+        {% endif %}
+        {% endif %}
+        {% for it in _row %}
+        <li{% if (it.label|string|length) >= _wide_from %} class="footer-links-wide"{% elif loop.index0 in _phone.lone %} class="footer-links-lone"{% endif %}><a href="{{ it.href }}"{% if it.prefetch_off %} data-prefetch="off"{% endif %}>{{ icon(it.icon, 18) }}<span>{{ it.label }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    {% if not minimal and (_accounts or _community or _join) %}
+    <nav class="footer-connect" aria-label="{{ blocks.layout_footer_social_heading }}">
+      <ul class="footer-social">
+        {% for a in _accounts %}
+        <li><a href="{{ a.url }}" rel="noopener" title="{{ a.name }}"><span class="social-icon">{% with k = a.key %}{% include "partials/social-icon.html" %}{% endwith %}</span><span class="visually-hidden">{{ a.name }}</span></a></li>
+        {% endfor %}
+        {% for c in _community if not (_join and c.url|url_ok == _join.href) %}
+        <li><a href="{{ c.url|url_ok }}" rel="noopener" title="{{ c.label }}"><span class="social-icon">{% with k = c.icon or 'forum' %}{% include "partials/social-icon.html" %}{% endwith %}</span><span class="visually-hidden">{{ c.label }}</span></a></li>
+        {% endfor %}
+        {% if _join %}
+        <li class="footer-join"><a class="btn btn--gold btn--sm" href="{{ _join.href }}"{% if _join.external %} rel="noopener"{% endif %}>{{ icon('mail', 18) }}<span>{{ blocks.layout_footer_join }}</span>{% if _join.external and blocks.maillists_external_note %}<span class="visually-hidden"> ({{ blocks.maillists_external_note }})</span>{% endif %}</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+
+    <div class="footer-legal">
+      <p class="footer-copyright">&copy; {{ now.year if now is defined and now else '' }} {{ blocks.layout_footer_copyright }} <span class="footer-nonprofit">{{ blocks.layout_footer_nonprofit }}{% if blocks.tax_id %} <span class="footer-taxid">{{ blocks.tax_id }}</span>{% endif %}</span></p>
+      <p class="trademark-note">{{ blocks.layout_footer_trademark|rich }} {{ blocks.layout_footer_endorsement|rich }}</p>
+    </div>
+  </div>
+</footer>

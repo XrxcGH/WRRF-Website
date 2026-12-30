@@ -1,0 +1,99 @@
+{% extends "admin/_base.html" %}
+{#- Staff > Mailing Lists (lists-collateral): status of the Google Groups connection. Context: info (app/routes/lists.status).
+    Shows no secret values and no member addresses. -#}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import stamp %}
+{% block head_extra %}{{ super() }}<link rel="stylesheet" href="{{ asset('css/pages/collateral.css') }}">{% endblock %}
+{% block caption %}<p class="caption">Every join button on the site (Home, the footer, Volunteer, Calendar, and CalGames) comes from the list "Mailing lists (Google Groups)" in Website Content, Global. Setup steps for the automated mode are in DEPLOYMENT.md, section "Mailing lists".</p>{% endblock %}
+{% block actions %}<a class="btn btn--purple" href="{{ url_for('admin_content.index', group='global') }}#block-maillists">{{ icon('edit') }} Edit the lists</a>{% endblock %}
+{% block admin %}
+{#- Three panels, each at the full width and as tall as its own content: Lists, Mode in Use, then the log. The grid
+    is this page's own (collateral.css, .lists-admin): the shared .admin-grid would put three unequal panels in three
+    columns on a wide screen, and a shared row height would leave an empty log as a tall blank box. Mode in Use lays
+    its checklist beside the "Missing for Automated Mode" box when the panel is wide enough. -#}
+<div class="lists-admin">
+  <section class="admin-panel admin-panel--flush lists-admin-lists">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Lists</h2></header>
+    <div class="admin-panel-body">
+      {% if info.rows %}
+      <div class="table-wrap">
+        <table class="table admin-table table--compact" data-stack>
+          <caption class="visually-hidden">Mailing lists</caption>
+          <thead><tr><th scope="col">List</th><th scope="col">Group Address</th><th scope="col">Shows On</th><th scope="col">Button Opens</th></tr></thead>
+          <tbody>
+          {% for r in info.rows %}
+            <tr><td data-label="List"><strong>{{ r.label }}</strong></td>
+              <td data-label="Group Address">{{ r.address or 'Not set' }}</td>
+              <td data-label="Shows On">{{ r.shows_on or 'Sign-up page only' }}</td>
+              <td data-label="Button Opens"><span class="admin-key">{{ {'api': 'Sign-up form on this site', 'link': 'Google Groups page', 'mailto': 'Subscribe email'}[r.mode] }}</span></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      {#- the empty state says why nothing shows and what one edit brings it back (owner: the buttons stay hidden
+          until the real groups are added from the staff side) -#}
+      <div class="empty empty--compact admin-empty" id="lists-empty"><p class="empty-title">No group has been added yet, so no join button shows anywhere on the site.</p><p>Add one with its join link or group address, and the buttons appear on Home, the footer, Volunteer, Calendar, and CalGames.</p><a class="btn btn--outline-purple btn--sm" href="{{ url_for('admin_content.index', group='global') }}#block-maillists">Add a group</a></div>
+      {% endif %}
+      {% if info.hidden %}<p class="admin-note">{{ info.hidden }} row{{ '' if info.hidden == 1 else 's' }} hidden: a row needs a name and a join link or a group address.</p>{% endif %}
+    </div>
+  </section>
+
+
+  <section class="admin-panel lists-admin-mode">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Mode in Use</h2>
+      <div class="admin-panel-tools">{{ chip('Automated' if info.toggle and info.ready else 'Join Links', 'open' if info.ready and info.toggle else 'info') }}</div></header>
+    <div class="admin-panel-body">
+      <p><strong>{{ info.mode }}</strong></p>
+      {% if info.toggle and not info.ready %}
+      <p class="admin-note">Automated mode is switched on but not ready, so the buttons still open each group's own page.</p>
+      {% elif not info.toggle %}
+      <p class="admin-note">Buttons open each group's page on Google Groups. Google handles confirmation and unsubscribing.</p>
+      {% endif %}
+      <ul class="lists-checks">
+        {% for label, ok in info.checks %}
+        <li class="{{ 'is-met' if ok else 'is-missing' }}">{{ icon('check' if ok else 'close', 16) }} <span>{{ label }}</span><span class="visually-hidden">: {{ 'done' if ok else 'missing' }}</span></li>
+        {% endfor %}
+      </ul>
+      {% if info.problems %}
+      <div class="callout callout--ember"><h3 class="callout-title">Missing for Automated Mode</h3>
+        <ul class="lists-problems">{% for p in info.problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+      {% endif %}
+    </div>
+    {% if current_user and current_user.role == 'admin' %}
+    <footer class="admin-panel-foot">
+      <form method="post" action="{{ url_for('maillists.staff_check') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <span class="caption">Asks Google for each group address ({{ info.provider }}). Adds nobody.</span>
+        <button class="btn btn--outline-purple btn--sm" type="submit">{{ icon('link', 16) }} Check the Google connection</button>
+      </form>
+    </footer>
+    {% endif %}
+  </section>
+
+
+  <section class="admin-panel admin-panel--flush lists-admin-log">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Recent Sign-Ups and Checks</h2></header>
+    <div class="admin-panel-body">
+      {% if info.events %}
+      <div class="table-wrap">
+        <table class="table admin-table table--compact admin-table--log" data-stack>
+          <caption class="visually-hidden">Recent mailing list events</caption>
+          <thead><tr><th scope="col" class="admin-col-when">When</th><th scope="col" class="admin-col-what">What</th><th scope="col">Detail</th></tr></thead>
+          <tbody>
+          {% for e in info.events %}
+            <tr><td data-label="When">{{ stamp(e.created_at) }}</td>
+              <td data-label="What">{{ {'maillist_signup_confirmed': 'Sign-up confirmed', 'maillist_signup_failed': 'Sign-up failed', 'maillist_connection_checked': 'Connection checked'}.get(e.action, e.action) }}</td>
+              <td data-label="Detail"><span class="admin-key">{{ (e.detail or '')|truncate(140) }}</span></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty empty--compact admin-empty"><p class="empty-title">No automated sign-ups yet.</p></div>
+      {% endif %}
+      <p class="admin-note">The site stores no members or addresses. Google Groups holds the members.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

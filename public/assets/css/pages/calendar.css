@@ -1,0 +1,141 @@
+/* Calendar page. Only what the design system cannot do; every class is prefixed cal-. Tokens only. */
+
+/* ---------------------------------------------------------------- page head */
+.cal-head .page-head-inner { align-items: center; }
+.cal-head-aside { display: flex; align-items: center; justify-content: flex-end; }
+.cal-head-aside .media-frame { width: 100%; max-width: var(--page-head-art-max, 520px); }
+@media (max-width: 899.98px) {
+  .cal-head-aside { justify-content: center; }
+  .cal-head-aside .media-frame { max-width: 360px; }
+}
+
+/* ---------------------------------------------------------------- next event card */
+.cal-next-band { padding-block: clamp(24px, 3.4vw, 56px); }
+.cal-next { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6) clamp(24px, 4vw, 72px); align-items: center; padding: clamp(22px, 3.4vw, 64px); border-radius: var(--radius-lg); border-inline-start: 0; }
+.cal-next > * { min-width: 0; }
+@media (min-width: 900px) { .cal-next { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+.cal-next-main { display: grid; gap: var(--space-3); justify-items: start; }
+.cal-next-main > * { margin: 0; }
+.cal-next-title { font-size: var(--fs-h1); font-weight: 800; line-height: 1.05; color: var(--white); }
+.cal-next-meta { display: flex; align-items: center; gap: var(--space-3); font-size: var(--fs-lg); font-weight: 600; color: var(--white); }
+.cal-next-meta .icon { flex: none; color: var(--gold); }
+.cal-next .btn-row { margin-top: var(--space-3); }
+.cal-next-clock { display: grid; justify-items: center; align-content: center; text-align: center; }
+.cal-countdown.is-running { justify-content: center; }
+.cal-countdown .countdown-unit { background: rgb(var(--night-rgb) / 0.6); border-color: var(--line-dark); min-width: clamp(64px, 6.6vw, 124px); }
+.cal-countdown .countdown-num { font-size: clamp(2rem, 1.2rem + 2.6vw, 4.5rem); color: var(--gold); }
+.cal-countdown .countdown-label { color: var(--white); }
+/* very narrow phones: four equal units share the card width, so SECONDS is never alone on a second row */
+@media (max-width: 399.98px) {
+  .cal-next { padding-inline: var(--space-4); }
+  .cal-countdown.is-running { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); width: 100%; }
+  .cal-countdown .countdown-unit { min-width: 0; padding-inline: 2px; }
+  .cal-countdown .countdown-label { font-size: var(--fs-xs); }
+}
+.cal-countdown.is-live, .cal-countdown.is-done { font-size: var(--fs-h3); color: var(--white); }
+
+/* ---------------------------------------------------------------- nothing scheduled */
+.cal-empty { display: grid; justify-items: center; gap: var(--space-3); max-width: 56ch; margin-inline: auto; padding-block: var(--space-4); text-align: center; }
+.cal-empty > * { margin: 0; }
+.cal-empty-title { font-size: var(--fs-h2); }
+.cal-empty .btn-row { justify-content: center; margin-top: var(--space-3); }
+
+/* ---------------------------------------------------------------- list and filters */
+html:not(.js) .cal-filters { display: none; }
+.cal-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3) var(--space-5); margin-bottom: var(--space-5); }
+.cal-filters .field--search { flex: 1 1 260px; max-width: 360px; margin: 0; }
+.cal-filters .filter-count { flex-basis: 100%; margin: 0; text-align: center; }
+/* the two chip groups carry a visible label, so two "All" chips are never ambiguous */
+.cal-group { align-items: center; gap: var(--space-2); }
+.cal-group-label { margin-inline-end: var(--space-1); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; color: var(--green); }
+@media (max-width: 519.98px) {
+  .cal-group { flex: 1 1 100%; justify-content: center; }
+  .cal-group-label { flex-basis: 100%; margin: 0; text-align: center; }
+  /* tighter chips so the four Type chips share one row at 390 instead of leaving "Other" alone */
+  .cal-group .chip-filter { padding-inline: var(--space-3); }
+}
+.cal-row .event-meta { display: flex; align-items: center; gap: 6px; }
+/* a past row's Held chip carries a check, like a held day on the Conference pages */
+.cal-row.is-past .event-title .chip--open::before {
+  content: ""; flex: none; inline-size: 0.95em; block-size: 0.95em; background: currentColor;
+  -webkit-mask: var(--icon-check) center / contain no-repeat; mask: var(--icon-check) center / contain no-repeat;
+}
+.cal-row .event-meta .icon { flex: none; color: var(--purple); }
+/* phones: the date tile becomes a compact badge above the title so the copy keeps the full card width */
+@media (max-width: 519.98px) {
+  .cal-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .cal-row .event-date { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0 6px; width: fit-content; min-width: 84px; min-height: 0; padding: 8px 14px; --chamfer: 10px; }
+  .cal-row .event-date .month, .cal-row .event-date .year { font-size: var(--fs-sm); }
+  .cal-row .event-date .day, .cal-row .event-date .day.is-range { font-size: var(--fs-h4); }
+  .cal-row .event-action { grid-column: auto; }
+}
+.cal-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+@media (max-width: 699.98px) { .cal-actions { justify-content: flex-start; } }
+.cal-actions .btn .icon { margin-inline-end: 2px; }
+
+/* ---------------------------------------------------------------- the twelve months as one strip */
+/* A small picture above the month tiles: twelve equal cells from this month on, three letters each. This month wears
+   the gold top edge of the month tile below it, a month that holds an event is outlined in purple, and each event is
+   a dot in the color of its pill (gold CalGames, green Conference, purple everything else). The strip is its own size
+   container: twelve across while each cell can hold its three letters, six across (two rows) when it cannot. Its own
+   width decides, not the viewport. Decoration only (aria-hidden): the tiles under it hold the links. */
+.cal-strip-wrap { container: cal-strip / inline-size; max-inline-size: 64rem; margin-inline: auto; }
+.cal-strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+@container cal-strip (max-width: 38rem) { .cal-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.cal-strip-cell {
+  display: grid; justify-items: center; align-content: center; gap: 6px; min-block-size: 3.4rem; margin: 0; padding: var(--space-2) 2px;
+  border: 1.5px solid var(--hairline); border-radius: var(--radius); background: var(--white); color: var(--slate);
+  font-size: var(--fs-xs); font-weight: 700; line-height: 1; text-transform: uppercase;
+  transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur) var(--ease-out);
+}
+.cal-strip-cell.is-now { box-shadow: inset 0 4px 0 var(--gold); color: var(--purple); }
+.cal-strip-cell.has-events { border-color: var(--purple); color: var(--purple); }
+.cal-strip-cell:hover { transform: translateY(-2px); }
+.cal-strip-dots { display: flex; justify-content: center; gap: 3px; min-block-size: 8px; }
+.cal-strip-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--purple); }
+.cal-strip-dot--calgames { background: var(--gold); box-shadow: 0 0 0 1px var(--purple); }
+.cal-strip-dot--conference { background: var(--green); }
+.cal-year-band .cal-strip-wrap + .cal-months { margin-block-start: var(--space-5); }
+
+/* ---------------------------------------------------------------- months that hold an event */
+/* A row on the fluid tile engine (class="cal-months tiles", styles.css): the months share each row at one width, as
+   many across as the container holds, and no breakpoint or pixel width decides it. --tile-text is an event of typical
+   length on one line inside its pill ("21 WRRF Workshop Series 2026: Hardware Day"); the chrome is the tile padding
+   plus the pill's own padding and border. One, two, or three months do not stretch across a wide screen: the ROW is
+   capped at that many tiles of --cal-month-max and centered, so every tile still fills its share of the row.
+   The centering rule names two classes: the base list reset (ol[class], margin 0) outranks one. */
+.tiles.cal-months { margin-inline: auto; }
+.cal-months { --tile-text: 36ch; --tile-chrome: calc(2 * var(--space-4) + 27px); --cal-month-max: 46ch; }
+.cal-months:has(> :last-child:nth-child(1)) { max-inline-size: var(--cal-month-max); }
+.cal-months:has(> :last-child:nth-child(2)) { max-inline-size: calc(2 * var(--cal-month-max) + var(--grid-gap)); }
+.cal-months:has(> :last-child:nth-child(3)) { max-inline-size: calc(3 * var(--cal-month-max) + 2 * var(--grid-gap)); }
+.cal-month { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--lavender); text-align: center; transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+.cal-month:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.cal-month > * { margin: 0; }
+.cal-month-name { margin-block-end: var(--space-2); font-size: var(--fs-h4); font-weight: 800; color: var(--purple); }
+.cal-month-year { font-weight: 500; color: var(--slate); }
+.cal-month.is-now { border-color: var(--purple); box-shadow: inset 0 4px 0 var(--gold); }
+/* stacked pills keep 12px between them (the spacing standard for stacked chips and buttons) */
+.cal-month-events { display: grid; gap: var(--space-3); width: 100%; margin: 0; padding: 0; list-style: none; }
+.cal-month-events > li { margin: 0; }
+.cal-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 36px; padding: 6px 12px; border-radius: var(--radius-lg); text-align: center; background: var(--white); border: 1.5px solid var(--purple); color: var(--purple); font-size: var(--fs-sm); font-weight: 700; line-height: 1.25; text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+/* touch screens and phones: the 44px target every standalone link gets. styles.css sets it for .cal-pill, but the
+   36px above comes later in the cascade and won, so the height is restated here. */
+@media (pointer: coarse), (max-width: 767.98px) { .cal-pill { min-height: 44px; } }
+.cal-pill:hover { background: var(--purple); color: var(--white); }
+.cal-pill strong { font-weight: 800; }
+.cal-pill--calgames { border-color: var(--gold-press, var(--purple)); box-shadow: inset 5px 0 0 var(--gold); }
+.cal-pill--conference { box-shadow: inset 5px 0 0 var(--green); }
+.cal-undated { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--hairline); }
+.cal-undated-title { margin: 0; font-size: var(--fs-h4); font-style: normal; }
+.cal-undated-list { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.cal-undated-list > li { margin: 0; }
+.cal-undated .cal-pill { width: auto; background: var(--white); }
+
+/* ---------------------------------------------------------------- subscribe */
+.cal-subscribe-inner { display: grid; justify-items: center; gap: var(--space-5); text-align: center; }
+.cal-subscribe-inner > * { margin: 0; }
+.cal-subscribe-actions { justify-content: center; }
+.cal-subscribe .lead { max-width: 70ch; text-wrap: var(--wrap-display, balance); }
+
+@media (prefers-reduced-motion: reduce) { .cal-month:hover, .cal-strip-cell:hover { transform: none; } }

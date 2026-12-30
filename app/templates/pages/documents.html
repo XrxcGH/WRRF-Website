@@ -1,0 +1,118 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon, chip, stat, media with context %}
+{#- Public Document Library. Copy: app/content/resources.py (group Resources, keys documents_*).
+    Context from the route: groups [(folder dict, [documents])], rows (flat, decorated), kinds [(kind, count)], staff, latest_label,
+    library_published (True while at least one PUBLIC document exists).
+    Visitors only reach this page while library_published is true (else the route answers 404 and no menu or link points
+    here: has_public_documents() in app/features.py). Signed-in staff can always open it: while nothing is public they
+    see a preview notice and the friendly empty page that tells them how to publish the first file.
+    Visitors only ever get public files (queries.public_documents); staff also see internal files, marked.
+    File type buttons show only from 8 files up; the "cannot find a file" strip only when there are files.
+    Each folder is a heading with its files under it (owner: "simplify to reduce redundancy"), so a row never
+    repeats its folder; the Download control is one icon button per row, named "Download: <title>". -#}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/resources.css') }}">{% endblock %}
+{% block content %}
+{%- set crumbs = [(blocks.resources_crumb_home, '/'), (blocks.documents_crumb_resources, url_for('resources.index')), (blocks.documents_title, None)] -%}
+<section class="page-head documents-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {% include "partials/breadcrumb.html" %}
+      {% if blocks.documents_eyebrow %}<p class="eyebrow">{{ blocks.documents_eyebrow }}</p>{% endif %}
+      <h1>{{ blocks.documents_title }}</h1>
+      <p class="page-head-summary">{{ blocks.documents_summary }}</p>
+      {% if staff and blocks.documents_staff_note %}<p class="caption documents-staff-note">{{ icon('lock', 16) }} {{ blocks.documents_staff_note }}</p>{% endif %}
+      {% if rows %}
+      <div class="grid grid--min-sm stats stats--band documents-head-stats">
+        {{ stat(rows|length, blocks.documents_stat_files, note=((blocks.documents_updated_prefix ~ ' ' ~ latest_label)|hold) if latest_label else '', plain=true) }}
+        {{ stat(groups|length, blocks.documents_stat_folders, plain=true) }}
+      </div>
+      {% endif %}
+    </div>
+    <div class="page-head-aside documents-head-art">{{ media('documents_hero_image', 'hero-documents', cls='media--bare', eager=true) }}</div>
+  </div>
+</section>
+
+<section class="band band--white documents-library" id="library">
+  <div class="container">
+    {% if not library_published %}
+    <p class="staff-hint documents-preview">{{ icon('eye-off', 18) }} <span>{{ blocks.documents_preview_note }}</span></p>
+    {% endif %}
+    {% if rows %}
+    <div class="filter-bar documents-filter">
+      <div class="field field--search">
+        <label for="documents-q" class="visually-hidden">{{ blocks.documents_filter_label }}</label>
+        <input id="documents-q" type="search" placeholder="{{ blocks.documents_filter_placeholder }}" autocomplete="off" data-live-filter="#doc-rows">
+      </div>
+      <div class="chip-group documents-folders" role="group" aria-label="{{ blocks.documents_folders_label }}" data-filter-group="#doc-rows" data-filter-attr="folder">
+        <button type="button" class="chip-filter" aria-pressed="true" data-filter-value="">{{ blocks.documents_all_folders }}</button>
+        {% for cat, ds in groups %}
+        <button type="button" class="chip-filter" aria-pressed="false" data-filter-value="{{ cat.slug }}">{{ icon('folder', 16) }} {{ cat.name }} <span class="doc-count">{{ ds|length }}</span></button>
+        {% endfor %}
+      </div>
+      {% if kinds|length > 1 and rows|length >= 8 %}
+      <div class="chip-group documents-kinds" role="group" aria-label="{{ blocks.documents_types_label }}" data-filter-group="#doc-rows" data-filter-attr="kind">
+        <button type="button" class="chip-filter" aria-pressed="true" data-filter-value="">{{ blocks.documents_all_types }}</button>
+        {% for k, n in kinds %}
+        <button type="button" class="chip-filter" aria-pressed="false" data-filter-value="{{ k }}">{{ blocks['documents_kind_' ~ k] }}</button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <p class="filter-count caption" data-filter-count="#doc-rows" data-count-text="{{ blocks.documents_count_text }}" aria-live="polite"></p>
+    </div>
+
+    {#- One group per folder: the folder is the heading, so no row repeats it. A row is the file type, the title, an
+        optional one-line description, the size, and the date. A status chip shows only where it adds something:
+        a draft ALWAYS carries its chip (the short one under the drafts heading, which already says the rest), a
+        filed file a neutral chip, a superseded file its chip unless its own heading says so; a reference file and
+        an adopted one (dated instead) carry none. main.js hides a group while a filter leaves it no row. -#}
+    <div class="documents-list" id="doc-rows" data-filter-rows=".doc-row" data-empty-text="{{ blocks.documents_filter_empty }}">
+      {% for cat, ds in groups %}
+      <section class="documents-group" data-filter-box aria-labelledby="folder-{{ cat.slug }}">
+        <h2 class="documents-group-title" id="folder-{{ cat.slug }}">{{ icon('folder', 20) }}<span>{{ cat.name }}</span></h2>
+        <ul class="doc-list">
+          {% for d in ds %}
+          {#- the search box still finds a file by its folder, type, or status, though the row no longer prints them -#}
+          <li class="doc-row" data-folder="{{ d.folder_slug }}" data-kind="{{ d.kind }}" data-filter-text="{{ d.title }} {{ d.description or '' }} {{ d.folder_name }} {{ d.ext }} {{ d.status if d.status != 'reference' else '' }} {{ d.adopted_label or d.date_label }}">
+            <span class="doc-badge" data-type="{{ d.ext }}">{{ d.ext|upper }}</span>
+            <div class="doc-body">
+              <p class="documents-name"><a class="doc-title" href="{{ url_for('resources.download', doc_id=d.id) }}" data-prefetch="off">{{ d.title }}</a>{% if not d.is_public %} {{ chip(blocks.documents_staff_chip, 'staff') }}{% endif %}{% if d.status == 'draft' %} {{ chip((blocks.documents_status_draft_short if d.folder_slug == 'drafts' else '') or blocks.documents_status_draft, 'soon') }}{% elif d.status == 'filed' %} {{ chip(blocks.documents_status_filed, 'info') }}{% elif d.status == 'superseded' and d.folder_slug != 'superseded' %} {{ chip(blocks.documents_status_superseded, 'past') }}{% endif %}</p>
+              {% if d.description %}<p class="doc-meta documents-desc">{{ d.description }}</p>{% endif %}
+            </div>
+            {% if d.size_label or d.date_label or d.adopted_label %}<p class="documents-facts">{% if d.size_label %}<span>{{ d.size_label }}</span>{% endif %}{% if d.adopted_label %}<span>{{ blocks.documents_status_adopted }} {{ d.adopted_label }}</span>{% elif d.date_label %}<span>{{ d.date_label }}</span>{% endif %}</p>{% endif %}
+            <a class="btn btn--outline-purple btn--sm btn--icon documents-get" href="{{ url_for('resources.download', doc_id=d.id, download=1) }}" download="{{ d.original_name }}" data-prefetch="off" data-tooltip="{{ blocks.documents_download }}">{{ icon('download', 18) }}<span class="visually-hidden">{{ blocks.documents_download }}: {{ d.title }}</span></a>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="documents-empty">
+      <div class="empty documents-empty-box">
+        <p class="empty-title">{{ blocks.documents_empty_title }}</p>
+        <p>{{ blocks.documents_empty_text }}</p>
+        {% set steps = lists.documents_empty_steps|selectattr('title')|list %}
+        {% if steps %}<ol class="steps documents-empty-steps">{% for st in steps %}<li><h2 class="h3">{{ st.title }}</h2>{% if st.text %}<p>{{ st.text|rich }}</p>{% endif %}</li>{% endfor %}</ol>{% endif %}
+        {% if blocks.documents_empty_button and blocks.documents_empty_button_url|url_ok %}<a class="btn btn--purple btn--sm" href="{{ blocks.documents_empty_button_url|url_ok }}">{{ icon('upload', 16) }} {{ blocks.documents_empty_button }}</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% if blocks.documents_first_note %}<p class="caption documents-first-note">{{ blocks.documents_first_note|rich }}</p>{% endif %}
+    {% if staff %}
+    <p class="documents-manage"><a class="btn btn--ghost btn--sm" href="/staff/documents">{{ icon('settings', 16) }} {{ blocks.documents_manage_label }}</a></p>
+    {% endif %}
+  </div>
+</section>
+
+{% if blocks.documents_missing_toggle == 'on' and rows %}
+<section class="band band--lavender band--tight documents-missing">
+  <div class="container container--narrow documents-missing-inner">
+    <h2>{{ blocks.documents_missing_title }}</h2>
+    <p>{{ blocks.documents_missing_text }}</p>
+    {% if blocks.documents_missing_button and blocks.documents_missing_button_url|url_ok %}
+    <a class="btn btn--purple btn--arrow" href="{{ blocks.documents_missing_button_url|url_ok }}">{{ blocks.documents_missing_button }}</a>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

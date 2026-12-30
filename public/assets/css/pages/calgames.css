@@ -1,0 +1,765 @@
+/* CalGames sub-brand pages (/calgames, /calgames/2026, /calgames/2025, /calgames/archive).
+   The design system in styles.css does the work; this file adds only the CalGames compositions.
+   Tokens only, logical properties, no tracking on labels.
+   Specificity note: styles.css resets every `ul[class], ol[class]` to margin 0 and padding 0 (specificity 0,1,1), so
+   lists in this file are written `ul.calgames-x` to keep their own spacing. */
+
+/* ---------------------------------------------------------------- page head: text, artwork, status card */
+.calgames-head-inner { align-items: center; }
+@media (min-width: 900px) {
+  .calgames-head-inner:has(> .page-head-aside) { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+}
+.calgames-head .page-head-summary > :last-child { margin-bottom: 0; }
+.calgames-head .page-head-summary p { margin: 0; }
+/* the summary uses the head column's width (one line where it fits); it is display text outside a tile, so it keeps
+   the balanced lines of every page-head summary (styles.css, --wrap-display) */
+.calgames-head .page-head-summary { max-width: min(100%, 80ch); }
+/* Tile text wraps greedily (tile rule R3: a line never breaks while the next word still fits). These CalGames boxes
+   are tiles whose class is not on the shared list in styles.css, so they declare the switch themselves: headings and
+   leads inside them stop balancing, and .prose, .lead, and .measure lose their reading cap (the tile is the measure). */
+:where(.calgames-panel, .calgames-note, .calgames-watch-item, .calgames-award, .calgames-season, .calgames-more-body, .calgames-doc, .calgames-reg-fact, .calgames-recap-facts > div, .calgames-table tbody tr) { --wrap-display: wrap; --text-cap: none; text-wrap: wrap; }
+.calgames-head-aside { position: relative; display: grid; min-width: 0; }
+.calgames-head-art { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-3); line-height: 0; }
+.calgames-head-art > .media, .calgames-head-art .media-frame > .media { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 0; }
+.calgames-head-art .media-frame { border-radius: 0; }
+
+/* the status card shares the artwork's left and right edges and overlaps only its bottom edge, so the field plan stays readable */
+.calgames-status { position: relative; z-index: 1; margin-block-start: calc(-1 * clamp(20px, 2.6vw, 44px)); margin-inline: 0; gap: var(--space-2); background: rgb(var(--night-rgb) / 0.92); }
+.calgames-status > * { margin-block: 0; }
+/* the title keeps at least 20px above the chip, countdown, or text that follows it (the 8px gap plus the next line's
+   leading came to 17px on phones) */
+.calgames-status > .calgames-status-title + * { margin-block-start: var(--space-1); }
+.calgames-status .eyebrow { margin-block-end: 0; }
+.calgames-status-title { font-size: var(--fs-h3); font-weight: 800; font-style: normal; line-height: 1.1; color: var(--white); }
+.calgames-status-meta { font-size: var(--fs-sm); font-style: italic; color: var(--fg-muted); }
+.calgames-status-text { color: var(--fg); font-size: var(--fs-sm); line-height: 1.45; }
+.calgames-status-text > :last-child { margin-block-end: 0; }
+.calgames-status-text strong { color: var(--gold); }
+.calgames-status .btn-row { margin-block-start: var(--space-2); }
+.calgames-status-link { align-self: flex-start; margin-block-start: var(--space-1); color: var(--gold); font-weight: 700; }
+.calgames-status .countdown.is-running .countdown-unit { background: rgb(var(--white-rgb) / 0.08); border-color: rgb(var(--white-rgb) / 0.2); }
+/* tablets: artwork and status card side by side */
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .calgames-head-aside { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); align-items: center; }
+  .calgames-head-aside > .calgames-status { margin: 0; }
+  /* a head whose aside holds ONE picture (the year recaps and the archive): the text at the start and the picture at
+     the end share a centre line, so the picture never sits beside an empty half of the head */
+  .calgames-head-inner:has(> .calgames-head-aside > :only-child) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; }
+  .calgames-head-aside:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* year recaps: the year in ExtraBold on a Night plate over the artwork or photo (gold on Night is far above 3:1 on any art).
+   The plate sits in the corner the bracket leaves empty (under the trophy ring): the end corner, or the start corner when
+   the art is mirrored, so it never covers a bracket entry. */
+.calgames-year-plate { position: relative; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-3); }
+.calgames-year-plate .media-frame { border-radius: 0; }
+.calgames-year-plate--flip .media-frame > .media, .calgames-year-plate--flip > .media { transform: scaleX(-1); }
+.calgames-year-num {
+  position: absolute; inset-inline-end: clamp(8px, 2.5%, 24px); inset-block-end: clamp(8px, 2.5%, 20px);
+  padding: 0.06em 0.22em 0.02em; border-radius: var(--radius); background: rgb(var(--night-rgb) / 0.9); border-inline-start: 5px solid var(--gold);
+  font-size: clamp(2.25rem, 1rem + 3vw, 4.25rem); font-weight: 800; line-height: 1; color: var(--gold);
+  pointer-events: none; font-variant-numeric: tabular-nums;
+}
+.calgames-year-plate--flip .calgames-year-num { inset-inline: clamp(8px, 2.5%, 24px) auto; }
+
+/* ---------------------------------------------------------------- what it is */
+.calgames-about-text > :last-child { margin-block-end: 0; }
+/* running text: greedy lines (no text-wrap rule), each line filled to the measure */
+.calgames-about-text p { font-size: var(--fs-lg); line-height: 1.5; }
+ul.calgames-points { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+ul.calgames-points > li { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-weight: 700; color: var(--ink); }
+/* the pictures sit on the container edge (first split: right, volunteering split: left), like every card on the page */
+.calgames-about-media, .calgames-volunteer-media { width: 100%; max-width: min(100%, 760px); justify-self: center; }
+@media (min-width: 900px) {
+  .calgames-about-media { justify-self: end; }
+  .calgames-volunteer-media { justify-self: start; }
+}
+/* tablets: these two splits hold one sentence and one button, so the text and its picture stay side by side (a stacked
+   picture was 704 by 528 px, more than half the screen); the recap picture, which sits under a long facts list, stacks
+   as a wide 16:9 strip */
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .calgames-about .split, .calgames-volunteer .split { align-items: center; }
+  .calgames-about .split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .calgames-volunteer .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .calgames-volunteer .split > :first-child { order: 2; }
+  .calgames-recap-media .media-frame { aspect-ratio: var(--ratio-16-9); }
+}
+/* the widest monitors: two equal tracks (the sentence still fits one line) and the picture fills its track as a wide
+   16:9 frame, so no 600px empty channel opens between the sentence and a picture capped at 760px */
+@media (min-width: 2400px) {
+  .calgames-about .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .calgames-about-media { max-width: 100%; justify-self: stretch; }
+  .calgames-about-media .media-frame { aspect-ratio: var(--ratio-16-9); }
+}
+
+/* ---------------------------------------------------------------- at a glance: centred number tiles
+   The tiles use the site's stats--band cells (set in the template), so the labels sit on a plate, never on the motif. */
+/* the row is capped in ch, so the cap follows the type (about 1280px at 1440, 1500px on the widest monitors) */
+.calgames-glance-grid { max-width: 124ch; margin-inline: auto; }
+/* the same 7% white lift as stats--band, laid on an opaque Night base, so the motif never shows through behind a label */
+.calgames-glance-grid > .stat { background: linear-gradient(rgb(var(--white-rgb) / 0.07), rgb(var(--white-rgb) / 0.07)), var(--night); }
+
+/* ---------------------------------------------------------------- how it works: four steps
+   A fluid tile row (the template adds "grid"): the steps sit four across, two by two, or as a list, by the room the
+   band's container has (no viewport breakpoint). The band's container is a query container, so the list layout and
+   the connectors follow the same width that decides the columns:
+     up to 60ch       one column: a compact list, the badge at the start, a dashed line down through the badges
+     60ch to 93ch     two columns at most, no connectors
+     93ch and wider   up to four columns; one row of steps (four or fewer) is joined badge to badge */
+.calgames-how > .container { container: cg-how / inline-size; }
+.calgames-steps { --step-gap: var(--grid-gap); --tile-text: 18ch; --tile-max-cols: 2; }
+.calgames-step {
+  --head: clamp(68px, 5.4vw, 104px);
+  position: relative; display: flex; flex-direction: column; align-items: center; margin: 0; text-align: center;
+  padding: var(--pad-card); background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
+  transition: box-shadow var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+/* no lift on hover: the gold connector is drawn from one card to the next and must stay attached to the badges */
+.calgames-step:hover { box-shadow: var(--shadow-2); border-color: var(--line-strong); }
+.calgames-step > p { margin: 0 0 var(--space-3); color: var(--ink); }
+.calgames-step-head { position: relative; z-index: 2; display: grid; place-items: center; width: var(--head); height: var(--head); margin-block-end: var(--space-4); border-radius: 50%; background: var(--purple); color: var(--gold); clip-path: none; transition: transform var(--dur) var(--ease-spring); }
+.calgames-step-icon { display: grid; place-items: center; width: 46%; height: 46%; }
+.calgames-step-icon .icon { width: 100%; height: 100%; }
+.calgames-step:hover .calgames-step-head { transform: rotate(-6deg) scale(1.05); }
+.calgames-step-num { position: absolute; inset-block-start: -4px; inset-inline-end: -6px; display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: var(--fs-sm); font-weight: 800; box-shadow: 0 0 0 3px var(--white); }
+.calgames-step-title { margin: 0 0 0.3em; font-size: var(--fs-h3); font-style: normal; color: var(--purple); }
+.calgames-step-link { margin-block-start: auto; min-height: 44px; display: inline-flex; align-items: center; }
+/* a wide container: up to four across, and gold dashes join the steps of the one row badge to badge (four steps or
+   fewer always share one row here: four tiles of 18ch, their padding, and the gaps need less than 93ch at every width
+   from 320 to 2560px, so a 1000px window gets one row of four instead of two half-empty rows of two) */
+@container cg-how (min-width: 93ch) {
+  .calgames-steps { --tile-max-cols: 4; }
+  .calgames-steps:has(> :last-child:nth-child(-n + 4)) > .calgames-step:not(:last-child)::after {
+    content: ""; position: absolute; z-index: 1; inset-block-start: calc(var(--pad-card) + var(--head) / 2 - 2px);
+    inset-inline-start: calc(50% + var(--head) / 2 + 10px); width: calc(100% - var(--head) - 20px + var(--grid-gap)); height: 4px;
+    background: repeating-linear-gradient(90deg, var(--gold) 0 10px, transparent 10px 18px); pointer-events: none;
+  }
+}
+/* a narrow container (phones): one column, a compact vertical list, badge at the start and a dashed gold line running
+   down through the badges */
+@container cg-how (max-width: 60ch) {
+  .calgames-steps { --step-gap: var(--space-3); --grid-gap: var(--space-3); --tile-max-cols: 1; }
+  .calgames-step { --head: 56px; display: grid; grid-template-columns: var(--head) minmax(0, 1fr); column-gap: var(--space-4); align-items: start; text-align: start; padding: var(--space-4); }
+  .calgames-step-head { grid-row: 1 / span 3; margin: 0; }
+  .calgames-step > :not(.calgames-step-head) { grid-column: 2; }
+  .calgames-step-title { margin: 0 0 0.1em; font-size: var(--fs-h4); }
+  .calgames-step > p { margin: 0; }
+  .calgames-step-link { margin-block-start: 0; min-height: 44px; }
+  .calgames-step:not(:last-child)::after {
+    content: ""; position: absolute; z-index: 1; inset-inline-start: calc(var(--space-4) + var(--head) / 2 - 2px); inset-block-start: calc(var(--space-4) + var(--head));
+    width: 4px; height: calc(100% + var(--step-gap) - var(--head)); pointer-events: none;
+    background: repeating-linear-gradient(180deg, var(--gold) 0 8px, transparent 8px 14px);
+  }
+}
+
+/* ---------------------------------------------------------------- registration and rules */
+/* a fluid tile row of two panels: side by side once each holds its longest registration fact on one line (43ch of
+   text beside the panel padding and border), one above the other in a narrower container */
+.calgames-teams-split { align-items: stretch; --tile-text: 43ch; --tile-chrome: calc(2 * clamp(20px, 2.4vw, 44px) + 2px); row-gap: max(var(--grid-gap), var(--space-5)); }
+.calgames-panel {
+  display: flex; flex-direction: column; min-width: 0; padding: clamp(20px, 2.4vw, 44px);
+  background: var(--white); border: 1px solid var(--hairline); border-block-start: 6px solid var(--purple); border-radius: var(--radius-lg); box-shadow: var(--shadow-2);
+}
+.calgames-panel--tint { background: var(--lavender); border-color: transparent; border-block-start-color: var(--gold); box-shadow: none; }
+/* the head is a media row: the heading, the status chip, and the panel's first line beside a small square of brand
+   artwork, so each panel opens with something to look at. The square follows the band's container (cg-teams, below):
+   80px on a phone, 128px beside a wide panel; the vw line is for browsers without container units. */
+.calgames-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-block-end: var(--space-4); }
+.calgames-panel-heading { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.calgames-panel-heading > .eyebrow { margin: 0; }
+.calgames-panel-head h2 { margin: 0; }
+.calgames-panel-art { flex: 0 0 clamp(60px, 8vw, 128px); flex: 0 0 clamp(80px, 24cqi, 128px); line-height: 0; }
+.calgames-reg-status { margin: 0; font-weight: 700; color: var(--purple); }
+.calgames-panel-text > :last-child { margin-block-end: 0; }
+/* small phones: 12px panel padding (the phone minimum) and the small button size (still a 44px target), so the
+   calgames.org button label stays on one line */
+@media (max-width: 389.98px) {
+  .calgames-panel { padding: var(--space-4) var(--space-3); }
+  .calgames-panel > .btn-row .btn { min-height: 44px; padding-inline: var(--space-3); gap: var(--space-1); font-size: var(--fs-sm); }
+  .calgames-panel > .btn-row .btn .icon { margin-inline-start: 0; }
+}
+/* the button follows the text above it at one step (24px): in the pair of equal-height panels the shorter one keeps its
+   spare height under the button, never as a hole between the note and the button */
+.calgames-panel > .btn-row, .calgames-panel-link { margin-block-start: 0; padding-block-start: var(--space-5); }
+.calgames-panel-link { align-self: flex-start; }
+.calgames-needs-title { margin: var(--space-5) 0 var(--space-3); font-size: var(--fs-h4); font-style: normal; color: var(--ink); }
+ul.calgames-checklist { display: grid; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; }
+ul.calgames-checklist > li { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-weight: 600; }
+.calgames-checklist .icon { flex: none; color: var(--green); }
+ul.calgames-docs { --tile-min: 29ch; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-5); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+/* while the two panels sit one above the other (the band's container is under 95ch: two panels need more), the
+   documents are an intrinsic row: two across once a track holds the longest name beside its icon (29ch), never more
+   than two (a track is at least 40% of the panel), so the full-width panel is not a narrow list beside an empty half.
+   Side by side, the panel keeps its one list, whose lines share the spare height (below). */
+.calgames-teams > .container { container: cg-teams / inline-size; }
+@container cg-teams (max-width: 95ch) {
+  ul.calgames-docs { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--tile-min), 40%)), 1fr)); }
+}
+/* beside the taller registration panel the document lines share the spare height evenly, so the panel never ends in
+   an empty block under its button and both panels' buttons sit on one line */
+.calgames-panel > ul.calgames-docs { flex: 1 1 auto; align-content: space-between; }
+/* a document with no link of its own is a plain line (icon and name): only a row that opens something is drawn as a
+   bordered, lifting tile, so nothing that looks like a control is static */
+.calgames-doc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); margin: 0; }
+.calgames-doc.is-posted { padding: var(--space-3) var(--space-4); background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius); transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+.calgames-doc.is-posted:hover { transform: translateX(4px); box-shadow: var(--shadow-1); }
+.calgames-doc .icon-tile { background: var(--white); }
+.calgames-doc.is-posted .icon-tile { background: var(--lavender); }
+.calgames-doc-body { min-width: 0; }
+.calgames-doc-title { display: block; font-weight: 700; color: var(--ink); }
+.calgames-doc-note { display: block; font-size: var(--fs-sm); font-style: italic; color: var(--slate); }
+.calgames-doc-action { justify-self: end; }
+.calgames-doc-action:empty { display: none; }
+@media (max-width: 419.98px) {
+  .calgames-doc { grid-template-columns: auto minmax(0, 1fr); }
+  .calgames-doc-action { grid-column: 2; justify-self: start; }
+}
+
+/* registration facts: term beside its fact, check icon in front of the term. The fact asks for the width of the
+   longest fact (42ch): while that fits beside the term it sits there, otherwise it moves under its term and takes the
+   whole line (the panel's text column, 43ch or more), so a one-sentence fact stays on one line wherever the panel
+   allows (no viewport breakpoint) */
+dl.calgames-reg-facts { display: grid; gap: var(--space-3); margin: 0; }
+.calgames-reg-fact { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0; padding-block-end: var(--space-3); border-block-end: 1px solid var(--hairline); }
+.calgames-reg-fact:last-child { padding-block-end: 0; border-block-end: 0; }
+.calgames-reg-fact dt { display: flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; min-inline-size: 7.5rem; font-weight: 700; color: var(--purple); }
+.calgames-reg-fact dt .icon { flex: none; color: var(--green); align-self: center; }
+.calgames-reg-fact dd { flex: 1 1 42ch; min-inline-size: 0; margin: 0; color: var(--ink); }
+.calgames-reg-note { margin: var(--space-3) 0 0; }
+/* the documents panel ends on its calgames.org button */
+.calgames-panel > .btn-row .icon { margin-inline-start: 2px; }
+
+/* ---------------------------------------------------------------- what to expect in 2027: four format cards */
+.calgames-expect-card .calgames-expect-status { margin: 0 0 var(--space-2); }
+.calgames-expect-card .card-title { margin-block-end: 0.25em; }
+/* the note may run to 16px from the card edge (the desktop minimum inside a filled box), so a one-line note stays on
+   one line where the card padding alone would break it; a longer note fills each line and wraps at that edge */
+.calgames-expect-card > p:last-child { margin: 0; max-width: none; margin-inline: calc(var(--space-4) - var(--pad-card)); }
+/* A fluid tile row: a card promises the longest note on one line (31ch of text and the note's 16px insets), so the
+   cards sit four across only where four such cards fit the band's container (1920px screens and wider at the default
+   type size), two by two before that, and as a list in a narrow container. The container decides, not the viewport. */
+.calgames-expect-grid { --tile-text: 31ch; --tile-chrome: calc(2 * var(--space-4) + 2px); }
+.calgames-expect .section-head .lead { max-width: 72ch; }
+/* a narrow container (phones and small tablets, where two cards do not fit side by side): each card is one compact
+   row, icon at the start, so four formats fit about one screen. Two cards and their gap need just under 73ch, so above
+   it the cards are always at least two across and below it they are always this list. */
+.calgames-expect > .container { container: cg-expect / inline-size; }
+@container cg-expect (max-width: 73ch) {
+  .calgames-expect-grid { --tile-max-cols: 1; }
+  .calgames-expect-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); align-items: start; justify-items: start; text-align: start; }
+  .calgames-expect-card > .icon-tile { grid-row: 1 / span 3; margin: 0; }
+  .calgames-expect-card > :not(.icon-tile) { grid-column: 2; }
+  .calgames-expect-card > p:last-child { max-width: none; margin-inline: 0; }
+}
+
+/* ---------------------------------------------------------------- coming to watch: centred chips, facts line, two items */
+/* the chip row keeps one step (24px) from the heading above it and from the sentence under it: the shared section
+   head leaves 18px on phones and tablets, and the row itself left 16px (RC1-08) */
+.calgames-watch .section-head:has(+ .calgames-watch-chips) { margin-block-end: max(var(--space-5), clamp(18px, 2.2vw, 36px)); }
+.calgames-watch-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin: 0 0 var(--space-5); }
+/* a centered band lead outside any tile: display text, so it keeps its balanced lines */
+.calgames-watch-text { max-width: min(100%, 72ch); margin: 0 auto var(--space-6); text-align: center; text-wrap: var(--wrap-display, balance); }
+/* a fluid tile row (the template adds "grid"): the two items sit side by side once each holds its sentence on one
+   line (41ch beside the icon tile and the padding), one above the other before that; an item is never wider than
+   60ch, so a single column or a very wide band shows a centered pair, not two long, mostly empty boxes */
+ul.calgames-watch-row { --tile-text: 41ch; --tile-chrome: calc(2 * var(--space-5) + clamp(44px, 3.4vw, 64px) + var(--space-4) + 2px); --tile-max-cols: 2; --tile-max: 60ch; row-gap: var(--space-3); }
+.calgames-watch-item { display: flex; align-items: center; gap: var(--space-4); margin: 0; padding: var(--space-4) var(--space-5); background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+/* the two items and the two facts of the strip below answer the pointer the way every card on the site does: a small
+   lift, and the icon tile tips (transform only) */
+.calgames-watch-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.calgames-watch-item:hover > .icon-tile, .calgames-note:hover > .icon-tile { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+.calgames-watch-item > .icon-tile { margin: 0; flex: none; }
+.calgames-watch-item > p { margin: 0; font-weight: 600; color: var(--ink); }
+
+/* ---------------------------------------------------------------- host CalGames (hidden until published) */
+/* a fluid tile row under the centered heading: the two lists sit side by side once each holds its longest line
+   unbroken (40ch beside the check icon), one above the other before that; a card is never wider than 54ch, so the
+   lists stay a centered pair (or a centered column) instead of two wide, half-empty boxes */
+.calgames-host-lists { --tile-text: 40ch; --tile-chrome: calc(2 * var(--pad-card) + 20px + var(--space-2)); --tile-max: 54ch; }
+.calgames-host-actions { justify-content: center; }
+.calgames-host-card { padding: var(--pad-card); background: var(--white); border-radius: var(--radius-lg); }
+.calgames-host-card-title { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3); font-size: var(--fs-h4); font-style: normal; color: var(--purple); }
+.calgames-host-card-title > .icon-tile { margin: 0; }
+
+/* ---------------------------------------------------------------- good to know: one strip, two facts */
+.calgames-notes-strip { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--white); border: 1px solid var(--hairline); border-block-start: 4px solid var(--gold); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+/* The strip follows its container (the band's container is a query container), not the viewport:
+   from 94ch the two facts sit side by side: the first takes the width its lines need (half the strip at most; 94ch is
+   where that half holds its sentence and links unbroken) and the notice takes the rest, so the one-sentence notice
+   stays on one line wherever the strip has the room; in a narrower container the notice sits under the first fact */
+.calgames-notes > .container { container: cg-notes / inline-size; }
+.calgames-note { display: flex; align-items: center; gap: var(--space-5); margin: 0; padding: var(--pad-card); min-width: 0; }
+.calgames-note + .calgames-note { border-block-start: 1px solid var(--hairline); }
+@container cg-notes (min-width: 94ch) {
+  .calgames-notes-strip { grid-template-columns: fit-content(50%) minmax(0, 1fr); }
+  .calgames-note + .calgames-note { border-block-start: 0; border-inline-start: 1px solid var(--hairline); }
+}
+/* a very wide container (large monitors): the strip is as wide as its two facts and sits in the middle of the band,
+   like the centred rows above and below it (at the full container width the notice cell ended in 300 to 640px of
+   empty card) */
+@container cg-notes (min-width: 150ch) { .calgames-notes-strip { inline-size: fit-content; max-inline-size: 100%; margin-inline: auto; } }
+.calgames-note > .icon-tile { margin: 0; flex: none; }
+.calgames-note-body { display: flex; flex-direction: column; min-width: 0; }
+.calgames-note-body > p, .calgames-note-text > p { margin: 0 0 var(--space-1); }
+.calgames-note-text > :last-child { margin-block-end: 0; }
+.calgames-note-title { margin: 0 0 var(--space-1); font-size: var(--fs-h4); font-style: normal; color: var(--purple); }
+.calgames-note-link { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; }
+/* a narrow container (phones): the icon sits above its text, so the text keeps the strip's full width */
+@container cg-notes (max-width: 49ch) { .calgames-note { flex-direction: column; align-items: flex-start; gap: var(--space-3); } }
+
+/* ---------------------------------------------------------------- history teaser: recap and archive link cards */
+/* a fluid tile row: a card promises its title on one line (20ch beside the artwork and the padding), three across at most */
+.calgames-recaps { --tile-text: 20ch; --tile-chrome: calc(2 * var(--pad-card) + clamp(64px, 6vw, 112px) + var(--space-4)); --tile-max-cols: 3; }
+.calgames-recap { flex-direction: row; align-items: center; gap: var(--space-4); }
+.calgames-recap-art { flex: 0 0 clamp(64px, 6vw, 112px); line-height: 0; }
+.calgames-recap-art .media { border-radius: var(--radius); }
+.calgames-recap-body { min-width: 0; display: flex; flex-direction: column; }
+.calgames-recap .card-title { margin-block-end: 0.2em; }
+.calgames-recap .card-link { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* sponsors */
+.calgames-sponsor-name { font-weight: 700; color: var(--purple); text-align: center; }
+
+/* ---------------------------------------------------------------- year recaps */
+.calgames-recap-facts dd { font-size: var(--fs-lg); }
+.calgames-recap-info > .calgames-recap-stats { margin-block-start: var(--space-5); }
+.calgames-recap-info > .calgames-recap-stats .stat-number { font-size: clamp(2rem, 1.4rem + 2vw, 3.5rem); }
+/* the tiles keep the shared top alignment of every stat tile (styles.css, .stats--tiles > .stat), so the big figures of
+   one row share a line even when only one tile carries a note (FV-CG-04: "3" sat 14px lower than "17") */
+.calgames-recap-media { width: 100%; max-width: min(100%, 760px); justify-self: end; }
+@media (max-width: 899.98px) { .calgames-recap-media { justify-self: center; } }
+/* wide screens: the picture fills its track, so no blank channel opens between the facts and the picture */
+@media (min-width: 1440px) { .calgames-recap-media { max-width: 100%; justify-self: stretch; } }
+/* The weekend split follows its container, not a 900px viewport breakpoint: the facts keep a column of at least 50ch
+   (a value of about 31ch beside its label, so a venue or a date stays on one line) and the picture at least 36ch, so
+   the two sit side by side from 90ch and stack below that (at 1000px the facts had 367px and broke every value) */
+.calgames-recap-main > .container { container: cg-recap / inline-size; }
+.split.calgames-recap-split { grid-template-columns: minmax(0, 1fr); }
+@container cg-recap (min-width: 90ch) { .split.calgames-recap-split { grid-template-columns: minmax(50ch, 5fr) minmax(0, 7fr); } }
+/* stacked under the facts in a tablet-wide container: a centered 16:9 strip, as on tablets */
+@container cg-recap (min-width: 56ch) and (max-width: 89.99ch) {
+  .calgames-recap-media { justify-self: center; }
+  .calgames-recap-media .media-frame { aspect-ratio: var(--ratio-16-9); }
+}
+.calgames-results { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); padding: clamp(18px, 2vw, 32px) clamp(20px, 2.6vw, 44px); }
+.calgames-results > .icon-tile { margin: 0; }
+.calgames-results-body { flex: 1 1 18em; min-width: 0; }
+.calgames-results-body > p { margin: 0; color: var(--fg-muted); }
+.calgames-results-body .card-title { margin-block-end: 0.15em; }
+.calgames-results-actions { margin: 0; }
+/* phones: a column; the body drops its 18em basis, which would otherwise become a fixed height */
+@media (max-width: 479.98px) {
+  .calgames-results { flex-direction: column; align-items: flex-start; }
+  .calgames-results-body { flex: none; }
+}
+.calgames-more-row { justify-content: center; }
+/* phones: buttons that stack share one width (the Home and About pages do the same), so a column of two never
+   shows two different widths */
+@media (max-width: 479.98px) {
+  .calgames-head .btn-row > .btn, .calgames-more-row > .btn { flex: 1 1 100%; justify-content: center; }
+}
+
+/* ---------------------------------------------------------------- year recaps: playoff results and team awards */
+/* the playoff results, the team awards, and the results card run to the page container, like the band above them (a
+   1180px cap left about 690px empty on each side of a 2560px screen while the award names wrapped to three lines) */
+/* A fluid tile row (the template adds "grid"): every alliance is one card (the winning alliance, the finalists, and
+   each semifinal alliance), so the cards sit four across, two by two, or in one column by the room the band's
+   container has, in equal rows at every width (no viewport breakpoint, no card with its own track). A card promises a
+   team line (number, name, and role) on one line: 32ch beside the padding. */
+.calgames-recap-alliances { --tile-text: 32ch; --tile-chrome: calc(2 * var(--pad-card) + 2px); }
+/* a year with one or two alliances on record: a card is never wider than 64ch, so the cards are a centered pair on a
+   wide band instead of two long boxes that end in empty space */
+.calgames-recap-alliances:has(> :last-child:nth-child(-n + 2)) { --tile-max: 64ch; }
+.calgames-recap-alliance-head { display: flex; align-items: center; gap: var(--space-4); margin-block-end: var(--space-4); }
+.calgames-recap-alliance-head > .icon-tile { margin: 0; }
+.calgames-recap-alliance-head .card-title { margin: 0; }
+.calgames-recap-alliance-head .calgames-semi-name { margin: 2px 0 0; }
+.calgames-teams--lg > li { padding-block: 8px; border-block-end: 1px solid var(--hairline); font-size: var(--fs-lg); }
+.calgames-teams--lg > li:last-child { border-block-end: 0; }
+/* every team number in a recap list is a plate (the way a robot carries its number), tinted like the icon tile of its
+   card: one column of plates down each card, so a team is found by its number at a glance. The plate is 3.5em wide
+   with its padding inside (it was a 3.2em text column), so the longest line of a card ("670 Homestead Robotics
+   Captain") still fits the 32ch the card promises where two cards share a tablet-wide row. */
+.calgames-teams--lg .calgames-team-num { box-sizing: border-box; min-width: 3.5em; padding: 0.1em 0.3em; border-radius: var(--radius-sm); background: var(--lavender); text-align: center; }
+.calgames-recap-alliance.card--accent-gold .calgames-team-num { background: var(--gold-tint); }
+.calgames-recap-alliance--semis .calgames-team-num { background: var(--green-tint); }
+/* the game emblem of the season heads the results: the badge above its name, centered over the heading */
+.calgames-results-game { display: flex; justify-content: center; margin: 0 0 var(--space-3); }
+.calgames-game--emblem { --cg-badge: clamp(56px, 5vw, 80px); flex-direction: column; gap: var(--space-2); }
+.calgames-game--emblem .calgames-game-badge { border-radius: var(--radius); box-shadow: var(--shadow-2); }
+.calgames-game--emblem .calgames-game-name { font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; color: var(--green); }
+.calgames-recap-awards { margin: clamp(32px, 4vw, 64px) auto 0; }
+.calgames-recap-awards-title { display: flex; align-items: center; justify-content: center; gap: var(--space-3); margin: 0 0 var(--space-5); text-align: center; }
+.calgames-recap-awards-title > .icon-tile { margin: 0; }
+.calgames-recap-results .calgames-results { margin: clamp(32px, 4vw, 64px) auto 0; }
+.calgames-recap-facts .calgames-place { display: block; font-size: var(--fs-sm); color: var(--slate); }
+.calgames-recap-note dd { font-size: var(--fs-base); }
+
+/* ---------------------------------------------------------------- shared: games, teams, awards */
+.calgames-game-name { font-weight: 600; }
+/* game badge (partials/game.html) beside the name: 28px in tables and facts; on a timeline tile it sits in the
+   tile's top end corner, level with the year, so the game name keeps the tile's full width. The year row is at least
+   as tall as the badge, so the name always starts below the badge and never runs under it (long names on phones). */
+/* vertical-align: middle centres the badge and name on the text line, so a fact label (dt) baseline-aligned with it
+   lines up with the game name rather than with the badge's bottom edge */
+.calgames-game { display: inline-flex; align-items: center; gap: var(--space-2); vertical-align: middle; }
+.calgames-game-badge { flex: none; display: block; width: var(--cg-badge, 28px); height: var(--cg-badge, 28px); border-radius: 6px; }
+.calgames-season > a { position: relative; }
+.calgames-season-game .calgames-game-badge { position: absolute; inset-block-start: var(--space-3); inset-inline-end: var(--space-3); }
+ol.calgames-teams { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.calgames-teams > li { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 2px 8px; margin: 0; }
+.calgames-teams > li > .calgames-team-num { flex: none; }
+/* the name and the role are one run of text beside the number: the role follows the name on its line and, when the two
+   do not fit, moves under the name as a whole (it never floats to the far end while a name breaks in two) */
+.calgames-teams > li > .calgames-team-main { min-width: 0; overflow-wrap: anywhere; text-wrap: wrap; }
+.calgames-team-num { min-width: 3.2em; font-weight: 800; color: var(--purple); font-variant-numeric: tabular-nums; }
+.calgames-team-name { color: var(--ink); }
+.calgames-team-role { white-space: nowrap; font-size: var(--fs-xs); font-style: italic; color: var(--slate); }
+/* Team awards (archive panel and recaps): fluid tile rows (the macro adds "grid"), so the columns follow the room the
+   list has, not the viewport. An award promises a typical winner (team number and name, 23ch) on one line; a longer
+   one (a school and a team) fills each line and wraps at the edge. Rows are equal by count (5 = 3 + 2, 8 = 4 + 4,
+   9 = 3 + 3 + 3). In the archive panel (plain rows) a lone last award at two columns takes the whole row, so no
+   award is stranded beside a hole; the recap cards (grid--center, below) keep the column width and center it. */
+dl.calgames-awards { --tile-text: 23ch; --tile-chrome: calc(var(--space-3) + 3px); margin: 0; }
+dl.calgames-awards--panel { --grid-gap: var(--space-4); row-gap: var(--space-3); }
+.calgames-award { min-width: 0; margin: 0; padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--gold); }
+.calgames-award dt { font-weight: 700; color: var(--ink); }
+.calgames-award dd { margin: 0; color: var(--slate); }
+/* the team number of a winner, set like the numbers of the alliance lists */
+.calgames-award-num { font-weight: 800; color: var(--purple); font-variant-numeric: tabular-nums; }
+/* the recap cards (the template adds "grid--center"): boxed, five across at most (five awards share one row on a
+   large monitor), every card the same width, and a short last row sits in the middle under the centred heading; one
+   award alone is a centered card, not a full-width bar */
+dl.calgames-awards--grid { --tile-chrome: calc(2 * var(--space-4) + 5px); --tile-max-cols: 5; }
+dl.calgames-awards--grid:has(> :only-child) { --tile-max: 46ch; }
+.calgames-awards--grid .calgames-award { padding: var(--space-3) var(--space-4); background: var(--white); border: 1px solid var(--hairline); border-inline-start: 4px solid var(--gold); border-radius: var(--radius); box-shadow: var(--shadow-1); transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+.calgames-awards--grid .calgames-award:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+
+/* ---------------------------------------------------------------- archive: figures and seasons */
+/* capped in ch, so the cap follows the type (about 1180px at 1440) */
+.calgames-archive-stats { max-width: 112ch; margin-inline: auto; }
+.calgames-archive-stats .stat-number { font-size: clamp(1.75rem, 1rem + 3vw, var(--fs-stat)); }
+/* the strip's own box is a query container, so the tiles per row follow the room the strip has (not the viewport) */
+.calgames-seasons-nav { margin-block-start: clamp(28px, 4vw, 56px); container: cg-seasons / inline-size; }
+/* every season as a tile: as many as fit with room for the longest game name beside its badge (10 and 9 at 1920, seven
+   per row at 1280), a sideways strip on phones */
+ol.calgames-seasons { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.75rem, 1fr)); gap: var(--space-2); margin: 0; padding: var(--space-2) 0 0; list-style: none; }
+/* balanced rows: --fit is how many 9.75rem tiles (and their 0.5rem gaps) fit the strip's container, read by container
+   queries in rem (N tiles need N * 10.25rem - 0.5rem), --n is the number of seasons (set in the template), and the
+   tiles are spread over the fewest rows that hold them, every row as full as the others (19 seasons: 10 + 9 on large
+   monitors, 7 + 7 + 5 at 1280 and 1440, never 8 + 8 + 3); a shorter last row sits in the middle. No tile is left alone
+   on the last row: when the count leaves exactly one over (--lone, 19 seasons three across), the last tiles sit one
+   fewer per row (3 + 3 + 3 + 3 + 3 + 2 + 2), like every tile row on the site. Browsers without round() and mod()
+   keep the plain auto-fill grid above. */
+@supports (width: calc(round(up, 1.5, 1) * 1px)) and (width: calc(mod(7, 3) * 1px)) {
+  @media (min-width: 600px) {
+    ol.calgames-seasons {
+      --fit: 3; --rows: round(up, var(--n, 19) / var(--fit), 1); --per: round(up, var(--n, 19) / var(--rows), 1);
+      --left: mod(var(--n, 19), var(--per)); --lone: calc(1 - min(1, max(var(--left) - 1, 1 - var(--left))));
+      display: flex; flex-wrap: wrap; justify-content: center;
+    }
+    .calgames-season { --row: var(--per); flex: 0 0 calc((100% - (var(--row) - 1) * var(--space-2)) / var(--row) - 0.1px); min-width: 0; }
+    /* the last (per row + 1) tiles step down one per row while a tile would be left alone: the first four always, the
+       next ones only when a row holds that many */
+    .calgames-season:nth-last-child(-n + 4) { --row: calc(var(--per) - var(--lone)); }
+    .calgames-season:nth-last-child(5) { --row: calc(var(--per) - var(--lone) * min(1, max(0, var(--per) - 3))); }
+    .calgames-season:nth-last-child(6) { --row: calc(var(--per) - var(--lone) * min(1, max(0, var(--per) - 4))); }
+    .calgames-season:nth-last-child(7) { --row: calc(var(--per) - var(--lone) * min(1, max(0, var(--per) - 5))); }
+    .calgames-season:nth-last-child(8) { --row: calc(var(--per) - var(--lone) * min(1, max(0, var(--per) - 6))); }
+    .calgames-season:nth-last-child(9) { --row: calc(var(--per) - var(--lone) * min(1, max(0, var(--per) - 7))); }
+    .calgames-season:nth-last-child(10) { --row: calc(var(--per) - var(--lone) * min(1, max(0, var(--per) - 8))); }
+    .calgames-season:nth-last-child(11) { --row: calc(var(--per) - var(--lone) * min(1, max(0, var(--per) - 9))); }
+    .calgames-season:nth-last-child(12) { --row: calc(var(--per) - var(--lone) * min(1, max(0, var(--per) - 10))); }
+    .calgames-season:nth-last-child(13) { --row: calc(var(--per) - var(--lone) * min(1, max(0, var(--per) - 11))); }
+  }
+  @container cg-seasons (min-width: 40.5rem) { ol.calgames-seasons { --fit: 4; } }
+  @container cg-seasons (min-width: 50.75rem) { ol.calgames-seasons { --fit: 5; } }
+  @container cg-seasons (min-width: 61rem) { ol.calgames-seasons { --fit: 6; } }
+  @container cg-seasons (min-width: 71.25rem) { ol.calgames-seasons { --fit: 7; } }
+  @container cg-seasons (min-width: 81.5rem) { ol.calgames-seasons { --fit: 8; } }
+  @container cg-seasons (min-width: 102rem) { ol.calgames-seasons { --fit: 10; } }
+  @container cg-seasons (min-width: 122.5rem) { ol.calgames-seasons { --fit: 12; } }
+}
+/* phones: a sideways strip that runs to the screen edges. The 8px top padding holds a tile's 3px lift and its focus ring,
+   scroll-padding keeps the snapped first tile clear of the edge, and the end fades (like the sub-brand bar) to show it
+   scrolls; the end padding is wider than the fade, so the last tile is never faded at the end of the scroll. */
+@media (max-width: 599.98px) {
+  ol.calgames-seasons {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 8.25rem; overflow-x: auto;
+    margin-inline: calc(-1 * var(--gutter)); padding: var(--space-2) calc(var(--gutter) + var(--space-5)) var(--space-3) var(--gutter);
+    scroll-padding-inline: var(--gutter); scroll-snap-type: x proximity; scrollbar-width: thin;
+    -webkit-mask-image: linear-gradient(90deg, var(--ink) calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, var(--ink) calc(100% - 36px), transparent);
+  }
+  /* the tiles arrive row by row on wider screens (data-stagger in the template); in the sideways strip a tile beyond
+     the end would wait, hidden, until it is swiped to, so here no tile is ever held back */
+  .js ol.calgames-seasons > [data-reveal-state="pending"] { opacity: 1; transform: none; }
+}
+.calgames-season { margin: 0; scroll-snap-align: start; }
+.calgames-season > a {
+  --cg-badge: 28px;
+  display: flex; flex-direction: column; gap: var(--space-1); height: 100%; min-height: 84px; padding: var(--space-3);
+  background: var(--white); border: 1px solid var(--hairline); border-block-start: 4px solid var(--green); border-radius: var(--radius);
+  color: var(--ink); text-decoration: none; box-shadow: var(--shadow-1);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.calgames-season > a:hover, .calgames-season > a:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: var(--line-strong); border-block-start-color: var(--purple); }
+.calgames-season-year { display: flex; align-items: center; min-height: var(--cg-badge); padding-inline-end: calc(var(--cg-badge) + var(--space-2)); font-size: var(--fs-lg); font-weight: 800; line-height: 1.1; color: var(--purple); font-variant-numeric: tabular-nums; }
+.calgames-season-game { font-size: var(--fs-sm); line-height: 1.25; color: var(--slate); }
+.calgames-season-game .calgames-game-name { font-weight: 600; }
+.calgames-game-name { min-width: 0; }
+.calgames-season.is-cancelled > a { background: var(--fog); border-style: dashed; border-block-start-style: solid; border-block-start-color: var(--ember); box-shadow: none; }
+.calgames-season-status { font-size: var(--fs-sm); font-weight: 700; color: var(--ember-text); }
+
+/* ---------------------------------------------------------------- archive: filters */
+/* the filters work only with the script, so they show only then */
+html:not(.js) .calgames-filter { display: none; }
+/* the basis fits the whole placeholder (330px at 1440), so the decade chips wrap to a second row before the placeholder
+   is cut; 21rem, a 6.5em count, and an 8px gap in the count unit keep the search box, the venue list, the four decade
+   chips (wider since they reserve room for their check mark), and the count on ONE row at 1440px */
+.calgames-filter .field--search { flex: 1 1 21rem; min-width: min(100%, 21rem); max-width: 420px; margin: 0; }
+.calgames-filter-venue { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.calgames-filter-venue label { margin: 0; font-weight: 700; color: var(--purple); white-space: nowrap; }
+.calgames-filter-venue select { min-height: 44px; max-width: 16rem; }
+/* the count and the "show every year" link are one unit at the end of the bar. The link keeps its place while it is
+   hidden (main.js sets [hidden]; here that means invisible, not removed), so switching a filter on never moves the
+   search box, the venue list, or the chips; the count stays on the end edge and the link appears beside it. */
+.calgames-filter-meta { display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-start; gap: var(--space-2); margin-inline-start: auto; }
+.calgames-filter-meta .filter-count { min-inline-size: 6.5em; margin: 0; text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calgames-filter-reset { min-height: 44px; padding-inline: var(--space-1); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
+.calgames-filter-reset[hidden] { display: inline-block !important; visibility: hidden; }
+/* nothing matches: the table (and its stacked sort buttons) gives way to one centred message with the one reset
+   button, so the link in the bar steps aside instead of saying the same thing twice */
+.calgames-empty { display: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); margin-block-start: 0; padding: var(--space-6) var(--space-5); text-align: center; }
+.calgames-empty .empty-title { font-size: var(--fs-lg); }
+.calgames-empty .btn { margin-inline: 0; }
+.js .calgames-table-wrap:not(:has(tbody > tr:not(.is-filtered-out))) { display: none; }
+.js .calgames-table-wrap:not(:has(tbody > tr:not(.is-filtered-out))) + .calgames-empty { display: flex; }
+.js .calgames-archive-list:has(.calgames-table tbody):not(:has(.calgames-table tbody > tr:not(.is-filtered-out))) .calgames-filter-reset { visibility: hidden; }
+/* small phones: the hint in the search box and the four decade chips each fit one line */
+@media (max-width: 389.98px) {
+  .calgames-filter .field--search input::placeholder { font-size: var(--fs-sm); }
+  /* the clear button keeps its room only once something is typed (Chrome reserves it over the hint otherwise) */
+  .calgames-filter .field--search input:placeholder-shown::-webkit-search-cancel-button { display: none; }
+}
+@media (max-width: 359.98px) {
+  .calgames-filter .chip-group { gap: var(--space-2) var(--space-1); }
+  .calgames-filter .chip-filter { padding-inline: var(--space-2); }
+}
+
+/* ---------------------------------------------------------------- archive: the table */
+.calgames-table .calgames-detail-head { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.calgames-table-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.calgames-table-year { font-weight: 800; color: var(--purple); font-variant-numeric: tabular-nums; }
+.calgames-table-year a { font-weight: 800; }
+.calgames-venue { font-weight: 600; }
+.calgames-table .calgames-place { display: block; font-size: var(--fs-xs); color: var(--slate); }
+.calgames-num { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+.calgames-teams-count { font-variant-numeric: tabular-nums; }
+.calgames-cancel-note { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; color: var(--ink); }
+.calgames-cancel-note > .icon { flex: none; margin-block-start: 0.2em; color: var(--ember-text); }
+.calgames-cancel-lead { font-weight: 600; }
+/* the planned-dates sentence is plain running text after the reason: each line is filled before the next begins (no
+   early break). Only the date range itself is kept together (a no-wrap span in the template), so the note never ends
+   on a stranded "2024." */
+.calgames-cancel-dates { color: var(--slate); }
+.calgames-table td.calgames-cancel-cell::before { display: none; }
+
+/* the details button and panel under every year */
+.calgames-more > summary {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px 6px 16px; list-style: none; cursor: pointer;
+  border: 1.5px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--white); color: var(--purple);
+  font-size: var(--fs-sm); font-weight: 700; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.calgames-more > summary::-webkit-details-marker { display: none; }
+.calgames-more > summary:hover { border-color: var(--purple); background: var(--lavender); }
+.calgames-more[open] > summary { background: var(--purple); border-color: var(--purple); color: var(--white); }
+.calgames-more-icon { transition: transform var(--dur) var(--ease-out); }
+.calgames-more[open] .calgames-more-icon { transform: rotate(180deg); }
+@media (pointer: coarse) { .calgames-more > summary { min-height: 44px; } }
+.calgames-more-body {
+  display: grid; gap: var(--space-5); margin-block-start: var(--space-3); padding: clamp(14px, 1.6vw, 26px);
+  background: var(--white); border: 1px solid var(--hairline); border-inline-start: 4px solid var(--gold); border-radius: var(--radius); box-shadow: var(--shadow-1);
+  font-size: var(--fs-sm); cursor: auto;
+}
+.js .calgames-more[open] > .calgames-more-body { animation: filter-in var(--dur-slow) var(--ease-out); }
+.calgames-more-main { display: grid; gap: var(--space-5) var(--space-7); align-items: start; }
+/* two tracks at most (a track is at least 40% of the panel), the same as the semifinal groups under them, so the
+   finalist alliance and the second semifinal group start on one line at every width (three tracks fitted at 1024px,
+   which left the third one empty and the two rows out of step). Intrinsic rows: a track is at least the text column
+   of a team line (the number, then the name and role: 28ch for an alliance, 29ch for a semifinal group, whose names
+   run longer), in ch so it follows the panel's type, and the groups stack in a panel narrower than two such tracks. */
+.calgames-alliances, .calgames-semi-groups { --tile-min: var(--tile-text); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--tile-min), 40%)), 1fr)); }
+.calgames-alliances { --tile-text: 28ch; gap: var(--space-4) var(--space-6); }
+.calgames-alliance { margin: 0; }
+.calgames-alliance-title + .calgames-semi-groups { margin-block-start: 0; }
+/* semifinal groups sit side by side under the two finals alliances */
+.calgames-alliance--semis { grid-column: 1 / -1; }
+.calgames-semi-groups { --tile-text: 29ch; gap: var(--space-3) var(--space-6); }
+.calgames-alliance-title { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--fs-base); font-style: normal; color: var(--purple); }
+.calgames-alliance-title > .icon { flex: none; color: var(--green); }
+.calgames-semi-name { margin: 0 0 4px; font-size: var(--fs-sm); font-weight: 700; color: var(--green); }
+.calgames-more-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); padding-block-start: var(--space-4); border-block-start: 1px solid var(--hairline); }
+/* one grid for the whole list: every label in the first track and every value in the second, so a long value wraps
+   inside its own column and all rows keep one layout (a row no longer drops its value under its label on its own) */
+dl.calgames-more-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-2); flex: 1 1 22rem; margin: 0; font-size: var(--fs-sm); }
+.calgames-more-facts > div { display: contents; }
+@media (max-width: 479.98px) {
+  dl.calgames-more-facts { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .calgames-more-facts dd + * , .calgames-more-facts > div + div > dt { margin-block-start: var(--space-2); }
+}
+.calgames-more-facts dt { font-weight: 700; color: var(--green); }
+.calgames-more-facts dd { margin: 0; }
+.calgames-more-links { justify-content: flex-end; margin: 0; }
+.calgames-more-links .btn .icon { margin-inline-start: 2px; }
+
+/* wide screens: the alliances in the left column and the team awards (two across) in the right one, so the panel uses
+   the whole width at 1920 and a role label stays beside its team */
+@media (min-width: 1100px) {
+  .calgames-more-body .calgames-more-main:has(> .calgames-awards-wrap) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+}
+
+/* wide screens: one grid per row, so the details panel spans the whole table under its year and every column lines up
+   (main.js keeps the table roles, so assistive technology still reads a table) */
+@media (min-width: 1024px) {
+  .calgames-table, .calgames-table > thead, .calgames-table > tbody { display: block; }
+  .calgames-table tr {
+    display: grid; align-items: start;
+    grid-template-columns: 6.25rem minmax(10.75rem, 0.95fr) minmax(10rem, 1.3fr) minmax(7.5rem, 1fr) 6rem minmax(8rem, 1fr) minmax(8rem, 1fr);
+  }
+  /* a date range stays on one line (the dates track is at least as wide as the longest range) */
+  .calgames-table td time { white-space: nowrap; }
+  /* the row, not its cells, carries the hover, target and canceled tints, so a short cell never leaves a gap */
+  .calgames-table tbody tr > th, .calgames-table tbody tr > td,
+  .calgames-table tbody tr:hover > th, .calgames-table tbody tr:hover > td,
+  .calgames-table tbody tr:target > th, .calgames-table tbody tr:target > td { background: none; box-shadow: none; }
+  .calgames-table tbody tr { transition: background-color var(--dur-fast) var(--ease-out); }
+  .calgames-table tbody tr:hover { background: var(--gold-tint); }
+  .calgames-table tbody tr.is-cancelled, .calgames-table tbody tr.is-cancelled:hover { background: var(--fog); }
+  .calgames-table tbody tr:target { background: var(--gold-tint); box-shadow: inset 4px 0 0 var(--gold); }
+  .calgames-table thead th { display: flex; align-items: center; min-height: 52px; padding-block: 8px; }
+  .calgames-table tbody tr > th, .calgames-table tbody tr > td { border-block-end: 0; }
+  .calgames-table tbody tr { border-block-end: 1px solid var(--hairline); }
+  .calgames-table tbody tr:last-child { border-block-end: 0; }
+  .calgames-table td.calgames-detail { grid-column: 1 / -1; padding-block: 0 14px; }
+  .calgames-table td.calgames-detail:empty { padding: 0; }
+  /* a canceled year is one cell beside its year: no row of empty columns */
+  .calgames-table td.calgames-cancel-cell { grid-column: 2 / -1; padding-block: 10px; }
+  /* a cell with nothing on record shows a quiet rule, never a word */
+  .calgames-table tbody td:not(.calgames-detail):empty::before { content: ""; display: inline-block; width: 14px; height: 2px; margin-block-start: 0.6em; background: var(--line-strong); vertical-align: middle; }
+}
+/* small desktops: slimmer cell padding and a narrower year column give the dates, venue, and game the room to stay on
+   one line; the team-number lists wrap instead, which reads fine */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .calgames-table tr { grid-template-columns: 5rem minmax(10.75rem, 1fr) minmax(10rem, 1.15fr) minmax(10.5rem, 1fr) 5.5rem minmax(7rem, 0.85fr) minmax(7rem, 0.85fr); }
+  .calgames-table tr > th, .calgames-table tr > td { padding-inline: var(--space-3); }
+}
+/* touch screens wide enough for the table (a tablet held sideways): the linked year and the sort buttons are 44px
+   targets here too (they measured 35 by 19px and 28px tall). The negative block margin keeps the year's row height. */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .calgames-table-year a { display: inline-flex; align-items: center; min-block-size: 44px; min-inline-size: 44px; margin-block: calc(-1 * var(--space-3)); }
+  .calgames-table thead .th-sort { min-height: 44px; }
+  /* every head cell is as tall as the row, so the two heads without a sort button keep the purple bar whole */
+  .calgames-table thead tr { align-items: stretch; }
+}
+
+/* tablets and phones: every year is a card. The year heads it, the facts sit in three columns (two on phones), and the
+   details panel runs across the bottom. These rules replace the site's one-fact-per-line stacked cards for this table,
+   which made 19 years far too long to scroll. */
+@media (max-width: 1023.98px) {
+  .calgames-table-wrap { border: 0; background: none; overflow: visible; }
+  .calgames-table, .calgames-table > tbody { display: block; }
+  .calgames-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .calgames-table:has(.th-sort) > thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: block; margin-block-end: var(--space-3); }
+  .calgames-table:has(.th-sort) > thead tr { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; border: 0; background: none; }
+  .calgames-table:has(.th-sort) > thead th { display: block; width: auto; padding: 0; border: 0; background: none; --ring: var(--purple); }
+  .calgames-table:has(.th-sort) > thead th:not([data-sort]) { display: none; }
+  .calgames-table .th-sort { min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--white); color: var(--purple); font-size: var(--fs-sm); font-weight: 700; text-transform: none; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+  /* the stacked column heads are sort buttons: a "Sort by" caption says so (they sit right under the filter chips),
+     and the column in use is filled like a pressed chip (its caret alone was the only cue) */
+  .calgames-table:has(.th-sort) > thead tr { align-items: center; }
+  .calgames-table:has(.th-sort) > thead tr[data-sort-label]::before { content: attr(data-sort-label); margin-inline-end: var(--space-1); font-size: var(--fs-sm); font-weight: 700; color: var(--purple); white-space: nowrap; }
+  .calgames-table .th-sort:hover { border-color: var(--purple); background: var(--lavender); }
+  .calgames-table thead th:is([aria-sort="ascending"], [aria-sort="descending"]) .th-sort { background: var(--purple); border-color: var(--purple); color: var(--white); }
+  /* the linked year is the way to the recap page: a 44px touch target, pulled back so the digits stay on the card's edge line */
+  .calgames-table-year a { display: inline-flex; align-items: center; min-block-size: 44px; min-inline-size: 44px; padding-inline: var(--space-2); margin-inline-start: calc(-1 * var(--space-2)); }
+  .calgames-table tbody tr > th:has(.calgames-table-year a) { padding-block: 0; }
+  .calgames-table tbody tr {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: auto; margin: 0 0 var(--space-3); background: var(--white);
+    border: 1px solid var(--hairline); border-block-start: 4px solid var(--purple); border-radius: var(--radius); overflow: hidden;
+  }
+  .calgames-table tbody tr.is-cancelled { border-block-start-color: var(--ember); background: var(--fog); }
+  .calgames-table tbody tr > th, .calgames-table tbody tr > td { display: block; width: auto; background: none; box-shadow: none; }
+  .calgames-table tbody tr > th { grid-column: 1 / -1; padding: 10px 14px; border-block-end: 1px solid var(--hairline); font-size: var(--fs-lg); }
+  .calgames-table tbody tr > th::before { display: none; }
+  .calgames-table tbody tr > td { padding: 8px 14px; border: 0; }
+  .calgames-table tbody tr > td::before { content: attr(data-label); content: attr(data-label) / ""; position: static; float: none; width: auto; display: block; margin: 0 0 2px; font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; color: var(--green); }
+  .calgames-table tbody tr > td:empty { display: none; }
+  .calgames-table td.calgames-detail { grid-column: 1 / -1; padding-block: 4px 14px; }
+  .calgames-table td.calgames-detail::before { display: none; }
+  .calgames-table td.calgames-detail:empty { display: none; }
+  .calgames-table tr.is-cancelled > td { grid-column: 1 / -1; }
+}
+@media (max-width: 359.98px) { .calgames-table thead .th-sort { padding-inline: var(--space-3); } }
+@media (max-width: 639.98px) {
+  .calgames-table tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calgames-table tbody tr > td { padding-inline: 12px; }
+  .calgames-more-body { padding: var(--space-3); }
+  .calgames-more-links { justify-content: flex-start; }
+}
+
+/* ---------------------------------------------------------------- archive: most wins and outside links */
+.calgames-archive-closing { display: grid; gap: var(--grid-gap); max-width: 1180px; margin-inline: auto; }
+@media (min-width: 960px) { .calgames-archive-closing.has-both { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; } }
+.calgames-leaders { gap: 0; }
+.calgames-leaders-head { display: flex; align-items: center; gap: var(--space-4); margin-block-end: var(--space-5); }
+.calgames-leaders-head > .icon-tile { margin: 0; }
+.calgames-leaders-head .caption { margin: 0; }
+.calgames-leaders-title { margin: 0 0 2px; font-size: var(--fs-h3); }
+ol.calgames-leader-list { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.calgames-leader { display: grid; grid-template-columns: minmax(9rem, 1.15fr) minmax(0, 2fr) auto; align-items: center; gap: 2px var(--space-4); margin: 0; }
+/* one set of tracks for the whole list: the name track is as wide as the longest name (24rem at most) and the bar takes
+   what is left, so a name never wraps while the card has room (the type grows on large monitors; a fixed share of the
+   row did not) and every bar starts on the same line */
+@supports (grid-template-columns: subgrid) {
+  @media (min-width: 480px) {
+    ol.calgames-leader-list { grid-template-columns: fit-content(24rem) minmax(4rem, 1fr) auto; column-gap: var(--space-4); }
+    .calgames-leader { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  }
+}
+.calgames-leader-team { min-width: 0; }
+.calgames-leader-team .calgames-team-num { min-width: 0; margin-inline-end: 4px; }
+.calgames-leader-bar { display: block; height: 12px; border-radius: var(--radius-pill); background: var(--lavender); overflow: hidden; }
+.calgames-leader-bar > span { display: block; width: calc(var(--share, 0) * 100%); height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--green)); transform-origin: 0 50%; transition: transform 0.9s var(--ease-out); }
+/* the bars grow, one after another, when the card scrolls into view: main.js holds the card at
+   data-reveal-state="pending" until then (they used to grow at page load, far above where anyone could see them).
+   Without the script, or with reduced motion, the card is never held and the bars are simply full. */
+.calgames-leader:nth-child(2) .calgames-leader-bar > span { transition-delay: 90ms; }
+.calgames-leader:nth-child(3) .calgames-leader-bar > span { transition-delay: 180ms; }
+.calgames-leader:nth-child(n + 4) .calgames-leader-bar > span { transition-delay: 270ms; }
+.js .calgames-leaders[data-reveal-state="pending"] .calgames-leader-bar > span { transform: scaleX(0); }
+.calgames-leader-wins { font-size: var(--fs-h4); font-weight: 800; color: var(--purple); text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calgames-leader-wins small { font-size: var(--fs-sm); font-weight: 600; color: var(--slate); }
+.calgames-leader-years { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--slate); }
+@media (max-width: 479.98px) {
+  .calgames-leader { grid-template-columns: minmax(0, 1fr) auto; }
+  .calgames-leader-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+.calgames-archive-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grid-gap); }
+/* a fluid tile row: a link card promises its note on one line (24ch beside the icon tile and the card padding), so the
+   two cards sit side by side where the row has the room and one above the other in the column beside the leaders */
+.calgames-link-cards { --tile-text: 24ch; --tile-chrome: calc(2 * clamp(14px, 1.1vw, 20px) + clamp(56px, 4.6vw, 88px) + var(--space-4) + 2px); }
+.calgames-link-card { flex-direction: row; align-items: center; gap: var(--space-4); }
+.calgames-link-card > .icon-tile { margin: 0; }
+.calgames-link-card .card-title { font-size: var(--fs-h4); margin-block-end: 0.15em; }
+.calgames-link-card .card-title .card-link { padding: 0; color: var(--purple); min-height: 44px; display: inline-flex; align-items: center; }
+.calgames-link-card p { margin: 0; color: var(--slate); }
+.calgames-link-card .card-title .card-link .icon { flex: none; margin-inline-start: var(--space-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .calgames-step, .calgames-step-head, .calgames-doc, .calgames-season > a, .calgames-more-icon, .calgames-awards--grid .calgames-award,
+  .calgames-watch-item, .calgames-leader-bar > span { transition: none; }
+  .calgames-doc.is-posted:hover, .calgames-step:hover .calgames-step-head, .calgames-season > a:hover, .calgames-season > a:focus-visible,
+  .calgames-awards--grid .calgames-award:hover, .calgames-watch-item:hover, .calgames-watch-item:hover > .icon-tile, .calgames-note:hover > .icon-tile { transform: none; }
+  .js .calgames-leaders[data-reveal-state="pending"] .calgames-leader-bar > span { transform: none; }
+  .js .calgames-more[open] > .calgames-more-body { animation: none; }
+}

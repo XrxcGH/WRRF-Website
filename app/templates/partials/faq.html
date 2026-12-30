@@ -1,0 +1,39 @@
+{#- Shared FAQ band: one accordion of the questions tagged for a page. Content: Staff > Website content > Global > "Questions and answers".
+    Import with context, then call it where the band belongs (usually the last band before the closing call to action):
+      {% from "partials/faq.html" import faq_band with context %}
+      {{ faq_band('volunteer') }}            {# or 'calgames', 'conference', 'general' #}
+    It prints nothing while the `faq_show` toggle is off (visitors) and nothing when no question carries the tag.
+    Signed-in staff see it as a preview while the toggle is off, under the shared preview_note() (partials/ui.html),
+    which links to the switch.
+    Options: band='fog' (any band color name: white, fog, lavender, gold-tint, green-tint), title='' and lead=''
+    override the shared heading and line for this page. The first call on a page uses id="faq", so /page#faq works. -#}
+{%- from "partials/ui.html" import preview_note with context -%}
+{%- macro faq_band(tag, band='fog', title='', lead='') -%}
+{%- set items = faq_items(tag) -%}
+{%- if items -%}
+<link rel="stylesheet" href="{{ asset('css/pages/faq.css') }}">
+<section class="band band--{{ band }} faq-band" id="faq" aria-labelledby="faq-title">
+  <div class="container container--narrow">
+    <header class="section-head section-head--center faq-head">
+      {%- if blocks.faq_eyebrow %}<p class="eyebrow">{{ blocks.faq_eyebrow }}</p>{% endif %}
+      <h2 id="faq-title">{{ title or blocks.faq_title }}</h2>
+      {%- if lead or blocks.faq_lead %}<p class="lead">{{ lead or blocks.faq_lead }}</p>{% endif %}
+    </header>
+    {%- if not feature_on('faq_show') %}
+    {{ preview_note('faq_show', text='Preview, not published. Visitors cannot see these questions until "Publish the Quick Answers bands" is on.', cls='staff-hint--center faq-preview') }}
+    {%- endif %}
+    <div class="accordion-group faq-list" data-accordion-group>
+      {%- for f in items %}
+      <details class="accordion" id="faq-{{ tag }}-{{ loop.index }}">
+        <summary>{{ f.question }}</summary>
+        <div class="accordion-body">{{ f.answer|rich }}</div>
+      </details>
+      {%- endfor %}
+    </div>
+    {%- if blocks.faq_more_label and blocks.faq_more_url|url_ok %}
+    <p class="faq-more">{% if blocks.faq_more_text %}<span class="faq-more-text">{{ blocks.faq_more_text }}</span> {% endif %}<a class="btn btn--outline-purple btn--sm" href="{{ blocks.faq_more_url|url_ok }}">{{ blocks.faq_more_label }}</a></p>
+    {%- endif %}
+  </div>
+</section>
+{%- endif -%}
+{%- endmacro -%}

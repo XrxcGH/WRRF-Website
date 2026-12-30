@@ -1,0 +1,104 @@
+{% extends "layout.html" %}
+{#- Printable volunteer flyer (/volunteer/flyer), hidden until `flyer_open` is on (app/routes/collateral.py).
+    Context: sheet {headline, subline, stats, tabs [(name, roles)], steps, code {svg, display} or None}, layout
+    ('full' or 'half': two half-page flyers with a cut line). Every word comes from Volunteer blocks (app/content/
+    volunteer.py) or the few paper-only blocks in app/content/collateral.py. Styles: css/pages/collateral.css. -#}
+{% from "partials/ui.html" import icon, icon_tile with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/collateral.css') }}">{% endblock %}
+
+{% macro sheet_head(main) -%}
+<header class="sheet-head">
+  <img class="sheet-logo" src="{{ asset('img/WRRF-Logo-Horizontal-Color.svg') }}" alt="{{ blocks.layout_logo_alt }}" width="200" height="101">
+  {%- if blocks.volunteer_hero_eyebrow %}<p class="sheet-eyebrow">{{ blocks.volunteer_hero_eyebrow }}</p>{% endif %}
+  {%- if main %}<h1 class="sheet-title">{{ sheet.headline }}</h1>{% else %}<p class="sheet-title">{{ sheet.headline }}</p>{% endif %}
+  {%- if sheet.subline %}<p class="sheet-lead">{{ sheet.subline }}</p>{% endif %}
+</header>
+{%- endmacro %}
+
+{% macro sheet_foot() -%}
+<footer class="sheet-foot">
+  {%- if sheet.code %}
+  <div class="sheet-qr">{{ sheet.code.svg }}</div>
+  <div class="sheet-scan">
+    <p class="sheet-scan-text">{{ icon('arrow-right', 18, 'icon--flip') }} {{ blocks.flyer_scan_text }}</p>
+    <p class="sheet-url">{{ sheet.code.display }}</p>
+  </div>
+  {%- endif %}
+  <p class="sheet-org">{{ site.name }}</p>
+</footer>
+{%- endmacro %}
+
+{#- Step titles only: the step texts are written for the web page ("the form below") -#}
+{% macro steps_list(compact) -%}
+{%- if blocks.flyer_show_steps == 'on' and sheet.steps %}
+<section class="sheet-section sheet-steps{% if compact %} sheet-steps--compact{% endif %}">
+  <h2 class="sheet-h2">{{ blocks.volunteer_steps_title }}</h2>
+  <ol class="grid grid--even">
+    {%- for s in sheet.steps %}
+    <li><span class="sheet-step-num" aria-hidden="true">{{ loop.index }}</span><div><strong>{{ s.title }}</strong>{% if s.text and not compact %}<p>{{ s.text }}</p>{% endif %}</div></li>
+    {%- endfor %}
+  </ol>
+</section>
+{%- endif %}
+{%- endmacro %}
+
+{% block content %}
+{% include "partials/preview-notice.html" %}
+<section class="band band--fog sheet-band">
+  <div class="container">
+    <div class="sheet-tools">
+      <div class="sheet-tools-row">
+        <p class="sheet-tools-help">{{ icon('info', 18) }} <span>{{ blocks.collateral_print_help }}</span></p>
+        <nav class="sheet-layouts" aria-label="{{ blocks.collateral_layout_label }}">
+          <span class="label">{{ blocks.collateral_layout_label }}</span>
+          <a class="chip-filter" href="{{ url_for('collateral.volunteer_flyer') }}"{% if layout == 'full' %} aria-current="page"{% endif %}>{{ blocks.collateral_full_label }}</a>
+          <a class="chip-filter" href="{{ url_for('collateral.volunteer_flyer', layout='half') }}"{% if layout == 'half' %} aria-current="page"{% endif %}>{{ blocks.collateral_half_label }}</a>
+        </nav>
+      </div>
+    </div>
+
+    {%- if layout == 'half' %}
+    <div class="sheet-page sheet-page--half">
+      {%- for copy in (1, 2) %}
+      <article class="sheet sheet--half"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+        {{ sheet_head(copy == 1) }}
+        {{ steps_list(true) }}
+        {{ sheet_foot() }}
+      </article>
+      {%- if copy == 1 %}<div class="sheet-cut" role="separator" aria-label="{{ blocks.collateral_cut_label }}"></div>{% endif %}
+      {%- endfor %}
+    </div>
+    {%- else %}
+    <article class="sheet sheet--full">
+      {{ sheet_head(true) }}
+      {%- if blocks.flyer_show_stats == 'on' and sheet.stats %}
+      <ul class="sheet-stats grid">
+        {%- for s in sheet.stats %}
+        <li><span class="sheet-stat-number">{{ s.number }}</span><span class="sheet-stat-label">{{ s.label }}</span></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+      {%- if blocks.flyer_show_roles == 'on' and sheet.tabs %}
+      <section class="sheet-section sheet-roles">
+        <h2 class="sheet-h2">{{ blocks.volunteer_roles_title }}</h2>
+        <div class="sheet-role-cols grid">
+          {%- for name, roles in sheet.tabs %}
+          <div class="sheet-role-col">
+            <h3 class="sheet-h3">{{ name }}</h3>
+            <ul>
+              {%- for r in roles %}
+              <li>{{ icon_tile(r.icon or 'team', 'outline', 'sm') }}<span>{{ r.title }}{% if r.ages %} <span class="sheet-age"><span class="visually-hidden">{{ blocks.volunteer_role_age_label }} </span>{{ r.ages }}</span>{% endif %}</span></li>
+              {%- endfor %}
+            </ul>
+          </div>
+          {%- endfor %}
+        </div>
+      </section>
+      {%- endif %}
+      {{ steps_list(true) }}
+      {{ sheet_foot() }}
+    </article>
+    {%- endif %}
+  </div>
+</section>
+{% endblock %}

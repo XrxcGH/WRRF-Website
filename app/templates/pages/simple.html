@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% from "partials/ui.html" import icon %}
+{#- Plain page: a heading, an optional message and two actions. Used as the last fallback for error pages and
+    available to any route that has only a message to show (context: heading, message, error_code).
+    Button text: blocks simple_home_button and simple_search_button (group Search and errors). -#}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/resources.css') }}">{% endblock %}
+{% block content %}
+<section class="page-head page-head--night simple-head">
+  <div class="container container--narrow simple-head-inner">
+    {% if error_code %}<p class="simple-code big-number text-accent" aria-hidden="true">{{ error_code }}</p>{% endif %}
+    <h1>{{ heading or page_title }}</h1>
+    {% if message %}<p class="page-head-summary">{{ message }}</p>{% endif %}
+    <div class="btn-row simple-actions">
+      <a class="btn btn--gold btn--arrow" href="{{ url_for('home.index') }}">{{ blocks.simple_home_button }}</a>
+      <a class="btn btn--outline" href="/search">{{ icon('search', 18) }} {{ blocks.simple_search_button }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

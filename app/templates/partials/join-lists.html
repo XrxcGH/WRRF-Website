@@ -1,0 +1,77 @@
+{#- Mailing-list join component (lists-collateral). Data: the `maillists` list block (Staff > Website content, Global),
+    read through the Jinja global maillists(where), which returns only usable rows for that place, each with its
+    button target: the group's page on Google Groups, a group+subscribe email, or /lists/join in automated mode.
+
+    Import:  {% from "partials/join-lists.html" import join_lists, join_button with context %}
+      join_lists('home', 'band')       one list: a large button in a centred button row; several: one card each.
+                                       {% call %} body = extra buttons for the same row (the Contact button on Home).
+      join_lists('volunteer', 'compact')  one small card per list (titles and buttons only), for an aside.
+      join_lists(none, 'cards')        one card per list with its description and audience (sign-up page).
+      join_button('footer', 'btn btn--gold btn--sm')   the first list's button only, or nothing.
+    Include: {% with join_where='home' %}{% include "partials/join-lists.html" %}{% endwith %} renders the cards.
+    Nothing renders while no list is configured, so an unconfigured group never leaves an empty box.
+    Every button prints l.button, which is the ONE join label of the site for every row (block layout_footer_join,
+    "Join the mailing list"; app/routes/lists.py join_label). A list's own name is the card title only. -#}
+{% from "partials/ui.html" import icon, icon_tile %}
+
+{#- A button that leaves this website (the group's page on Google Groups) ends in the external icon and tells screen
+    readers where it goes; a button that stays on the site (the sign-up page, automated mode) keeps the mail icon. -#}
+{% macro join_link(l, cls) -%}
+<a class="{{ cls }}" href="{{ l.href }}"{% if l.external %} rel="noopener"{% endif %} data-join-mode="{{ l.mode }}">
+  {%- if l.external %}{{ l.button }}{% if blocks.maillists_external_note %}<span class="visually-hidden"> ({{ blocks.maillists_external_note }})</span>{% endif %}{{ icon('external', 16) }}
+  {%- else %}{{ icon('mail') }} {{ l.button }}{% endif -%}
+</a>
+{%- endmacro %}
+
+{% macro join_card(l, compact=false) -%}
+<article class="card card--accent-gold join-card{% if compact %} card--compact join-card--compact{% endif %}">
+  <div class="join-card-head">
+    {{ icon_tile('megaphone', 'gold-tint', 'sm' if compact else '') }}
+    <h3 class="card-title">{{ l.label }}</h3>
+  </div>
+  {%- if l.description and not compact %}
+  <p>{{ l.description }}</p>
+  {%- endif %}
+  {%- if l.audience and not compact %}
+  <p class="card-meta join-card-audience">{{ icon('users', 16) }}<span class="visually-hidden">{{ blocks.maillists_audience_label }} </span>{{ l.audience }}</p>
+  {%- endif %}
+  <div class="card-actions">{{ join_link(l, 'btn btn--purple btn--sm') }}</div>
+</article>
+{%- endmacro %}
+
+{% macro join_lists(where=none, variant='cards', row_class='') -%}
+{%- set rows = maillists(where) -%}
+{%- set extra = (caller() if caller is defined else '')|trim -%}
+{%- if variant == 'band' %}
+  {%- if rows|length > 1 %}
+  <div class="grid grid--max-3 join-lists join-lists--grid">
+    {%- for l in rows %}{{ join_card(l) }}{% endfor %}
+  </div>
+  {%- endif %}
+  {%- if rows|length == 1 or extra %}
+  <div class="btn-row {{ row_class }}">
+    {%- if rows|length == 1 %}{{ join_link(rows[0], 'btn btn--purple btn--lg') }}{% endif %}
+    {{ extra }}
+  </div>
+  {%- endif %}
+  {%- if rows %}<p class="caption join-lists-note">{{ maillists_note(rows) }}</p>{% endif %}
+{%- elif rows %}
+<div class="join-lists join-lists--{{ variant }}">
+  {%- if variant == 'compact' %}
+  {%- for l in rows %}{{ join_card(l, true) }}{% endfor %}
+  {%- else %}
+  <div class="grid grid--center">
+    {%- for l in rows %}{{ join_card(l) }}{% endfor %}
+  </div>
+  {%- endif %}
+  <p class="caption join-lists-note">{{ maillists_note(rows) }}</p>
+</div>
+{%- endif %}
+{%- endmacro %}
+
+{% macro join_button(where='footer', cls='btn btn--gold btn--sm') -%}
+{%- set rows = maillists(where) -%}
+{%- if rows %}{{ join_link(rows[0], cls) }}{% endif %}
+{%- endmacro %}
+
+{%- if join_where is defined %}{{ join_lists(join_where, join_variant if join_variant is defined else 'cards') }}{% endif %}

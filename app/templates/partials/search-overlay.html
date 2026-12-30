@@ -1,0 +1,45 @@
+{#- Search overlay: a <dialog> opened by any [data-search-open] control or the "/" key. Without JavaScript
+    those controls are plain links to /search. Suggestions come from GET /search/suggest?q= (main.js).
+    Every string is a staff-editable block; main.js reads its messages from the data attributes. -#}
+{% from "partials/ui.html" import icon %}
+<dialog class="search-overlay" id="search-overlay" aria-labelledby="search-overlay-title" data-search-overlay
+        data-suggest-url="/search/suggest" data-search-url="/search"
+        data-text-hint="{{ blocks.layout_search_hint }}"
+        data-text-loading="{{ blocks.layout_search_loading }}"
+        data-text-empty="{{ blocks.layout_search_empty }}"
+        data-text-count="{{ blocks.layout_search_count }}"
+        data-text-updating="{{ blocks.layout_search_updating }}"
+        data-text-error="{{ blocks.layout_search_error }}"
+        data-text-all="{{ blocks.layout_search_all }}"
+        data-group-page="{{ blocks.layout_search_group_page }}"
+        data-group-event="{{ blocks.layout_search_group_event }}"
+        data-group-person="{{ blocks.layout_search_group_person }}"
+        data-group-document="{{ blocks.layout_search_group_document }}"
+        data-group-other="{{ blocks.layout_search_group_other }}">
+  <div class="search-shell">
+    <div class="search-head">
+      <h2 id="search-overlay-title">{{ blocks.layout_search_title }}</h2>
+      <button class="search-close" type="button" data-search-close aria-label="{{ blocks.layout_search_close }}">{{ icon('close', 22) }}</button>
+    </div>
+    <div class="search-panel">
+      <form class="search-form" role="search" action="/search" method="get">
+        {{ icon('search', 24) }}
+        <label class="visually-hidden" for="search-overlay-input">{{ blocks.layout_search_label }}</label>
+        <input class="search-input" id="search-overlay-input" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"
+               placeholder="{{ blocks.layout_search_placeholder }}"{% if blocks.layout_search_placeholder_short %} data-placeholder-short="{{ blocks.layout_search_placeholder_short }}"{% endif %} enterkeyhint="search"
+               role="combobox" aria-expanded="false" aria-controls="search-overlay-results" aria-autocomplete="list" data-search-input>
+        <button class="btn btn--purple btn--sm search-submit" type="submit">{{ icon('search', 20) }}<span>{{ blocks.layout_search_submit }}</span></button>
+      </form>
+      <p class="search-status" data-search-status role="status" aria-live="polite">{{ blocks.layout_search_hint }}</p>
+      <div class="search-results" id="search-overlay-results" role="listbox" tabindex="-1" aria-labelledby="search-overlay-title" data-search-results></div>
+      <div class="search-foot">
+        <a class="link-arrow" href="/search" data-search-all hidden></a>
+        <p class="search-keys" aria-hidden="true">
+          <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> {{ blocks.layout_search_keys_move }}</span>
+          <span><kbd>Enter</kbd> {{ blocks.layout_search_keys_open }}</span>
+          <span><kbd>Esc</kbd> {{ blocks.layout_search_keys_close }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,204 @@
+/* Volunteer page. Only what the design system cannot do; every class is prefixed vol-. Tokens only. */
+
+/* ---------------------------------------------------------------- page head */
+.vol-head .page-head-inner { align-items: center; }
+.vol-head-aside { display: flex; align-items: center; justify-content: flex-end; }
+.vol-head-aside .media-frame { width: 100%; max-width: var(--page-head-art-max, 520px); }
+@media (max-width: 899.98px) {
+  .vol-head-aside { justify-content: center; }
+  .vol-head-aside .media-frame { max-width: 360px; }
+}
+/* The artwork drifts a few pixels, slowly (the idle float of styles.css, .media--float). Here the artwork sits in a */
+/* plate, so the plate carries the drift and the picture keeps its own hover zoom. Transform only; off for readers who */
+/* ask for less motion. */
+@media (prefers-reduced-motion: no-preference) { .vol-head-aside .media-frame { animation: media-float 9s var(--ease-in-out) infinite alternate; } }
+
+/* ---------------------------------------------------------------- numbers */
+.vol-stats .stat { align-items: center; justify-content: flex-start; text-align: center; border-left-width: 1px; border-top: 5px solid var(--gold); }
+.vol-stats .stat-number { white-space: nowrap; }
+/* Compact tiles centred in the row on the fluid tile engine (.grid in the template). A tile is never narrower than its */
+/* figure, which stays on one line ("60 to 80" is about four numerals of --fs-stat wide), and never wider than 36ch, so */
+/* two tiles do not stretch to half the page each. Both bounds follow the font; the labels fill their tile and wrap at its edge. */
+.grid.vol-stats { --tile-min: calc(4.2 * var(--fs-stat) + 2 * var(--pad-card)); --tile-max: 36ch; }
+/* Tiles stretch to one height and every number sits at the top of its tile, so the figures share a baseline whatever the label length. */
+@media (max-width: 479.98px) { .vol-stats .stat-number { font-size: clamp(1.75rem, 9vw, 2.25rem); } }
+
+/* ---------------------------------------------------------------- roles in tabs */
+.vol-tab-list { justify-content: center; }
+/* phones: three equal tabs in one row, the count under the name, so the tab bar never wraps onto a second line */
+@media (max-width: 599.98px) {
+  .vol-tab-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; overflow: visible; padding-inline: 0; }
+  .vol-tab-list .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-inline: 4px; font-size: var(--fs-sm); text-align: center; }
+  .vol-tab-list .vol-tab-count { margin-inline-start: 0; }
+}
+.vol-tab-count { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; margin-inline-start: 6px; padding-inline: 6px; border-radius: var(--radius-pill); background: var(--lavender); color: var(--purple); font-size: var(--fs-xs); font-weight: 700; }
+.tab[aria-selected="true"] .vol-tab-count { background: var(--gold); color: var(--ink); }
+/* the roles lead is one sentence pair: let it use the row, balanced only when it truly needs two lines */
+.vol-roles .section-head .lead { max-width: 100ch; }
+.vol-panel-title { margin: 0 0 var(--space-2); }
+.js .vol-panel-title { display: none; }
+.vol-panel-note { margin: 0 0 var(--space-5); text-align: center; font-style: italic; color: var(--slate); }
+.vol-role { gap: var(--space-3); }
+/* Role cards sit on the fluid tile engine and keep one width in every tab. The tab panel decides the columns, no */
+/* breakpoint does: as many cards as fit with a 32ch text column each, four at most. 32ch holds a one-sentence */
+/* description ("Interview teams and choose awards.") and the longest title beside its icon ("Load-In and Load-Out") */
+/* on one line. A short last row is centered (grid--center in the template), and a lone last card keeps the column */
+/* width and is centered (styles.css turns the lone-tile steps off in centered rows). */
+.vol-panel > .grid { --tile-text: 32ch; --tile-max-cols: 4; }
+/* A tab of exactly three cards never gets more columns than cards: in a centered row the tiles do not grow, so on a */
+/* very wide panel three cards at four columns would shrink and sit inset, out of line with the Workshop Series card */
+/* above them (FB-02). The ceiling follows the number of cards staff list in the tab, so a tab of four or more */
+/* (CalGames: 4 x 2 on a wide screen, 3 + 3 + 2 at 1280) keeps the ceiling of four. A tab of one or two cards keeps */
+/* it too: they stay at the card width, centered, rather than becoming two very wide cards that hold one line each. */
+.vol-panel > .grid:has(> :last-child:nth-child(3)) { --tile-max-cols: 3; }
+.vol-role-head { display: flex; align-items: center; gap: var(--space-3); }
+.vol-role .icon-tile { margin: 0; }
+.vol-role .card-title { margin: 0; }
+.vol-role p { margin: 0; }
+.vol-role-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: auto !important; padding-top: var(--space-2); }
+.vol-chip { gap: 5px; }
+.vol-chip .icon { flex: none; }
+/* phones: icon beside the text instead of above it, so a role is a short row, not a 180px card */
+@media (max-width: 639.98px) {
+  .vol-role { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-1) var(--space-3); padding: var(--space-3); }
+  .vol-role-head { display: contents; }
+  .vol-role .icon-tile { grid-row: 1 / span 3; align-self: center; }
+  .vol-role .card-title { grid-column: 2; }
+  .vol-role > p { grid-column: 2; }
+  .vol-role-chips { grid-column: 2; margin-top: var(--space-1) !important; padding-top: 0; }
+}
+
+/* ---------------------------------------------------------------- CalGames load-in and load-out days (CalGames tab) */
+/* One card under the role cards, as wide as the grid above it. The card is a size container: while it cannot give */
+/* every shift a 34ch text column, the days are the design system's vertical timeline (each line runs the width of the */
+/* card); once it can, the same timeline lies on its side (rail on top, one column per shift). The card's own width */
+/* decides, in ch, so a narrow window, zoom, or a large font keeps the list instead of squeezing three thin columns. */
+/* Two or three shifts need 71ch or 107ch (34ch each plus the gaps); four need 144ch; more than four stay a list. */
+.vol-load { --vol-rail: 34px; gap: var(--space-4); margin-top: var(--space-5); container: vol-load / inline-size; }
+.vol-load-head { display: flex; align-items: center; gap: var(--space-3); }
+.vol-load-head .icon-tile, .vol-load-head .card-title { margin: 0; }
+.vol-load-days { --tile-text: 34ch; --tile-min: 34ch; --tile-max-cols: 4; }
+.vol-load-days .timeline-item > p:not(.timeline-time) { margin: 0; }
+@container vol-load (min-width: 71ch) {
+  .timeline.vol-load-days:not(:has(> :nth-child(3))) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-5); padding-left: 0; padding-top: var(--vol-rail); }
+  .timeline.vol-load-days:not(:has(> :nth-child(3)))::before { display: none; }
+  .vol-load-days:not(:has(> :nth-child(3))) > .timeline-item::before { left: 0; top: calc(-1 * var(--vol-rail)); }
+  .vol-load-days:not(:has(> :nth-child(3))) > .timeline-item:not(:last-child)::after { content: ""; position: absolute; left: 21px; right: calc(-1 * var(--space-5)); top: calc(9px - var(--vol-rail)); height: 3px; background: var(--hairline); }
+}
+@container vol-load (min-width: 107ch) {
+  .timeline.vol-load-days:has(> :nth-child(3)):not(:has(> :nth-child(4))) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-5); padding-left: 0; padding-top: var(--vol-rail); }
+  /* the rail runs from node to node and stops at the last one, instead of trailing off to the card edge */
+  .timeline.vol-load-days:has(> :nth-child(3)):not(:has(> :nth-child(4)))::before { display: none; }
+  .vol-load-days:has(> :nth-child(3)):not(:has(> :nth-child(4))) > .timeline-item::before { left: 0; top: calc(-1 * var(--vol-rail)); }
+  .vol-load-days:has(> :nth-child(3)):not(:has(> :nth-child(4))) > .timeline-item:not(:last-child)::after { content: ""; position: absolute; left: 21px; right: calc(-1 * var(--space-5)); top: calc(9px - var(--vol-rail)); height: 3px; background: var(--hairline); }
+}
+@container vol-load (min-width: 144ch) {
+  .timeline.vol-load-days:has(> :nth-child(4)):not(:has(> :nth-child(5))) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-5); padding-left: 0; padding-top: var(--vol-rail); }
+  .timeline.vol-load-days:has(> :nth-child(4)):not(:has(> :nth-child(5)))::before { display: none; }
+  .vol-load-days:has(> :nth-child(4)):not(:has(> :nth-child(5))) > .timeline-item::before { left: 0; top: calc(-1 * var(--vol-rail)); }
+  .vol-load-days:has(> :nth-child(4)):not(:has(> :nth-child(5))) > .timeline-item:not(:last-child)::after { content: ""; position: absolute; left: 21px; right: calc(-1 * var(--space-5)); top: calc(9px - var(--vol-rail)); height: 3px; background: var(--hairline); }
+}
+
+/* ---------------------------------------------------------------- how to join */
+/* The steps are a row on the fluid tile engine (.grid in the template): as many across as fit with a 24ch text column */
+/* each ("We send a one-page role card." on one line), four at most, in equal rows (four sit 4, 2 + 2, or one per row, */
+/* never 3 + 1). The band decides, no breakpoint does. The column gap is wider than the site gap: it holds the */
+/* connector dashes. --tile-chrome is the side padding of a step. */
+.vol-steps { --tile-text: 24ch; --tile-chrome: calc(2 * clamp(16px, 1.8vw, 32px)); --tile-max-cols: 4; --grid-gap: clamp(24px, 2.4vw, 48px); row-gap: var(--space-5); overflow-x: clip; }
+/* the clip's space-2 margin, as on Safety (ol.trust-steps): named "ol.vol-steps" because the list reset (ol[class] */
+/* { padding: 0; margin: 0 } in styles.css) outranks a single class, which left the clip at the steps' own edges, so */
+/* a focus ring, a shadow, or a lift on the first step of a row would be cut. The padding keeps the tile width. */
+ol.vol-steps { margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); }
+.vol-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: clamp(22px, 2.4vw, 40px) clamp(16px, 1.8vw, 32px) clamp(18px, 2vw, 32px); border: 1px solid var(--line-dark); border-radius: var(--radius-lg); background: rgb(var(--night-rgb) / 0.55); text-align: center; }
+.vol-step > * { margin: 0; }
+.vol-step-visual { position: relative; display: inline-grid; }
+.vol-step-num { position: absolute; inset-block-start: -10px; inset-inline-end: -14px; display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: var(--white); color: var(--purple); font-size: var(--fs-base); font-weight: 800; box-shadow: 0 0 0 4px var(--purple); }
+.vol-step-title { font-size: var(--fs-h3); font-style: normal; font-weight: 800; color: var(--white); }
+.vol-step p:not(.vol-step-title) { color: rgb(var(--white-rgb) / 0.94); hyphens: manual; }
+/* a step answers the pointer the way the role cards above it do: its icon tips and lifts (transform only) */
+@media (prefers-reduced-motion: no-preference) { .vol-step:hover .icon-tile { transform: translateY(-2px) rotate(-4deg) scale(1.06); } }
+/* Connector dashes: every step but the first draws its dash into the gap BEFORE it, and the row clips what leaves it */
+/* (overflow-x: clip above). The first step of each row therefore has no dash at the band edge, whatever the number of */
+/* columns: one to two and three to four on a two-by-two row, every neighbour on a row of four, none on a phone. The */
+/* dash stops space-2 short of its step, exactly where the clip now sits, so the first step of a row still shows none. */
+.vol-step:not(:first-child)::before { content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: calc(100% + var(--space-2)); width: calc(var(--grid-gap) - var(--space-2)); height: 3px; background: repeating-linear-gradient(90deg, var(--gold) 0 8px, transparent 8px 16px); translate: 0 -50%; }
+
+/* ---------------------------------------------------------------- sign-up */
+.vol-signup .split { align-items: start; }
+/* The aside's cards share a row whenever the aside itself can give each a 36ch column (under the form on a tablet, */
+/* where it is as wide as the page), and stack when it cannot (the narrow column beside the form, a phone). The */
+/* aside's own width decides, not the viewport. The team-shifts callout, and a question card with no mailing-list */
+/* card after it, keep the whole row. */
+.vol-aside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 36ch), 1fr)); gap: var(--space-5); align-content: start; align-items: start; }
+.vol-aside > * { margin: 0; }
+.vol-aside > .vol-teams, .vol-aside > .vol-email:last-child { grid-column: 1 / -1; }
+/* the team-shifts callout: title, text and link sit on one even rhythm inside the callout padding */
+.vol-teams { display: grid; gap: var(--space-2); align-content: start; }
+.vol-teams > * { margin: 0; }
+.vol-teams > p:last-child:not(:nth-child(2)) { margin-top: var(--space-1); }
+/* "Have a question?" is the same compact card as the mailing-list card under it (.join-card--compact in collateral.css): */
+/* one padding, one gap and one icon tile size, so the icons and titles of the two cards share their left edges */
+.vol-email { gap: var(--space-3); padding: var(--space-4); }
+.vol-email > * { margin: 0; }
+.vol-email-head { display: flex; align-items: center; gap: var(--space-3); }
+.vol-email-head .card-title { margin: 0; }
+.vol-email-head .icon-tile { margin: 0; }
+.vol-email .btn-row { margin-top: auto; }
+.vol-email .btn .icon { margin-inline-end: 2px; }
+/* desktop (the aside is shorter than the form beside it): its cards follow the scroll down the form, so the column */
+/* is never an empty strip beside the lower half of the form. The offset is the one every sticky side panel uses. */
+@media (min-width: 900px) { .vol-aside { position: sticky; top: calc(var(--chrome-vis) + var(--space-5)); } }
+
+/* ---------------------------------------------------------------- Workshop Series sign-up card (Conference tab) */
+/* One card as wide as the role cards under it (VB-05: a 92ch cap left it 14px short of the row on each side near */
+/* 1000px, which read as a misalignment). Icon, title, and button share a row while the card has room for the title */
+/* beside them; when it has not, the button wraps under them by itself. */
+.vol-series { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin: 0 0 var(--space-5); }
+.vol-series .icon-tile { flex: none; margin: 0; }
+.vol-series-body { flex: 1 1 20ch; min-width: 0; }
+.vol-series-body > * { margin: 0; }
+.vol-series-body .card-title { margin-bottom: var(--space-1); }
+.vol-series .btn { flex: none; }
+/* The next day still ahead: its name (with a calendar icon), date, and place on one line, a dot between them. A dot */
+/* never starts or ends a line: each item carries its dot in its own leading space, and the line hides that space at */
+/* its start (the same device as the document rows on Resources). */
+.vol-series-next { display: flex; flex-wrap: wrap; align-items: center; margin-inline-start: -1em; clip-path: inset(0 0 0 1em); color: var(--slate); }
+.vol-series-next > * { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); padding-inline-start: 1em; }
+.vol-series-next > *::before { content: "\00B7"; position: absolute; inset-inline-start: 0; width: 1em; text-align: center; font-weight: 700; }
+.vol-series-next > strong { color: var(--fg); }
+.vol-series-next .icon { flex: none; color: var(--purple); }
+[dir="rtl"] .vol-series-next { clip-path: inset(0 1em 0 0); }
+
+/* ---------------------------------------------------------------- volunteer path (hidden until the Board adopts the policy) */
+.vol-path { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.vol-path-item { display: flex; align-items: center; gap: var(--space-3); }
+.vol-path-node { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--purple); color: var(--white); font-size: var(--fs-lg); font-weight: 800; }
+.vol-path-item:last-child .vol-path-node { background: var(--gold); color: var(--ink); }
+.vol-path-name { font-size: var(--fs-h4); font-weight: 700; color: var(--heading); }
+.vol-path-text { max-width: 60ch; margin: var(--space-6) auto 0; text-align: center; }
+/* The steps lie in one row once their band can give each of up to six steps about 11ch (66ch in all); a narrower band, */
+/* or a longer path, keeps the list. The band's own width decides, in ch. */
+.vol-path-band > .container { container: vol-path / inline-size; }
+.vol-path { --tile-min: 11ch; --tile-max-cols: 6; }
+@container vol-path (min-width: 66ch) {
+  .vol-path:not(:has(> :nth-child(7))) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 0; }
+  .vol-path:not(:has(> :nth-child(7))) > .vol-path-item { position: relative; flex-direction: column; text-align: center; gap: var(--space-2); }
+  .vol-path:not(:has(> :nth-child(7))) .vol-path-node { position: relative; z-index: 1; box-shadow: 0 0 0 6px var(--white); }
+  .vol-path:not(:has(> :nth-child(7))) > .vol-path-item:not(:last-child)::after { content: ""; position: absolute; inset-block-start: 1.5rem; inset-inline-start: 50%; width: 100%; height: 3px; background: var(--gold); translate: 0 -50%; }
+}
+
+/* ---------------------------------------------------------------- working with students, and safety */
+/* long prose: the card is the reading measure (80ch, a bound that follows the font), and the text fills it */
+.vol-trust-card { gap: var(--space-3); max-width: 80ch; margin-inline: auto; }
+.vol-trust-head { display: flex; align-items: center; gap: var(--space-3); }
+.vol-trust-head .icon-tile { margin: 0; }
+.vol-trust-head .card-title { margin: 0; }
+.vol-trust-text > * { margin: 0 0 var(--space-2); }
+.vol-trust-text > :last-child { margin-bottom: 0; }
+.vol-trust-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }
+/* The card with its picture: side by side wherever the row holds the picture and a 34ch text column, the picture */
+/* centered above the card where it does not (a phone, browser zoom, a large base font). The row decides by its own */
+/* width, with no breakpoint. In the row the card keeps its place beside the picture instead of centering alone. */
+.vol-trust-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-5) clamp(22px, 3.4vw, 64px); }
+.vol-trust-art { flex: none; width: clamp(150px, 17vw, 264px); }
+.vol-trust-row > .vol-trust-card { flex: 1 1 34ch; margin-inline: 0; }

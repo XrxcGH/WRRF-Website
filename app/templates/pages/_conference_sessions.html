@@ -1,0 +1,80 @@
+{#- Session list shared by /conference/2025 and the archive (import it "with context": it reads blocks).
+    groups: [{block, time, key, sessions: [{title, presenter, summary, topic_key, topic_label}]}] from
+    routes/conference.session_groups; topics: the shared topic filters these sessions use (label, key, icon, color).
+    Chunked by time block: each block opens with a heading. The headings carry data-filter-empty so the live filter
+    (main.js) leaves them out of its rows and its count; while a filter hides any card, CSS hides the headings and each
+    card shows its own block and time instead, so a filtered list never shows a block heading with nothing under it.
+    Every card, the lunch Q&A included, is filtered and counted the same way, so the live count always matches the
+    cards on screen (the 29-session figure elsewhere on the site leaves the Q&A out; this count is of cards).
+    Without JavaScript the filters stay hidden and every block is shown. Never prints a person's name: the shown
+    presenter field holds a team, an organization, or a role.
+    Each card carries data-of (how many cards its block holds): conference.css balances the rows of a block from it
+    (five cards at a four-column width run 3 + 2, never 4 + 1) and lets a block of one card run as a full-width row.
+    A topic is drawn, not only named: its icon sits on a tile in its color at the head of every card of that topic
+    (data-tone on the card sets the color), and the same icon rides on the topic's filter chip beside the number of
+    sessions it holds, so the filter row doubles as a picture of what the day covered. Above the chips one bar shows
+    the mix of the day: a segment per topic, in the topic's color and as wide as its share of the sessions (data-n,
+    read by conference.css), with the topic's icon in it; the chips under it are its legend, in the same order. The
+    bar, the icons, and the numbers are decoration for the eye (aria-hidden): the topic's name is always there as
+    text. -#}
+{% from "partials/ui.html" import icon, icon_tile %}
+{% macro session_list(list_id, groups, topics) -%}
+{%- set by_key = {} -%}
+{%- for t in topics %}{% set _ = by_key.update({t.key: t}) %}{% endfor -%}
+{%- set every = groups|map(attribute='sessions')|sum(start=[]) -%}
+{%- set tile_kind = {'gold': 'gold-tint', 'green': 'green-tint', 'purple': ''} -%}
+<div class="conference-filters">
+  <div class="filter-bar conference-filter-top">
+    <div class="field field--search">
+      <label for="{{ list_id }}-q" class="visually-hidden">{{ blocks.conference_sessions_search_label }}</label>
+      <input id="{{ list_id }}-q" type="search" placeholder="{{ blocks.conference_sessions_search_placeholder }}" autocomplete="off" data-live-filter="#{{ list_id }}">
+    </div>
+    <p class="filter-count caption" data-filter-count="#{{ list_id }}" data-count-text="{{ blocks.conference_sessions_count_text }}" aria-live="polite"></p>
+    <button type="button" class="btn btn--outline btn--sm conference-reset" data-filter-reset="#{{ list_id }}" hidden>{{ blocks.conference_sessions_reset_label }}</button>
+  </div>
+  {% if topics|length > 1 %}
+  <div class="conference-mix" aria-hidden="true" data-reveal-on-scroll>
+    {%- for t in topics %}{% set n = every|selectattr('topic_key', 'equalto', t.key)|list|length %}{% if n %}<span class="conference-mix-part" data-tone="{{ t.color }}" data-n="{{ [n, 12]|min }}">{{ icon(t.icon, 16) }}</span>{% endif %}{% endfor %}
+  </div>
+  <div class="conference-filter-row">
+    <span class="label" id="{{ list_id }}-topic">{{ blocks.conference_sessions_topic_label }}</span>
+    <div class="chip-group" role="group" aria-labelledby="{{ list_id }}-topic" data-filter-group="#{{ list_id }}" data-filter-attr="topic">
+      <button type="button" class="chip-filter" aria-pressed="true" data-filter-value="">{{ blocks.conference_sessions_all_label }}<span class="conference-chip-count" aria-hidden="true">{{ every|length }}</span></button>
+      {%- for t in topics %}<button type="button" class="chip-filter" aria-pressed="false" data-filter-value="{{ t.key }}" data-tone="{{ t.color }}">{{ icon(t.icon, 16, 'conference-chip-icon') }}{{ t.label }}<span class="conference-chip-count" aria-hidden="true">{{ every|selectattr('topic_key', 'equalto', t.key)|list|length }}</span></button>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+<div class="conference-sessions" id="{{ list_id }}" data-empty-text="{{ blocks.conference_sessions_empty_text }}" data-reset-text="{{ blocks.conference_sessions_reset_label }}" data-stagger>
+  {% for g in groups %}
+  {% if g.block %}
+  <h3 class="conference-block-head" id="{{ list_id }}-{{ g.key }}" data-filter-empty>
+    <span class="conference-block-name">{{ g.block }}</span>
+    {% if g.time %}<span class="conference-block-time">{{ icon('clock', 18) }}<span>{{ g.time }}</span></span>{% endif %}
+  </h3>
+  {% endif %}
+  {% for s in g.sessions %}
+  {%- set topic = by_key.get(s.topic_key) -%}
+  <article class="card card--compact conference-session" data-block="{{ g.key }}" data-topic="{{ s.topic_key }}" data-of="{{ s.block_count or g.sessions|length }}"{% if topic %} data-tone="{{ topic.color }}"{% endif %}>
+    {% if g.block or g.time %}
+    <div class="conference-session-meta">
+      {% if g.block %}<span class="chip chip--info">{{ g.block }}</span>{% endif %}
+      {% if g.time %}<span class="conference-session-time">{{ g.time }}</span>{% endif %}
+    </div>
+    {% endif %}
+    {#- the head: the topic's icon tile beside the title and the presenter -#}
+    <div class="conference-session-head">
+      {% if topic %}{{ icon_tile(topic.icon, tile_kind.get(topic.color, ''), 'sm', 'conference-session-icon') }}{% endif %}
+      <div class="conference-session-heading">
+        {#- a spaced hyphen in a title is kept as published, but glued to the word before it so a wrapped line never starts with a bare hyphen -#}
+        <h4 class="card-title">{{ s.title|replace(' - ', ' - ')|brand_text }}</h4>
+        {% if s.presenter %}<p class="conference-session-presenter">{{ s.presenter|brand_text }}</p>{% endif %}
+      </div>
+    </div>
+    {% if s.summary %}<div class="conference-session-summary">{{ (s.summary_shown or s.summary)|rich }}</div>{% endif %}
+    {% if s.topic_label %}<p class="label conference-session-topic">{{ s.topic_label }}</p>{% endif %}
+  </article>
+  {% endfor %}
+  {% endfor %}
+</div>
+{%- endmacro %}

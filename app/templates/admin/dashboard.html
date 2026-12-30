@@ -1,0 +1,153 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import stamp %}
+{#- No first-name guess: account names are often a role or an organisation ("WRRF Administrator"). -#}
+{% block heading %}Welcome back{% endblock %}
+{% block caption %}<p class="caption">Everything visitors see is edited here. Changes go live the moment you save.</p>{% endblock %}
+{% block actions %}
+  <a class="btn btn--purple" href="{{ url_for('admin_content.index') }}">{{ icon('edit') }} Edit website content</a>
+  <a class="btn btn--outline-purple" href="{{ url_for('home.index') }}" data-prefetch="off">{{ icon('external') }} View the site</a>
+{% endblock %}
+{% block admin %}
+<div class="grid admin-tiles">
+  <a class="admin-tile" href="{{ url_for('admin_content.index') }}"><span class="admin-tile-number">{{ counts.blocks }}</span><span class="admin-tile-label">Content Blocks</span><span class="admin-tile-note">{{ counts.blocks_edited }} edited by staff, {{ counts.groups }} page groups</span></a>
+  <a class="admin-tile" href="{{ url_for('admin_events.index') }}"><span class="admin-tile-number">{{ counts.events }}</span><span class="admin-tile-label">Events</span><span class="admin-tile-note">{{ counts.events_upcoming }} upcoming</span></a>
+  <a class="admin-tile" href="{{ url_for('admin_people.index') }}"><span class="admin-tile-number">{{ counts.people }}</span><span class="admin-tile-label">People Shown</span><span class="admin-tile-note">{% if counts.people_hidden %}{{ counts.people_hidden }} hidden{% else %}Board, leads, interns{% endif %}</span></a>
+  <a class="admin-tile" href="{{ url_for('admin_documents.index') }}"><span class="admin-tile-number">{{ counts.documents }}</span><span class="admin-tile-label">Documents</span><span class="admin-tile-note">{{ counts.documents_public }} public</span></a>
+  <a class="admin-tile" href="{{ url_for('admin_gallery.index') }}"><span class="admin-tile-number">{{ counts.photos }}</span><span class="admin-tile-label">Photos</span><span class="admin-tile-note">From the Field gallery</span></a>
+  <a class="admin-tile" href="{{ url_for('admin_sponsors.index') }}"><span class="admin-tile-number">{{ counts.sponsors }}</span><span class="admin-tile-label">Sponsors and Partners</span><span class="admin-tile-note">Names and logos</span></a>
+  <a class="admin-tile" href="{{ url_for('admin_pages.index') }}"><span class="admin-tile-number">{{ counts.pages }}</span><span class="admin-tile-label">Custom Pages</span><span class="admin-tile-note">{{ counts.pages_published }} published</span></a>
+  <a class="admin-tile" href="{{ url_for('admin_messages.index') }}"><span class="admin-tile-number">{{ counts.unread }}</span><span class="admin-tile-label">Unread Messages</span><span class="admin-tile-note">{{ counts.inbox }} in the inbox</span></a>
+</div>
+
+{#- A tile row on the fluid engine (class "grid"; public/assets/css/pages/staff.css, section 1): pages across the top,
+    messages and coming up side by side when the row has the room, activity across the bottom in columns. -#}
+<div class="grid admin-dash">
+  <section class="admin-panel admin-dash-pages">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Edit a page</h2>
+      <div class="admin-panel-tools"><a class="link-arrow" href="{{ url_for('admin_content.index') }}">All content</a></div></header>
+    <div class="admin-panel-body">
+      <p class="caption">Pick the page you want to change. Each group holds every heading, paragraph, list, link, and image on that page.</p>
+      <ul class="cluster admin-group-links">
+        {% for g in groups %}
+        <li><a class="chip-filter" href="{{ url_for('admin_content.index', group=g.slug) }}">{{ g.title }} <span class="admin-badge">{{ g.count }}</span><span class="visually-hidden"> blocks</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="admin-panel">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Recent Messages</h2>
+      <div class="admin-panel-tools"><a class="link-arrow" href="{{ url_for('admin_messages.index') }}">Inbox</a></div></header>
+    <div class="admin-panel-body">
+      {% if recent_messages %}
+      <ul class="admin-feed">
+        {% for m in recent_messages %}
+        <li class="admin-feed-item">
+          <a href="{{ url_for('admin_messages.index') }}#msg-{{ m.id }}"><strong>{{ m.subject or m.topic or 'No subject' }}</strong></a>
+          {% if not m.is_read %} {{ chip('New', 'soon') }}{% endif %}
+          <p class="caption">From {{ m.name or 'someone' }}, {{ stamp(m.created_at) }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty empty--compact admin-empty"><p class="empty-title">No messages yet.</p><p>Contact form messages appear here.</p></div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="admin-panel">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Coming Up</h2>
+      <div class="admin-panel-tools"><a class="link-arrow" href="{{ url_for('admin_events.new') }}">New event</a></div></header>
+    <div class="admin-panel-body">
+      {% if upcoming %}
+      <ul class="admin-feed">
+        {% for e in upcoming %}
+        <li class="admin-feed-item"><a href="{{ url_for('admin_events.edit', event_id=e.id) }}"><strong>{{ e.title }}</strong><span class="visually-hidden">, edit the event</span></a>
+          <p class="caption">{{ e|date_label }}</p></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty empty--compact admin-empty"><p class="empty-title">No upcoming events.</p><p>The calendar says so until you add one.</p></div>
+      {% endif %}
+    </div>
+  </section>
+
+  {#- Hidden-until-ready features (app/hidden_features.py), the newest backup (app/verify.py) and the retention dry
+      run (app/retention.py). Each panel reads its data defensively: a missing module shows a calm empty state. -#}
+  <section class="admin-panel admin-dash-pages admin-dash-hidden" id="not-published">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Not Published Yet</h2>
+      <div class="admin-panel-tools"><a class="link-arrow" href="{{ url_for('admin_content.index') }}">Website content</a></div></header>
+    <div class="admin-panel-body">
+      <p class="caption">Built and waiting for real content or a Board decision. Visitors cannot see a feature while its switch is off; you can preview it while signed in.</p>
+      {% if hidden %}
+      <ul class="admin-feed admin-feed--columns admin-hidden-list">
+        {% for f in hidden %}
+        <li class="admin-feed-item" id="hidden-{{ f.key }}">
+          <strong>{{ f.label }}</strong>
+          {% if not f.declared %}{{ chip('Not Built Yet', 'past') }}{% elif f.on %}{{ chip('Published', 'open') }}{% else %}{{ chip('Off', 'soon') }}{% endif %}
+          {% if f.note and f.declared and not f.on %}<p class="caption">{{ f.note }}</p>{% endif %}
+          {% if f.declared %}
+          <p class="caption cluster admin-hidden-actions">
+            {% if f.preview_url %}<a href="{{ f.preview_url }}" data-prefetch="off">{{ icon('external', 16) }}<span>Preview<span class="visually-hidden"> {{ f.label }}</span></span></a>{% endif %}
+            <a href="{{ f.toggle_url }}">{{ icon('edit', 16) }}<span>{{ f.action or ('Switch it off' if f.on else 'Switch it on') }}<span class="visually-hidden">: {{ f.label }}{% if not f.action %}, in {{ f.group|group_title }}{% endif %}</span></span></a>
+          </p>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty empty--compact admin-empty"><p class="empty-title">Nothing is waiting.</p></div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="admin-panel admin-dash-backup{% if backup.state == 'warn' %} is-warning{% endif %}" id="last-backup">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Last Backup</h2>
+      <div class="admin-panel-tools">{% if backup.state == 'ok' %}{{ chip('Verified', 'open') }}{% elif backup.found and backup.stale %}{{ chip('Overdue', 'closed') }}{% elif backup.found %}{{ chip('Not Verified', 'closed') }}{% else %}{{ chip('None Found', 'closed') }}{% endif %}</div></header>
+    <div class="admin-panel-body">
+      <p class="h3 admin-backup-when">{{ backup.title }}</p>
+      {% if backup.created_at %}<p class="caption">{{ stamp(backup.created_at) }}</p>{% endif %}
+      {% if backup.state == 'warn' %}<div class="callout callout--gold"><p>{{ backup.note|staff_commands }}</p>
+      {% if backup.problems %}<ul class="caption">{% for p in backup.problems %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}</div>
+      {% else %}<p>{{ backup.note|staff_commands }}</p>{% endif %}
+      <p class="caption">A monthly copy goes to an organization-owned place that two officers can reach. The June review restores one with <code>verify-backup</code>.</p>
+    </div>
+  </section>
+
+  <section class="admin-panel admin-dash-retention" id="data-retention">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Data Retention</h2>
+      {% if retention.available %}<div class="admin-panel-tools">{% if retention.total %}{{ chip(retention.total ~ ' Past Due', 'soon') }}{% else %}{{ chip('Up to Date', 'open') }}{% endif %}</div>{% endif %}</header>
+    <div class="admin-panel-body">
+      {% if retention.available %}
+      <ul class="admin-feed">
+        {% for r in retention.rows %}
+        <li class="admin-feed-item"><strong>{{ r.count }}</strong> <span>{{ r.label }}</span>
+          <p class="caption">Older than {{ r.years }} year{{ 's' if r.years != 1 }}</p></li>
+        {% endfor %}
+      </ul>
+      <p class="caption">Counts only; nothing is deleted from here. The retention check runs as a dry run monthly; a named administrator applies it quarterly on the server, never during a legal hold.</p>
+      {% else %}
+      <div class="empty empty--compact admin-empty"><p class="empty-title">Retention check not available.</p><p>It appears after the next site update.</p></div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="admin-panel admin-dash-activity">
+    <header class="admin-panel-head"><h2 class="admin-panel-title">Recent Activity</h2>
+      {% if current_user.role == 'admin' %}<div class="admin-panel-tools"><a class="link-arrow" href="{{ url_for('admin.activity') }}">Full log</a></div>{% endif %}</header>
+    <div class="admin-panel-body">
+      {% if activity %}
+      <ul class="admin-feed admin-feed--columns">
+        {% for a in activity %}
+        <li class="admin-feed-item"><strong>{{ a.action|audit_action }}</strong>{% if a.detail and a.action not in ('login', 'logout', 'login_failed') %}<span class="admin-key">{{ (a|audit_detail)|truncate(60) }}</span>{% endif %}
+          <p class="caption">{{ a.user_name or 'System' }}, {{ stamp(a.created_at) }}</p></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty empty--compact admin-empty"><p class="empty-title">Nothing yet.</p></div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

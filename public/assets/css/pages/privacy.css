@@ -1,0 +1,89 @@
+/* Privacy policy. Design-system classes first; this file only adds what they cannot do. Prefix: privacy-.
+   Tokens only, logical properties, no letter-spacing. */
+
+.privacy-head .page-head-inner { align-items: center; }
+
+/* ---- draft notice ---- */
+/* the box follows the type scale (ch, not px), so the one-sentence notice keeps its single line on the widest screens too */
+.privacy-draft { display: flex; align-items: center; gap: var(--space-4); width: fit-content; max-width: min(100%, 112ch); margin-inline: auto; margin-block-end: var(--space-7); }
+.privacy-draft > div > * { margin: 0; }
+.privacy-draft > .icon-tile { flex: none; }
+@media (max-width: 479.98px) { .privacy-draft { flex-direction: column; align-items: flex-start; gap: var(--space-3); } }
+
+/* ---- the short version: centred icon tiles ---- */
+/* a centered tile row on the fluid engine ("grid grid--center" in the template): three across at most, and a tile
+   promises a text column of 30ch (the chrome is its own side padding and border) */
+.privacy-points { --tile-text: 30ch; --tile-chrome: calc(2 * var(--space-4) + 2px); --tile-max-cols: 3; }
+.privacy-point { display: grid; justify-items: center; align-content: start; gap: var(--space-2); padding: var(--space-5) var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow-1); text-align: center; transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+.privacy-point:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.privacy-point > * { margin: 0; }
+.privacy-point-title { font-size: var(--fs-h4); font-style: normal; color: var(--purple); }
+
+/* ---- figures band ---- */
+/* the labels are short phrases ("business days to reply to a request"), so a figure promises them 24ch, a whole
+   phrase on one line: one figure per row on a phone, two by two on a tablet, one row where four such columns fit */
+.privacy-stats { --tile-text: 24ch; }
+.privacy-stats .stat { align-items: center; padding: var(--space-2) var(--space-3); border-left: 0; text-align: center; }
+.privacy-stats .stat-label { text-transform: none; font-size: var(--fs-sm); font-weight: 600; }
+
+/* ---- the policy: numbered accordions and a contents rail ---- */
+.privacy-section-title { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.privacy-num { flex: none; display: inline-grid; place-items: center; min-width: 2em; height: 2em; border-radius: 50%; background: var(--lavender); color: var(--purple); font-size: var(--fs-sm); font-weight: 800; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+/* on the lavender hover fill the lavender badge would vanish: it turns white there */
+.privacy-section:not([open]) > summary:hover .privacy-num { background: var(--white); }
+.privacy-section[open] .privacy-num, .privacy-section.is-target .privacy-num { background: var(--purple); color: var(--white); }
+/* the section is the reading measure: the list of sections is capped (76ch of text plus the body padding), and the
+   text inside fills its section to the edge, so no line breaks before the box does (tile rule R3). Tables use the
+   same width. */
+.privacy-sections { inline-size: 100%; max-inline-size: calc(76ch + 2 * var(--space-5)); margin-inline: auto; }
+.privacy-body { max-width: none; padding: var(--space-4) var(--space-5) var(--space-5); }
+.privacy-body > * + * { margin-top: var(--space-3); }
+.privacy-body table { margin-block: var(--space-2); }
+.privacy-body td:first-child { font-weight: 600; }
+/* the page already has scroll-padding-top for the sticky header; do not add the global scroll-margin on top of it */
+.privacy-sections .accordion, section[id] { scroll-margin-top: 0; }
+@media (max-width: 639.98px) {
+  .privacy-body { padding-inline: var(--space-4); }
+  .privacy-body thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .privacy-body table, .privacy-body tbody, .privacy-body tr, .privacy-body td { display: block; width: 100%; }
+  .privacy-body tr { padding-block: var(--space-3); border-bottom: 1px solid var(--hairline); }
+  .privacy-body tbody tr:nth-child(even) td { background: none; }
+  .privacy-body td { padding: 2px 0; border: 0; }
+  /* every cell after the first names its column ("Why", "Retention"): the head row is hidden once the rows stack.
+     The label is printed from data-label (the stack_labels filter) and kept out of the accessible name, because
+     the cell still has its real column head. */
+  .privacy-body td[data-label] { margin-block-start: var(--space-2); }
+  .privacy-body td[data-label]::before { content: attr(data-label); content: attr(data-label) / ""; display: block; font-size: var(--fs-xs); font-weight: 700; line-height: 1.3; text-transform: uppercase; color: var(--green); }
+}
+
+/* ---- closing band ---- */
+/* the same band as the one that closes a staff-made page (cms.css, .custom-page-cta-inner): the same grid, the same
+   line length, and the button 24px under the line (the 12px grid gap plus 12px) */
+.privacy-cta-inner { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+.privacy-cta-inner > * { margin: 0; }
+.privacy-cta-inner p { max-width: 60ch; text-wrap: balance; }
+.privacy-cta-actions { justify-content: center; margin-top: var(--space-3); }
+
+/* ---- while WRRF addresses are not live: one note and a contact form button with the picture, ahead of the policy ---- */
+/* the icon sits beside the sentence and the button under the sentence, on the sentence's own edge */
+.privacy-email-note { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; justify-items: start; gap: var(--space-5) var(--space-3); color: var(--ink); }
+.privacy-email-note > p { margin: 0; text-wrap: balance; }
+.privacy-email-note > .icon { margin-block-start: 0.2em; color: var(--purple); }
+.privacy-email-note > .btn { grid-column: 2; }
+
+/* ---- the policy beside its picture ---- */
+/* The band's own width decides (a container query, never the viewport): where it holds the full reading measure of
+   the sections AND a picture column, the picture and the note take a column of their own and stay in view while the
+   sections scroll; otherwise they sit above the list, the picture as a small plate beside (or, on a phone, above) the
+   note. The list keeps its measure in both states, so no policy table is ever squeezed to make room for the art. */
+.privacy-policy > .container { container: privacy-policy / inline-size; }
+.privacy-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.privacy-aside { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-5) var(--space-6); margin: 0; }
+.privacy-aside > .media-frame { flex: 0 0 auto; width: min(100%, 15rem); }
+.privacy-aside > .privacy-email-note { flex: 1 1 28ch; max-width: 46ch; }
+@container privacy-policy (min-width: 72rem) {
+  .privacy-layout { grid-template-columns: minmax(0, 1fr) calc(76ch + 2 * var(--space-5)); align-items: start; gap: clamp(32px, 4vw, 72px); }
+  .privacy-aside { position: sticky; top: calc(var(--chrome-vis, 0px) + var(--space-5)); flex-direction: column; flex-wrap: nowrap; gap: var(--space-5); }
+  .privacy-aside > .media-frame { width: min(100%, 26rem); }
+  .privacy-aside > .privacy-email-note { flex: none; }
+}

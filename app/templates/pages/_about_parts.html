@@ -1,0 +1,117 @@
+{#- Shared pieces for About, Board and Interns (owner: About page agent). Import with context:
+    {% from "pages/_about_parts.html" import about_head, about_subnav, person_card with context %} -#}
+{% from "partials/ui.html" import icon, media with context %}
+
+{#- Page head with the page's own illustration. `slug` is the block prefix (about, board, interns); `fallback` is the
+    brand artwork used until staff upload a picture. `trail` = list of (label, url) crumbs, last one has url None. -#}
+{% macro about_head(slug, fallback, trail, actions=[]) -%}
+<section class="page-head about-head">
+  <div class="container page-head-inner">
+    <div class="page-head-main">
+      {%- with crumbs = trail %}{% include "partials/breadcrumb.html" %}{% endwith %}
+      {%- if blocks[slug ~ '_eyebrow'] %}
+      <p class="eyebrow">{{ blocks[slug ~ '_eyebrow'] }}</p>
+      {%- endif %}
+      <h1>{{ blocks[slug ~ '_title'] }}</h1>
+      {%- if blocks[slug ~ '_summary'] %}
+      <p class="page-head-summary">{{ blocks[slug ~ '_summary'] }}</p>
+      {%- endif %}
+      {%- if actions %}
+      <div class="btn-row">
+        {%- for a in actions if a.label and (a.url|url_ok) %}
+        <a class="btn {{ 'btn--gold btn--arrow' if loop.first else 'btn--outline' }}" href="{{ a.url|url_ok }}">{{ a.label }}</a>
+        {%- endfor %}
+      </div>
+      {%- endif %}
+    </div>
+    <div class="page-head-aside about-head-aside">
+      {#- media--float: the picture drifts a few pixels, slowly (styles.css 16.7; off under reduced motion) -#}
+      {{ media(slug ~ '_hero_image', fallback, 'about-hero-img media--float', '(min-width: 900px) 40vw, 100vw', true) }}
+    </div>
+  </div>
+</section>
+{%- endmacro %}
+
+{#- The About sections strip. The link whose path equals the current page is marked aria-current. -#}
+{% macro about_subnav() -%}
+{%- set items = lists.about_subnav %}
+{%- if items %}
+<div class="about-subbar">
+  <div class="container">
+    <nav class="about-subnav" aria-label="{{ blocks.about_subnav_label }}" data-scroll-current>
+      <ul>
+        {%- for it in items if it.label and (it.url|url_ok) %}
+        {%- set u = it.url|url_ok %}
+        <li><a class="about-subnav-link" href="{{ u }}"{% if '#' not in u and u == request.path %} aria-current="page"{% endif %}>{{ it.label }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+  </div>
+</div>
+{%- endif %}
+{%- endmacro %}
+
+{#- One person card. Interns never show an email address. Leads get the gold edge and a larger layout. -#}
+{% macro person_card(p, tag='h3') -%}
+{%- set photo = p.photo|media_ok if p.photo else '' -%}
+{%- set mail = role_email(p.email, p.name) if p.kind != 'intern' else '' -%}{#- role address, only once addresses are live (views.role_email) -#}
+<article class="person-card about-person{% if p.is_lead %} person-lead about-person--lead{% endif %}">
+  {% if photo %}<img class="headshot" src="{{ photo }}" alt="{{ p.name }}" width="148" height="148" loading="lazy" decoding="async">
+  {% else %}<div class="headshot is-placeholder" aria-hidden="true">{{ p.name|initials }}</div>{% endif %}
+  <div class="about-person-body">
+    <{{ tag }} class="person-name">{{ p.name }}</{{ tag }}>
+    {%- if p.role %}
+    <p class="person-role">{{ p.role }}</p>
+    {%- endif %}
+    {%- if mail %}
+    {{ email_link(mail, cls='person-contact') }}
+    {%- endif %}
+    {#- The bio toggle is the last thing in the card. In the grid the open bio hangs under the card as a sheet (about.css),
+        so no neighbour moves; the shared name keeps one bio open at a time, and because the sheet lies over the card
+        below it, it also closes on Escape and on a click or focus outside it (data-close-on-pick, main.js
+        details-menu). A lead's bio is open and in the flow. -#}
+    {%- if p.bio and p.bio|trim %}
+    <details class="about-bio"{% if p.is_lead %} open{% else %} name="about-bio" data-close-on-pick{% endif %}>
+      <summary>{{ blocks.about_bio_label }}<span class="visually-hidden">: {{ p.name }}</span></summary>
+      <p class="person-bio">{{ p.bio|brand_text }}</p>
+    </details>
+    {%- endif %}
+  </div>
+</article>
+{%- endmacro %}
+
+{#- Leads in a featured row, everyone else in the centred person grid. Prints nothing for an empty roster. -#}
+{% macro people_block(leads, others) -%}
+{%- if leads %}
+<div class="about-leads" data-stagger>
+  {%- for p in leads %}{{ person_card(p, 'h3') }}{% endfor %}
+</div>
+{%- endif %}
+{%- if others %}
+<div class="person-grid about-people">
+  {%- for p in others %}{{ person_card(p, 'h3') }}{% endfor %}
+</div>
+{%- endif %}
+{%- endmacro %}
+
+{#- Icon cards with centered icon and title (used for what we do and what interns get). A centered row keeps its
+    tiles at the column width, so its ceiling is the family's own count: three across at most (the "Three ways" row on
+    About), as the Conference ways and the programs grid on Resources already do. A higher ceiling put four columns
+    under three cards on a 1920px screen, cards narrower than at 1600 inside empty margins (FB-01). The Interns perks
+    narrow it to two. -#}
+{% macro icon_cards(items, accents=['gold', 'green', 'purple']) -%}
+{%- if items %}
+<div class="grid grid--center grid--max-3 about-icon-cards">
+  {%- for c in items if c.title %}
+  <article class="card about-icon-card card--accent-{{ accents[loop.index0 % accents|length] }}">
+    <span class="about-icon" aria-hidden="true">{{ icon(c.icon or 'star', 28) }}</span>
+    <h3 class="card-title">{{ c.title }}</h3>
+    {%- if c.text %}<p>{{ c.text }}</p>{% endif %}
+    {%- if c.url|url_ok and c.link_label %}
+    <a class="card-link link-arrow" href="{{ c.url|url_ok }}">{{ c.link_label }}</a>
+    {%- endif %}
+  </article>
+  {%- endfor %}
+</div>
+{%- endif %}
+{%- endmacro %}

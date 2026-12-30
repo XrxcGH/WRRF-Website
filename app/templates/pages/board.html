@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{#- Board of Directors (sub-page of About). Data: leads (featured), others. All copy from blocks (app/content/about.py).
+    Addresses: a card shows a single-word role address as a mail link only while WRRF addresses are live, and never a
+    personal one (views.role_email); until then the closing band's first button opens the contact form. -#}
+{% from "partials/ui.html" import icon, empty_state, art with context %}
+{% from "pages/_about_parts.html" import about_head, about_subnav, people_block with context %}
+{% block head_extra %}<link rel="stylesheet" href="{{ asset('css/pages/about.css') }}">{% endblock %}
+{% block content %}
+{{ about_head('board', 'hero-board', [(blocks.about_crumb_home, '/'), (blocks.about_crumb_about, url_for('about.index')), (blocks.board_title, none)]) }}
+{{ about_subnav() }}
+
+<section class="band band--white about-roster" id="directors">
+  <div class="container">
+    <h2 class="visually-hidden">{{ blocks.board_list_title }}</h2>
+    {%- if leads or others %}
+    {{ people_block(leads, others) }}
+    {%- else %}
+    <div class="about-empty">
+      {{ art('card-1', 'about-empty-art') }}
+      {{ empty_state(blocks.board_empty_title, blocks.board_empty_text, blocks.board_empty_button, blocks.board_empty_url|url_ok, center=true) }}
+      {%- if current_user %}<p class="staff-hint">Staff: <a href="{{ url_for('admin_people.new', kind='board') }}">add a director</a> under People in the staff area.</p>{% endif %}
+    </div>
+    {%- endif %}
+  </div>
+</section>
+
+<section class="band band--lavender about-close" id="serve">
+  <div class="container">
+    <div class="split split--5-7 split--center about-close-split">
+      <div class="about-close-art">{{ art('card-5', 'about-close-img') }}</div>
+      <div>
+        <h2 class="rule">{{ blocks.board_cta_title }}</h2>
+        <p class="lead">{{ blocks.board_cta_text }}</p>
+        {%- if lists.board_cta_actions %}
+        <div class="btn-row">
+          {%- for a in lists.board_cta_actions if a.label and (a.url|url_ok) %}
+          <a class="btn {{ 'btn--purple btn--arrow' if loop.first else 'btn--outline-purple' }}" href="{{ a.url|url_ok }}">{{ a.label }}</a>
+          {%- endfor %}
+        </div>
+        {%- endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

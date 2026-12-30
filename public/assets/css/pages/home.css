@@ -1,0 +1,314 @@
+/* ==========================================================================
+   WRRF home page (app/templates/pages/home.html). Only what the design system does not already do.
+   Every class starts with home-. Tokens only, no colour literals, no letter-spacing, logical properties.
+   ========================================================================== */
+
+/* shared: centred blocks (call to action bands, button rows under centred heads) */
+.home-center { text-align: center; }
+/* no ch cap: the narrow container already sets the measure, so a short band heading stays on one line where it fits */
+.home-center > h2 { margin-inline: auto; max-width: none; text-wrap: balance; }
+.home-center > .lead { margin-inline: auto; }
+.home-center-row { justify-content: center; }
+.home-cta h2 { font-size: clamp(1.75rem, 1.3rem + 1.9vw, 3.5rem); }
+.home-cta .btn-row { margin-block-start: clamp(20px, 2.2vw, 36px); }
+
+/* 1. Hero: copy and picture share a centre line; the live node field sits behind both ------------------- */
+.home-hero { padding-block: clamp(36px, 5vw, 96px) calc(clamp(36px, 5vw, 96px) + clamp(14px, 2.4vw, 44px)); }
+/* the title follows its column (not a ch cap): 10cqi keeps the first two words of the tagline (9.76em) on one line, and the
+   display's balanced wrapping puts the accent word on the second; the ceiling is the --fs-display maximum (7.5rem). The
+   1.75rem floor sits below 10cqi of the narrowest column (288px at a 320 viewport gives 28.8px) so phones keep two lines */
+.home-hero .hero-main { container-type: inline-size; }
+.home-hero .display { max-width: none; font-size: clamp(1.75rem, 10cqi, 7.5rem); }
+.home-hero .lead { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.75rem); }
+.home-hero-aside { min-width: 0; }
+/* the brand illustration needs no panel on the hero; an uploaded photograph fills the chamfered frame */
+.home-hero-frame:has(> .media--art) { background: rgb(var(--white-rgb) / 0.05); }
+.home-hero-frame { filter: drop-shadow(0 18px 40px rgb(var(--night-rgb) / 0.5)); }
+.home-hero-frame > .media { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 1023.98px) {
+  /* phones and tablets: the picture sits under the buttons as a shorter, wide crop (as on the inner pages), so the
+     front door keeps its illustration without pushing the next events far down */
+  .home-hero.hero--art { min-height: 0; }
+  /* 16:9 keeps the whole field plate (its near edge and green strip) inside the frame on tablets as on phones */
+  .home-hero-frame { aspect-ratio: 16 / 9; }
+  .home-hero-frame > .media--art { object-position: 50% 40%; }
+}
+@media (max-width: 559.98px) {
+  /* stacked hero and closing band buttons share one width */
+  .home-hero .btn-row > .btn, .home-join .btn-row > .btn, .home-contact .btn-row > .btn { flex: 1 1 100%; justify-content: center; }
+  /* and so does every other band action on the page, so one button role has one size on a phone (the small
+     "Full calendar" link beside its heading is a different role and keeps its own size) */
+  .home-about .btn-row > .btn, .home-feature .btn-row > .btn, .home-volunteer .btn-row > .btn, .home-cal-quiet-actions > .btn, .home-merch-copy > .btn { flex: 1 1 100%; justify-content: center; }
+}
+@media (max-width: 389.98px) {
+  /* small phones: the large join buttons step down one size so each label stays on one line */
+  .home-join .btn--lg { font-size: var(--fs-base); padding-inline: var(--space-4); }
+}
+@media (min-width: 1024px) {
+  .home-hero .hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+@media (min-width: 1920px) {
+  .home-hero .hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+}
+
+/* 2. Next events: two sub-brand tiles ---------------------------------------------------------------- */
+/* the status chip always sits under its plate, at every width, so plate and chip read as one group */
+/* order: main (plate, title, facts), side (countdown or illustration), then the card link on the bottom line of every
+   tile, so the two tiles' actions always share one line */
+/* fluid tiles: the two tiles sit side by side once each has a 30ch text column (the date, the place, and the "last
+   held" line each on one line); in a narrower container they stack at full width */
+.home-next-grid { --tile-text: 30ch; }
+.home-tile { gap: var(--space-4); }
+.home-tile-main { min-width: 0; }
+.home-tile-main > :last-child { margin-block-end: 0; }
+.home-tile > .card-link { margin-block-start: auto; }
+.home-tile-top { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); margin-block-end: var(--space-4); }
+.home-tile-plate { height: clamp(60px, 4.4vw, 84px); margin-inline-start: -6px; }
+.home-tile .home-tile-title { font-size: var(--fs-h3); }
+ul.home-tile-facts { display: grid; gap: 6px; margin: 0 0 var(--space-4); }
+.home-tile-facts > li { display: flex; align-items: flex-start; gap: 10px; }
+/* a fact wraps like all tile text: each line fills the tile before it breaks (tile rule R3), and the tile gives the
+   facts their one line wherever it can (the picture beside them gives way first, see the quiet row below) */
+.home-tile-facts svg { flex: none; margin-block-start: 0.22em; color: var(--purple); }
+.home-tile-side { min-width: 0; }
+.home-tile-countdown-label { margin: 0 0 6px; color: var(--green); }
+.home-tile .countdown.is-running { flex-wrap: nowrap; gap: clamp(6px, 0.7vw, 12px); }
+.home-tile .countdown-unit { flex: 1 1 0; min-width: 0; background: var(--fog); border-color: transparent; }
+/* the days lead (the first unit follows a screen-reader line, so it is the second child) */
+.home-tile .countdown-unit:nth-child(2) { background: var(--purple); }
+.home-tile .countdown-unit:nth-child(2) .countdown-num { color: var(--gold); }
+.home-tile .countdown-unit:nth-child(2) .countdown-label { color: var(--white); }
+.home-tile .countdown-label { font-size: var(--fs-xs); }
+.home-tile .countdown-num { font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.75rem); }
+html:not(.js) .home-tile-countdown { display: none; }
+/* the countdown always sits under the facts at the tile's full width (seated at the side it squeezed the date, the place
+   and the title onto extra lines); when its row is too narrow for four units with room around MINUTES and SECONDS
+   (12px each side), the units form a 2 x 2 grid */
+.home-tile-countdown { container-type: inline-size; }
+@container (max-width: 343.98px) {
+  .home-tile .countdown.is-running { flex-wrap: wrap; gap: var(--space-3); }
+  .home-tile .countdown-unit { flex: 1 1 calc(50% - var(--space-3)); }
+}
+/* a quiet tile (no date yet, so no countdown) fills the countdown's slot with one row: its facts and the illustration.
+   The row takes every pixel the tile has to spare beside a taller counting tile, so no tile holds an empty block and
+   both card links stay on one bottom line. Phones stack the tiles at their own height and do without the picture */
+.home-tile-quiet { container: home-quiet / inline-size; display: flex; flex: 1 1 auto; flex-direction: column; }
+.home-tile-quiet-row { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--space-5); }
+.home-tile-quiet-row > ul.home-tile-facts { margin: 0; }
+.home-tile-art { display: none; }
+@media (min-width: 600px) {
+  /* the illustration is the season's field drawn in the middle of a square: a frame between 2:3 and 16:9 shows the
+     whole field, so 16:9 is the shortest the frame gets and the picture is never cut to a thin strip */
+  .home-tile-art { display: block; flex: 1 1 auto; aspect-ratio: var(--ratio-16-9); border-radius: var(--radius); }
+  /* out of flow, so the square drawing never sets the frame's height: the frame follows the row */
+  .home-tile-art > .media { position: absolute; inset: 0; }
+  /* two quiet tiles have no taller neighbor to follow: their pictures keep a roomier 3:2 frame */
+  .home-next-grid:not(:has(.home-tile--counting)) .home-tile-art { aspect-ratio: var(--ratio-3-2); }
+}
+/* the same width at which the neighbor's countdown fits one row of four: the picture moves beside the facts and takes
+   the width they leave and the full height of the row. Its width stops at 21rem so that, at the height of a countdown
+   row, the frame stays inside 16:9 */
+@container home-quiet (min-width: 344px) {
+  .home-tile-quiet-row { flex-direction: row; align-items: center; column-gap: clamp(var(--space-4), 4cqi, var(--space-6)); }
+  .home-tile-quiet-row > ul.home-tile-facts { flex: 0 1 auto; }
+  .home-tile-art { order: -1; flex: 1 1 0; align-self: stretch; min-inline-size: 10.5rem; max-inline-size: min(21rem, 60%); }
+  /* two quiet tiles side by side have no taller neighbor to follow, so each picture keeps a 4:3 frame of its own at
+     one share of its row: the two pictures match whatever the facts beside them say */
+  .home-next-grid:not(:has(.home-tile--counting)) .home-tile-art { flex: 0 1 38%; aspect-ratio: var(--ratio-4-3); }
+}
+/* in a row this narrow the facts keep their one line and the picture gives way to a small frame: at the full 10.5rem
+   it squeezed "Last held October 16 to 18, 2026" onto two lines beside it */
+@container home-quiet (min-width: 344px) and (max-width: 28rem) {
+  .home-tile-art { min-inline-size: 4.5rem; }
+}
+
+/* 3. About snapshot: centred mission line and number tiles on the purple band -------------------------- */
+.home-about .section-head { margin-block-end: clamp(22px, 2.6vw, 44px); }
+/* a measure (not balanced wrapping, which breaks the line inside "K-16") that gives the mission line two even lines and
+   never a lone last word; the section-head selector outranks the design system's .section-head--center .lead cap */
+.home-about .section-head > .home-about-mission { max-width: 44ch; }
+.home-about-mission { font-size: clamp(1.25rem, 1.05rem + 1vw, 2.125rem); line-height: 1.3; font-weight: 500; }
+.home-about-mission > :last-child { margin-block-end: 0; }
+.home-about-mission strong { color: var(--gold); }
+.home-stat { align-items: center; gap: 6px; padding: clamp(16px, 1.8vw, 32px) clamp(10px, 1.2vw, 20px); border: 1px solid var(--hairline); border-block-start: 4px solid var(--gold); border-radius: var(--radius-lg); background: var(--surface); text-align: center; transition: transform var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out); }
+.home-stat:hover { transform: translateY(-4px); background: rgb(var(--white-rgb) / 0.14); }
+.home-stat .stat-number { font-size: clamp(2.5rem, 1.8rem + 3vw, 5.75rem); }
+.home-about .btn-row { margin-block-start: clamp(22px, 2.6vw, 44px); }
+/* VB-07: four numbers read 2 + 2 on a tablet and four across only where each gets a 19ch label column (at 768px four
+   150px tiles broke "CONFERENCE / SESSIONS" and "STUDENTS AND / MENTORS"). The section's container is a size
+   container: from 48ch the minimum is 19ch plus chrome, so two across on a phone as before, 2 + 2 from about 600 to
+   900px, and four across from about 960px. A query on the row's container, not the viewport (tile rule R2). */
+.home-about > .container { container: home-about / inline-size; }
+@container home-about (min-width: 48ch) {
+  .home-stats:has(> .stat:nth-child(4):last-child) { --tile-min: max(calc(19ch + var(--tile-chrome)), calc(3 * var(--fs-stat) + var(--tile-chrome))); }
+}
+
+/* 4. CalGames and Conference panels ------------------------------------------------------------------- */
+.home-feature-text { max-width: 58ch; font-size: var(--fs-lg); line-height: 1.45; }
+/* three to six lines of larger text that fill their measure line by line (running text is never balanced, which broke
+   each line short of the edge); "low-pressure" itself is kept whole by a nowrap span in the text block */
+.home-feature-text > :last-child { margin-block-end: 0; }
+/* the points are a fluid tile row (class "icon-row grid"): an icon with its two lines beside it, as many across as fit
+   the copy column with every line whole (24ch of text beside the icon). No breakpoint sets the count: the copy
+   column is the container */
+.home-feature-copy { container: home-copy / inline-size; }
+ul.home-points { --tile: clamp(44px, 3.4vw, 64px); --tile-text: 24ch; --tile-max-cols: 3; row-gap: var(--space-4); margin-block-start: var(--space-5); }
+.home-points strong { display: block; color: var(--purple); }
+.home-points p { font-size: var(--fs-sm); line-height: 1.35; }
+/* an odd number of points never sits two across (two and one left a hole beside the last one): they read as a list
+   until the column holds three in one row, which is 3 x (24ch + the icon tile + its 16px gap) + 2 x --grid-gap (the
+   tokens are written out because a container query cannot read a custom property; tests/test_home_visual_pass.py
+   holds them equal to styles.css) */
+@container home-copy (max-width: calc(72ch + 3 * (clamp(44px, 3.4vw, 64px) + 16px) + 2 * clamp(14px, 1.6vw, 28px) - 0.02px)) {
+  ul.home-points:has(> :last-child:nth-child(odd)) { --tile-max-cols: 1; }
+}
+/* the frame keeps the illustrations' own 3:2 shape at every width (home.html), so no shape is cut at the frame edge */
+.home-feature-media { width: 100%; }
+
+/* From the Field: one to six photos (home.html asks for six at most) that always span the container and never leave
+   one tile alone on a row; each opens the lightbox. --n is the number of columns, and the tiles grow, so a short last
+   row still fills the width. The count picks the arrangement:
+     phones    two across; an odd count leads with one full-width photo (1, 1 + 2, 1 + 2 + 2)
+     tablets   three across; two stay a pair, four make 2 by 2, five make 2 + 3
+     desktop   one row for up to four; five put a large lead photo beside a 2 by 2 block; six make 3 by 2
+   A photo on its own is capped and centered so it never becomes a full-screen slab. The count follows the band's
+   container, never the viewport (tile rule R2): 34.5rem is the container of a 600px window, 58.5rem that of a 1024px
+   one, so a narrow window, a zoomed page or a big base font steps down to fewer columns */
+.home-gallery > .container { container: home-field / inline-size; }
+.home-photos { --n: 2; --gap: clamp(var(--space-2), 1vw, var(--space-4)); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
+.home-photos > .gallery-item { flex: 1 1 calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) - 0.1px); }
+.home-photos > .gallery-item:only-child { flex: 0 1 60rem; aspect-ratio: 3 / 2; }
+@container home-field (max-width: 34.49rem) {
+  .home-photos > .gallery-item:first-child:nth-last-child(odd) { flex-basis: 100%; aspect-ratio: 3 / 2; }
+}
+@container home-field (min-width: 34.5rem) {
+  .home-photos { --n: 3; }
+  .home-photos:has(> :last-child:nth-child(2)), .home-photos:has(> :last-child:nth-child(4)) { --n: 2; }
+}
+@container home-field (min-width: 34.5rem) and (max-width: 58.49rem) {
+  .home-photos:has(> :last-child:nth-child(5)) > :nth-child(-n + 2) { --n: 2; }
+}
+@container home-field (min-width: 58.5rem) {
+  .home-photos:has(> :last-child:nth-child(4)) { --n: 4; }
+  /* a pair this wide would be taller than the screen at 4:3 */
+  .home-photos:has(> :last-child:nth-child(2)) > .gallery-item { aspect-ratio: 3 / 2; }
+  /* five: the lead photo spans two columns and both rows; its picture is taken out of the flow so the two rows keep
+     the height of the small tiles and the lead simply stretches to match them */
+  .home-photos:has(> :last-child:nth-child(5)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-photos:has(> :last-child:nth-child(5)) > :first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+  .home-photos:has(> :last-child:nth-child(5)) > :first-child > img { position: absolute; inset: 0; }
+}
+/* captions stay on the photo at every width, for every visitor: nothing waits for a pointer or for keyboard focus (the
+   shared hover zoom still answers both). The scrim fades in over the top padding only, so the words always sit on at
+   least 86% of the night color (11:1 for white text over a white photo). A long caption (staff may type 300
+   characters) keeps two lines on the tile and the lightbox shows all of it; the foot of the caption is a border, so
+   the clamp's hidden third line cannot show in it */
+.home-photos .gallery-caption { --fade: var(--space-4); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; padding: var(--fade) var(--space-3) 0; border-block-end: var(--space-2) solid transparent; background: linear-gradient(180deg, rgb(var(--night-rgb) / 0), rgb(var(--night-rgb) / 0.86) var(--fade), var(--night)) border-box; transform: none; opacity: 1; }
+@media (min-width: 1024px) {
+  .home-photos .gallery-caption { --fade: var(--space-5); padding-inline: var(--space-4); border-block-end-width: var(--space-3); }
+}
+/* the removal line under the photos breaks into two even lines on a narrow phone instead of leaving a short tail */
+.home-gallery .gallery-removal { text-wrap: balance; }
+
+/* 5. Resource quick links: centred icon cards, the whole card is the link ------------------------------ */
+.home-quick { padding-block: clamp(22px, 2.2vw, 40px); color: var(--ink); text-decoration: none; }
+.home-quick:hover { color: var(--ink); }
+.home-quick .card-title { color: var(--purple); }
+.home-quick-go { display: inline-grid; place-items: center; width: 40px; height: 40px; margin-block-start: auto; border-radius: 50%; background: var(--lavender); color: var(--purple); transition: transform var(--dur) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.home-quick > p { margin-block-end: var(--space-5); }
+.home-quick:hover .home-quick-go, .home-quick:focus-visible .home-quick-go { transform: translateX(6px); background: var(--purple); color: var(--white); }
+.home-quick:focus-visible { outline-offset: 3px; border-radius: var(--radius-lg); }
+/* fluid tiles: the cards share the row and their count follows the band's container, never the viewport. A card
+   promises 21ch of text (the longest title on one line); as many sit across as fit, up to four, in equal rows. An
+   icon and two short lines never need more than 48ch, so on a very wide row the cards stop growing and the row
+   centers under its centered heading */
+.home-resources > .container { container: home-quick / inline-size; }
+.home-quick-grid { --tile-text: 21ch; --tile-max: 48ch; }
+/* a container too narrow for three cards across (phones, small tablets, a narrow window, a zoomed page): compact rows
+   (icon, words, arrow), one per line, so three or four links fit one screen and no card is left alone on a row.
+   The threshold is three cards and their two gaps, 3 x (21ch + 2 x --pad-card) + 2 x --grid-gap (the two tokens are
+   written out because a container query cannot read a custom property) */
+@container home-quick (max-width: calc(63ch + 6 * clamp(18px, 1.7vw, 30px) + 2 * clamp(14px, 1.6vw, 28px) - 0.02px)) {
+  .home-quick-grid { --tile-max-cols: 1; --tile-max: none; --grid-gap: 10px; }
+  .home-quick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-4); align-items: center; padding-block: var(--space-4); text-align: start; }
+  .home-quick > .icon-tile { --tile: 52px; grid-row: 1 / span 2; margin: 0; }
+  .home-quick > .card-title { grid-column: 2; margin: 0; align-self: end; }
+  .home-quick > p { grid-column: 2; margin: 0; align-self: start; font-size: var(--fs-sm); }
+  .home-quick > .home-quick-go { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+}
+/* the narrowest rows: the arrow circle gives its column to the title (the whole card is still the link) */
+@container home-quick (max-width: 22.25rem) {
+  .home-quick { grid-template-columns: auto minmax(0, 1fr); }
+  .home-quick > .home-quick-go { display: none; }
+}
+
+/* 6. Volunteer call to action: a row of role icons between the heading and the button ------------------ */
+/* a centered fluid tile row (class "grid grid--center"): every role has the same width, wide enough for a two-word
+   label on one line (13.5ch), and as many sit across as fit, so four make one row on a tablet and two by two on a phone */
+ul.home-roles { --tile-text: 13.5ch; --tile-chrome: 0px; --tile-max-cols: 5; --grid-gap: clamp(18px, 3vw, 56px); row-gap: var(--space-4); margin-block: clamp(18px, 2.2vw, 36px); }
+.home-roles > li { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-weight: 700; }
+.home-roles > li:hover .icon-tile { transform: translateY(-3px) rotate(-4deg) scale(1.06); }
+
+/* 7. Calendar preview: date cards ------------------------------------------------------------------- */
+.home-date { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.home-date:hover { transform: translateY(-3px); }
+.home-date-chip { margin: 0 0 6px; }
+.home-date .event-title { margin: 0 0 0.2em; }
+.home-date-link { color: var(--purple); text-decoration: none; }
+.home-date-link:hover { color: var(--purple); text-decoration: underline; }
+.home-date-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.home-date:has(.home-date-link:focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px; }
+.home-date-link:focus-visible { outline: none; }
+/* fluid tiles: a date card promises 36ch of text beside its date plate (a full event title on one line), so the cards
+   sit side by side only where the row has room for that and read as a list of rows in a narrower container.
+   A card wider than 44rem uses its width: the status chip moves to the end of the row, on the card's center line */
+.home-dates { --tile-text: 36ch; --tile-chrome: calc(2 * clamp(12px, 1.2vw, 20px) + clamp(84px, 7vw, 124px) + clamp(14px, 1.6vw, 28px)); }
+.home-date { container: home-date / inline-size; }
+@container home-date (min-width: 44rem) {
+  .home-date .event-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-5); }
+  .home-date .home-date-chip { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .home-date .event-title { grid-column: 1; align-self: end; }
+  .home-date .event-meta { grid-column: 1; align-self: start; }
+}
+/* no dates beyond the strip: one compact row, icon, heading and the two calendar actions on one centre line */
+.home-cal-quiet { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-4); text-align: center; }
+.home-cal-quiet-copy h2 { margin: 0; font-size: var(--fs-h3); }
+.home-cal-quiet-copy .eyebrow { margin-block-end: 4px; }
+.home-cal-quiet-actions { margin: 0; justify-content: center; }
+/* the band answers the pointer: its calendar plate tilts the way an icon tile does inside a card */
+.home-cal-quiet:hover .home-cal-quiet-icon { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+@media (min-width: 900px) {
+  .home-cal-quiet { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; justify-items: start; gap: clamp(20px, 2.4vw, 44px); text-align: start; }
+  .home-cal-quiet-actions { justify-content: flex-end; flex-wrap: nowrap; }
+}
+
+/* 8. Merch strip: picture, one line, and the action at the end of the row --------------------------- */
+.home-merch-copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-6); }
+.home-merch-copy h2 { margin-block-end: 0.2em; }
+.home-merch-copy p { margin: 0; }
+.home-merch-media { width: 100%; }
+
+/* Sponsors: centred, wrapped, last row centred */
+.home-sponsor-grid { justify-content: center; }
+.home-sponsor-grid > li { flex-grow: 0; }
+.home-sponsor-grid .sponsor-logo { color: var(--purple); text-decoration: none; }
+.home-sponsor-name { font-weight: 700; color: var(--purple); text-align: center; }
+/* fluid tiles: a logo needs no text column (the shared 15ch), but a sponsor shown by name asks for 22ch of text inside
+   the tile's padding and border, so a three-word name keeps its line ("Sample Partner Three" broke in a 132px column
+   three across on a phone) and the row drops a column instead */
+.home-sponsor-grid:has(.home-sponsor-name) { --tile-min: calc(22ch + 2 * var(--space-4) + 2px); }
+/* a name needs no logo-height frame: it keeps its padding, and a logo beside it in the row sets the row's height */
+.home-sponsor-grid .sponsor-logo:has(> .home-sponsor-name) { min-height: 0; }
+
+/* 9. Closing band: the contact band (no mailing list yet) and the join band share one frame */
+.home-join, .home-contact { padding-block-start: calc(var(--section-y) + clamp(14px, 2.4vw, 44px)); }
+/* the mail plate above the label: something to look at in a band of words, and it tilts when the band is under the
+   pointer (the same answer an icon tile gives inside a card) */
+.home-band-icon { margin-block-end: var(--space-4); }
+.home-cta:hover .home-band-icon { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+/* the band's join button and the footer's join button open the same list a few lines apart: while the band shows its
+   button, the footer on this page leaves its own out, so the page asks once (shell.css: footer-inner--band-join) */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-stat:hover, .home-date:hover, .home-quick:hover .home-quick-go, .home-roles > li:hover .icon-tile, .home-cal-quiet:hover .home-cal-quiet-icon, .home-cta:hover .home-band-icon { transform: none !important; }
+}

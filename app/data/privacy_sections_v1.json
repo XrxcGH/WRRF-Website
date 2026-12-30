@@ -1,0 +1,62 @@
+[
+ {
+  "slug": "who-we-are",
+  "title": "Who we are",
+  "body": "<p>Western Region Robotics Forum, Inc. (&ldquo;WRRF,&rdquo; &ldquo;we&rdquo;) is a California 501(c)(3) nonprofit corporation (federal Employer Identification Number, or EIN, 57-1167186) at 2530 Berryessa Road, #134, San Jose, CA 95132. We run robotics competitions, conferences, training programs and student internships serving K-16 students.</p><p>This policy covers <strong>wrrf.org, including CalGames (wrrf.org/calgames) and the WRRF Conference (wrrf.org/conference), and our program and event operations.</strong> The calgames.org address forwards to wrrf.org/calgames and collects nothing of its own.</p>"
+ },
+ {
+  "slug": "what-we-collect",
+  "title": "What we collect",
+  "body": "<p>This website itself collects contact and volunteer messages and basic technical data. The other rows are collected on forms and at events, and are kept in WRRF&rsquo;s Google Workspace.</p><table><caption class=\"visually-hidden\">What WRRF collects, by category</caption><thead><tr><th scope=\"col\">Category</th><th scope=\"col\">What</th><th scope=\"col\">Why</th></tr></thead><tbody><tr><td><strong>Contact form messages</strong></td><td>Name, email, team (optional), topic, subject, message, and anything you choose to include. We also keep the IP address and browser type sent with the message</td><td>To answer you and to block abuse</td></tr><tr><td><strong>Volunteer sign-ups</strong></td><td>On this site: the same fields as the contact form. On shift forms: also phone, role preferences, availability, T-shirt size, emergency contact</td><td>To schedule and contact you at an event</td></tr><tr><td><strong>Event registrations</strong></td><td>Team number and name, contact person, participant counts, payment status</td><td>To run the event</td></tr><tr><td><strong>Conference session proposals</strong></td><td>Presenter name, affiliation, contact, session description</td><td>To review and schedule sessions</td></tr><tr><td><strong>Program applications</strong> (interns, student volunteers, team grants)</td><td>Name, contact, school, grade, essays or responses, guardian contact for minors</td><td>To evaluate and administer the program</td></tr><tr><td><strong>Guardian consents</strong> for minors</td><td>Guardian name, relationship, contact, signature</td><td>Legal requirement</td></tr><tr><td><strong>Photographs and video</strong> at events</td><td>Images and recordings</td><td>Program documentation, communications, sponsor reporting. See the Photo and Media Release Policy</td></tr><tr><td><strong>Mailing list</strong></td><td>Email address</td><td>To send announcements you asked for</td></tr><tr><td><strong>Website technical data</strong></td><td>IP address, browser type and the pages requested, kept in server logs; one small cookie if you open a page with a form or sign in as staff</td><td>To operate and secure the site</td></tr></tbody></table><p><strong>We do not collect</strong> payment card numbers on our own site, government ID numbers or biometric data. Where an event fee is paid, it is handled by a third-party processor with its own privacy terms.</p>"
+ },
+ {
+  "slug": "what-we-do-not-do",
+  "title": "What we do not do",
+  "body": "<ul><li><strong>We do not sell personal information. We never have and we do not intend to.</strong></li><li>We do not share your information with sponsors, and a sponsorship does not include access to attendee, volunteer or student data.</li><li>We do not use your information for advertising or run advertising on our site.</li><li>We do not use third-party advertising trackers or analytics that build cross-site profiles.</li></ul>"
+ },
+ {
+  "slug": "how-we-share",
+  "title": "How we share information",
+  "body": "<p>Only in these circumstances:</p><table><caption class=\"visually-hidden\">Who WRRF shares information with, and when</caption><thead><tr><th scope=\"col\">Recipient</th><th scope=\"col\">Circumstance</th></tr></thead><tbody><tr><td><strong>Service providers</strong> who operate our tools</td><td>Google Workspace (email, documents, forms), our website host, our email delivery, our payment processor. They act on our instructions</td></tr><tr><td><strong>Host venues</strong></td><td>The minimum needed for facility access and safety, typically headcounts and a contact name</td></tr><tr><td><strong>Emergency responders</strong></td><td>Your emergency contact and relevant medical information you gave us, if there is a medical emergency</td></tr><tr><td><strong>Child welfare or law enforcement</strong></td><td>Where the law requires a report of suspected child abuse or neglect, or where required by law or legal process</td></tr><tr><td><strong>Insurers and legal counsel</strong></td><td>In connection with an incident or claim</td></tr><tr><td><strong>Publicly, with consent</strong></td><td>Photos and student profiles under a signed release; presenter names and session titles in the published program</td></tr></tbody></table>"
+ },
+ {
+  "slug": "how-we-protect-it",
+  "title": "How we protect it",
+  "body": "<p>Personal information is held in WRRF&rsquo;s Google Workspace, in Shared Drives with access limited to the volunteers who need it. Specific measures:</p><ul><li>Records about students and minors are in a <strong>restricted drive</strong> with external sharing and downloading <strong>disabled</strong>.</li><li><strong>2-Step Verification is required</strong> on every WRRF account.</li><li>Internal documents on the website are served only to signed-in staff, through an access-checked route, never a public path.</li><li>Website passwords are hashed. Forms are protected against cross-site request forgery (CSRF). Sign-in and contact forms are rate-limited.</li><li>We do not store credentials in documents.</li></ul><p><strong>No system is perfectly secure</strong>, and we will not claim otherwise. If a breach affects your personal information, we will notify you as required by California law.</p>"
+ },
+ {
+  "slug": "how-long-we-keep-it",
+  "title": "How long we keep it",
+  "body": "<p>Per our Document Retention Policy. In summary:</p><table><caption class=\"visually-hidden\">How long WRRF keeps each kind of data</caption><thead><tr><th scope=\"col\">Data</th><th scope=\"col\">Retention</th></tr></thead><tbody><tr><td>Contact form messages</td><td>3 years</td></tr><tr><td>Volunteer rosters and shift records</td><td>3 years</td></tr><tr><td>Event registration records</td><td>7 years (financial)</td></tr><tr><td><strong>Student program records and guardian consents</strong></td><td><strong>3 years after the program ends, then deleted</strong></td></tr><tr><td>Signed waivers and media releases</td><td>7 years past the participant&rsquo;s 18th birthday</td></tr><tr><td>Incident reports involving injury</td><td>Permanent</td></tr><tr><td>Mailing list</td><td>Until you unsubscribe</td></tr><tr><td>Website server logs</td><td>Only while the rotating log files hold them</td></tr></tbody></table>"
+ },
+ {
+  "slug": "minors",
+  "title": "Minors",
+  "body": "<p>WRRF works with students, including minors. <strong>We treat their information as sensitive by default.</strong></p><ul><li><strong>We do not knowingly collect personal information from a child under 13.</strong> We do not issue accounts to children under 13. If we learn we have collected such information, we delete it.</li><li><strong>For a participant under 18, we obtain written parent or guardian consent</strong> before enrolling them in a program or issuing them a WRRF account, and we re-confirm annually.</li><li><strong>A minor&rsquo;s identifiable photograph is published only with a signed guardian release.</strong> Refusal is honored without consequence.</li><li>We do not publish a minor&rsquo;s full name together with their school, home location or contact details.</li><li><strong>A minor may ask us to remove content they posted or that identifies them, and we will remove it</strong> from our own surfaces, consistent with California law giving minors a content-removal right.</li><li><strong>We do not sell or share a minor&rsquo;s personal information</strong>, and we do not use it for targeted advertising.</li><li>Minors&rsquo; records live in a restricted system area accessible only to the program staff who administer the program.</li></ul><p><strong>Guardians may, at any time:</strong> ask what information we hold about their child, ask us to correct it, ask us to delete it, withdraw media consent, or withdraw the child from the program. Contact <a href=\"mailto:info@wrrf.org\">info@wrrf.org</a> or <a href=\"mailto:safety@wrrf.org\">safety@wrrf.org</a>.</p>"
+ },
+ {
+  "slug": "your-choices",
+  "title": "Your choices and rights",
+  "body": "<table><caption class=\"visually-hidden\">Your choices and how to use them</caption><thead><tr><th scope=\"col\">You may</th><th scope=\"col\">How</th></tr></thead><tbody><tr><td>Ask what personal information we hold about you</td><td><a href=\"mailto:info@wrrf.org\">info@wrrf.org</a></td></tr><tr><td>Ask us to correct it</td><td><a href=\"mailto:info@wrrf.org\">info@wrrf.org</a></td></tr><tr><td>Ask us to delete it</td><td><a href=\"mailto:info@wrrf.org\">info@wrrf.org</a>. We will, unless we are required to retain it (financial records, incident reports or a legal hold), and we will tell you which applies</td></tr><tr><td>Withdraw media consent, or request removal of a photo</td><td><a href=\"mailto:media@wrrf.org\">media@wrrf.org</a> or <a href=\"mailto:info@wrrf.org\">info@wrrf.org</a>. See the Photo and Media Release Policy, section 8</td></tr><tr><td>Unsubscribe from the mailing list</td><td>The unsubscribe link in any announcement, or <a href=\"mailto:info@wrrf.org\">info@wrrf.org</a></td></tr><tr><td>Raise a privacy or safety concern</td><td><a href=\"mailto:safety@wrrf.org\">safety@wrrf.org</a></td></tr></tbody></table><p><strong>We respond within 3 business days</strong> and complete requests within <strong>30 days</strong> where we can. <strong>We will not treat you differently for making a request.</strong> A volunteer who asks us to delete something is not removed from the schedule.</p>"
+ },
+ {
+  "slug": "cookies",
+  "title": "Cookies and tracking",
+  "body": "<p><strong>Reading this site sets no cookie.</strong> Pages with a form (Contact and Volunteer) and the staff sign-in page set one small cookie, wrrf_session. It holds a random code that protects the form against forgery, not your identity, and your browser deletes it when you close it. Staff who sign in get the same cookie for up to 12 hours.</p><p>We use no advertising cookies, no analytics and no cross-site trackers. Because we do not track visitors across sites, we do not respond differently to Do Not Track signals: there is nothing to turn off.</p>"
+ },
+ {
+  "slug": "third-party-links",
+  "title": "Third-party links",
+  "body": "<p>Our site links to The Blue Alliance, <em>FIRST</em>, YouTube and others. <strong>Their privacy practices are their own</strong> and this policy does not cover them.</p>"
+ },
+ {
+  "slug": "changes",
+  "title": "Changes",
+  "body": "<p>We will update this policy as our practices change. The version and date are at the top. Material changes are announced on the website, and every superseded version is retained so it is always possible to establish what was in force at a given time.</p>"
+ },
+ {
+  "slug": "contact",
+  "title": "Contact",
+  "body": "<p>Western Region Robotics Forum, Inc., 2530 Berryessa Road, #134, San Jose, CA 95132. <a href=\"mailto:info@wrrf.org\">info@wrrf.org</a>. Safety and youth-protection concerns: <a href=\"mailto:safety@wrrf.org\">safety@wrrf.org</a>.</p>"
+ }
+]

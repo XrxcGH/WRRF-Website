@@ -1,0 +1,3 @@
+{% extends "errors/error.html" %}
+{#- 429: rate limited. No search box (that would be another request); Retry-After is sent as a header. -#}
+{% block search %}{% endblock %}

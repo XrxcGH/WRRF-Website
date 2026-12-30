@@ -1,0 +1,68 @@
+{% extends "admin/_base.html" %}
+{% from "partials/ui.html" import icon, chip %}
+{% from "admin/_macros.html" import csrf, version, error_summary, field_error, input, textarea, check, savebar, dropzone, delete_button %}
+{% block crumbs %}<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('admin_pages.index') }}">Custom Pages</a></li><li aria-current="page">{{ 'New Page' if is_new else page.title }}</li></ol></nav>{% endblock %}
+{% block caption %}<p class="caption">Keep it short: a page holds about 350 words at most. Break text up with headings and lists.</p>{% endblock %}
+{% block actions %}
+  {% if not is_new %}
+  <a class="btn btn--outline-purple" href="/p/{{ page.slug }}" target="_blank" rel="noopener" data-prefetch="off">{{ icon('external') }} {{ 'View page' if page.published else 'Preview draft' }}<span class="visually-hidden"> (opens in a new tab)</span></a>
+  {{ delete_button(url_for('admin_pages.delete', page_id=page.id), '"' ~ page.title ~ '"', 'Delete page', False, note='Its address then shows "page not found".') }}
+  {% endif %}
+{% endblock %}
+{% block admin %}
+<form class="form admin-panel" method="post" enctype="multipart/form-data" action="{{ url_for('admin_pages.create') if is_new else url_for('admin_pages.update', page_id=page.id) }}" data-unsaved-guard data-validate data-error-title="Please fix {count} fields (nothing was saved):" data-error-title-one="Please fix this field (nothing was saved):" novalidate>
+  {{ csrf() }}
+  {% if not is_new %}{{ version('pages', page.id) }}{% endif %}
+  <div class="admin-panel-body">
+    {{ error_summary(errors, focus=True) }}
+    <div class="admin-split">
+      <div class="admin-field-grid admin-field-grid--2">
+        {{ input('title', 'Title', page.title, errors=errors, required=True, maxlength=160, full=True, required_msg='Give the page a title.') }}
+        {{ input('slug', 'Address', page.slug, errors=errors, maxlength=80, full=True, placeholder='From the title', hint='Lower-case letters, digits, and hyphens. The page lives at /p/ followed by this.', pattern='[a-z0-9-]*', format_msg='Use lower-case letters, digits, and hyphens only.') }}
+        {{ textarea('summary', 'Summary', page.summary, errors=errors, maxlength=400, rows=2, hint='One or two sentences under the title. Also used by search engines.') }}
+        {#- The page text: the buttons wrap the selected words in the right tags (main.js, data-format-bar), the
+            stored text opens with one block per line (admin_pages.pretty_html), and the Preview box in the aside
+            follows every keystroke (data-html-preview), so nobody has to read or type a tag to edit a page. -#}
+        {% set body_err = errors and errors.get('body') %}
+        <div class="field field--full">
+          <label for="f-body">Page text</label>
+          <div class="admin-format-bar" role="toolbar" aria-label="Format the page text" aria-controls="f-body" data-format-bar="#f-body">
+            <button type="button" class="btn btn--outline-purple btn--sm" data-format="h2">Heading</button>
+            <button type="button" class="btn btn--outline-purple btn--sm" data-format="h3">Subheading</button>
+            <button type="button" class="btn btn--outline-purple btn--sm" data-format="p">Paragraph</button>
+            <button type="button" class="btn btn--outline-purple btn--sm" data-format="strong">Bold</button>
+            <button type="button" class="btn btn--outline-purple btn--sm" data-format="em">Italic</button>
+            <button type="button" class="btn btn--outline-purple btn--sm" data-format="ul">{{ icon('list', 16) }} List</button>
+            <button type="button" class="btn btn--outline-purple btn--sm" data-format="a">{{ icon('link', 16) }} Link</button>
+          </div>
+          <textarea id="f-body" name="body" rows="14" data-autogrow class="is-code" data-html-preview="#page-preview" aria-describedby="h-f-body{% if body_err %} e-body{% endif %}"{% if body_err %} aria-invalid="true"{% endif %}>{{ page.body or '' }}</textarea>
+          {{ field_error(errors, 'body', 'Page text') }}
+          <p class="field-hint" id="h-f-body">Select some words, then choose a format. Each paragraph, heading, and list item sits on its own line between a pair of tags; change the words and leave the tags. Scripts, styles, and unsafe links are removed when you save.</p>
+        </div>
+      </div>
+      {#- The aside stays beside the fields while you scroll (staff.css) and holds the publishing settings. -#}
+      <div class="admin-aside">
+      <div class="admin-aside-settings" role="group" aria-labelledby="page-publishing">
+        <p class="label" id="page-publishing">Publishing</p>
+        {{ check('published', 'Published: anyone can open it', page.published in (1, '1', 'on', True), switch=True) }}
+        {{ check('show_in_footer', 'List it in the site footer', page.show_in_footer in (1, '1', 'on', True), switch=True, hint='Only published pages appear in the footer.') }}
+        {{ input('sort', 'Order in lists', page.sort or 0, type='number', errors=errors, hint='Lower numbers show first.') }}
+      </div>
+      <div class="admin-preview">
+        <p class="label" id="page-preview-label">Preview</p>
+        <div class="prose admin-page-preview" id="page-preview" role="region" aria-labelledby="page-preview-label" tabindex="0" data-empty-text="The page text shows here as you type.">{{ page.body|rich if page.body }}</div>
+      </div>
+      <div class="admin-preview">
+        <p class="label">Header image (optional)</p>
+        {% if page.hero_image %}<img class="admin-image-preview" src="{{ page.hero_image }}" alt="{{ page.hero_alt }}">
+          {{ check('remove_hero', 'Remove the header image', False) }}
+        {% else %}<p class="caption">Without an image the page head shows the picture set under Website Content, Custom Pages, or brand artwork.</p>{% endif %}
+        {{ dropzone('hero_file', 'Upload an image', 'image/jpeg,image/png,image/webp,image/gif', limits.image_types ~ ', up to ' ~ limits.image_mb ~ ' MB.', errors=errors) }}
+        {{ input('hero_alt', 'Describe the image (alt text)', page.hero_alt, errors=errors, maxlength=300, full=True) }}
+      </div>
+      </div>
+    </div>
+  </div>
+  {{ savebar('Create page' if is_new else 'Save page', 'Changes go live when you save.', url_for('admin_pages.index')) }}
+</form>
+{% endblock %}

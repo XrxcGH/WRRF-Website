@@ -1,0 +1,73 @@
+{#- Shared pieces of the CalGames archive and the year recaps. Every value comes from the archive list
+    (`calgames_archive_years`, cleaned by data.history.normalise_calgames); labels come from content blocks.
+    Import with: {% import "pages/_calgames_parts.html" as cg with context %} -#}
+
+{#- game(e): a year's game name. This macro is THE ONE PLACE where the game badge goes: when the art agent ships
+    game_badge(year) (partials/ui.html), import it at the top of this file and call it where the marker comment
+    stands below. Every page that shows a game (archive table, timeline, year recaps) renders through here.
+    The badge (partials/game.html) is decorative here because the name is printed right beside it. -#}
+{%- from "partials/game.html" import game_badge -%}
+{%- from "partials/ui.html" import icon -%}
+
+{#- ONE rule for every CalGames link that leaves this website (an http or https address): it ends in the external
+    icon, with a note for screen readers, and never carries the sliding arrow of a link inside the site.
+      arrow(url, 'btn--arrow')   the arrow class for a link inside the site; nothing for a link that leaves it
+      ext_mark(url, size)        the note and the external icon for a link that leaves the site; nothing otherwise
+    Use both on the same link:  <a class="btn btn--purple {{ cg.arrow(u) }}" href="{{ u }}">Text{{ cg.ext_mark(u) }}</a> -#}
+{%- macro arrow(url, cls='btn--arrow') -%}
+{%- if (url or '')|string|trim|lower|truncate(4, true, '') != 'http' -%}{{ cls }}{%- endif -%}
+{%- endmacro -%}
+{%- macro ext_mark(url, size=16) -%}
+{%- if (url or '')|string|trim|lower|truncate(4, true, '') == 'http' -%}
+{%- if blocks.calgames_external_note %}<span class="visually-hidden"> ({{ blocks.calgames_external_note }})</span>{% endif %}{{ icon('external', size) }}
+{%- endif -%}
+{%- endmacro -%}
+{%- macro game(e, cls='') -%}
+{%- if e.game -%}
+<span class="calgames-game{% if cls %} {{ cls }}{% endif %}">{{ game_badge(e.year, 32, 'calgames-game-badge', decorative=true, game=e.game) }}<span class="calgames-game-name">{{ e.game|first_em }}</span></span>
+{%- endif -%}
+{%- endmacro -%}
+
+{#- One alliance (or a semifinal group) as a list: number, name, and role where the records give one. The name and
+    the role share one text run (calgames-team-main), so the role follows the name and wraps under it as a whole. -#}
+{%- macro teams(list, cls='') -%}
+<ol class="calgames-teams{% if cls %} {{ cls }}{% endif %}">
+  {%- for t in list %}
+  <li><span class="calgames-team-num">{{ t.team }}</span>{% if t.name or t.role %} <span class="calgames-team-main">{% if t.name %}<span class="calgames-team-name">{{ t.name }}</span>{% endif %}{% if t.role %} <span class="calgames-team-role">{{ t.role|capitalize }}</span>{% endif %}</span>{% endif %}</li>
+  {%- endfor %}
+</ol>
+{%- endmacro -%}
+
+{#- Team awards: the award, then the team (number and name, or the name alone when it already names the team).
+    The list is a fluid tile row ("grid"): its columns follow the room it has (calgames.css sets the text column).
+    A winner with a number and a name shows the number set like the numbers of the alliance lists, so a team is found
+    by its number at a glance; the words are the row's own label, unchanged. -#}
+{%- macro awards(list, cls='') -%}
+<dl class="calgames-awards grid{% if cls %} {{ cls }}{% endif %}">
+  {%- for a in list %}
+  <div class="calgames-award"><dt>{{ a.award }}</dt>{% if a.label %}<dd>{% if a.team and a.name and a.label == a.team ~ ' ' ~ a.name %}<span class="calgames-award-num">{{ a.team }}</span> {{ a.name }}{% else %}{{ a.label }}{% endif %}</dd>{% endif %}</div>
+  {%- endfor %}
+</dl>
+{%- endmacro -%}
+
+{#- A canceled year, in one sentence pair: what happened (the staff note, or the plain word), then the planned dates.
+    label is "Canceled", planned is "Planned for {dates}". The sentences are plain running text (lines fill before
+    they break); only the date range is kept on one line (no copy change: the block text is untouched). -#}
+{%- macro cancelled(e, label, planned) -%}
+{%- set note = (e.notes or e.reason or '')|trim -%}
+{%- set lead = note if note.lower().startswith(label|lower) else label ~ ('. ' ~ note if note else '') -%}
+<span class="calgames-cancel-lead">{{ lead|first_em }}{% if lead[-1:] not in '.!?' %}.{% endif %}</span>
+{%- if e.dates %} <span class="calgames-cancel-dates">{% if e.start %}<time datetime="{{ e.start }}">{% endif %}{{ planned|replace('{dates}', ('<span class="nowrap">'|safe) ~ e.dates ~ ('</span>'|safe)) }}{% if e.start %}</time>{% endif %}.</span>{% endif -%}
+{%- endmacro -%}
+
+{#- Team numbers in a table cell, captain first. -#}
+{%- macro numbers(list) -%}
+{%- if list %}<span class="calgames-nums">{% for t in list %}<span class="calgames-num">{{ t.team }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif -%}
+{%- endmacro -%}
+
+{#- Words the archive search matches for a year: dates, place, game, every team, every award, the notes. -#}
+{%- macro search_text(e, status_label) -%}
+{{ e.year }} {{ e.dates }} {{ e.location }} {{ e.place }} {{ e.game }} {{ status_label }}
+{%- for t in e.winners + e.finalists + e.semifinalists %} {{ t.team }} {{ t.name }}{% endfor %}
+{%- for a in e.awards %} {{ a.award }} {{ a.label }}{% endfor %} {{ e.notes }}
+{%- endmacro -%}
