@@ -305,7 +305,7 @@ def search():
     try:
         all_results = run_search(q, include_staff_docs=staff) if q and not too_short else []
     except Exception:  # a broken index must not take the page down: show the designed error state
-        current_app.logger.exception('search failed for %r', q)
+        current_app.logger.exception('search failed')
         all_results, search_failed = [], True
     counts: dict[str, int] = {}
     for r in all_results:
@@ -333,7 +333,7 @@ def suggest():
     try:
         results = run_suggest(q, include_staff_docs=current_user() is not None) if len(q) >= 2 else []
     except Exception:      # the box shows its own message for any answer that is not a 200
-        current_app.logger.exception('suggestions failed for %r', q)
+        current_app.logger.exception('suggestions failed')
         results, failed = [], True
     partial = getattr(results, 'partial', False)      # the index is still being built: ask again in a moment
     resp = jsonify(query=q, results=results, partial=partial)

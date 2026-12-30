@@ -57,7 +57,8 @@ def init_app(app, settings) -> None:
         try:
             from .security import client_ip
             ms = (time.perf_counter() - g.get('_t0', time.perf_counter())) * 1000
-            access.info('%s %s %s %s %.0fms', client_ip(), request.method, _safe(request.full_path.rstrip('?')),
+            # Path only: the query string holds search terms, and the Privacy page says we log the pages requested.
+            access.info('%s %s %s %s %.0fms', client_ip(), request.method, _safe(request.path),
                         response.status_code, ms)
         except Exception:
             pass

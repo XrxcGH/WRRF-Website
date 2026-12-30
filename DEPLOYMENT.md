@@ -280,9 +280,10 @@ added anywhere real.
   address: 2 confirmation emails a day, and 200 a day for the whole site (extra requests are skipped silently).
   Links expire after 3 days. Both forms have a honeypot field and the site-wide CSRF check.
 - **The link is sealed and signed** with `SESSION_SECRET`: the address cannot be read from it, so it never appears
-  in server logs. Changing `SESSION_SECRET` makes links already sent stop working. The token does show in access-log
-  query strings (`/lists/confirm?t=...`); opening it only shows the button (the join is a POST), but treat access
-  logs as private and keep them short-lived.
+  in server logs. Changing `SESSION_SECRET` makes links already sent stop working. The site's own log leaves
+  query strings out, but a web server or proxy in front may log them, including this token (`/lists/confirm?t=...`)
+  and search terms. Opening the link only shows the button (the join is a POST), but turn query strings off in those
+  logs, or keep the logs private and short-lived.
 - **Stored by the site: nothing about the person.** The site keeps no member list. The audit log records the event
   and the list name (confirmed, already a member, failed with Google's error text, connection checked), and the
   site never writes the person's address there. The
