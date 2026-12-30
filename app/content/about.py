@@ -286,8 +286,7 @@ BLOCKS = [
                {'icon': 'flag-checkered', 'title': 'An Event Role', 'text': 'A crewed role at CalGames or the Conference.', 'url': '', 'link_label': ''},
                {'icon': 'award', 'title': 'A Reference', 'text': 'A letter that says what you did.', 'url': '', 'link_label': ''}]},
     ('interns_note', PAGE, 'Interns: note under the cards', 'text',
-     'Documented expenses are reimbursed. The internship itself is unpaid.',
-     'Both facts stay: the internship is unpaid, and documented expenses are reimbursed.'),
+     'The internship is unpaid.', 'Keep the fact that the internship is unpaid. WRRF does not cover expenses.'),
     ('interns_cta_title', PAGE, 'Interns: closing heading', 'text', 'Become an intern'),
     ('interns_cta_text', PAGE, 'Interns: closing text', 'textarea',
      'Tell us about yourself and how you would like to contribute. We will follow up about current openings.'),
@@ -308,9 +307,11 @@ SUPERSEDED = {
     'board_cta_actions': [[{'label': 'Contact the board', 'url': '/contact'}, {'label': 'Meet the interns', 'url': '/interns'}],
                           # final quality pass: the second button names the program, since the roster may be empty
                           [{'label': 'Contact the board', 'url': '/contact#message'}, {'label': 'Meet the interns', 'url': '/interns'}]],
-    # final quality pass: the empty roster line says what the page will show; the note leads with what is covered
+    # final quality pass: the empty roster line says what the page will show
     'interns_empty_title': ['No interns are listed right now.'],
-    'interns_note': ['The internship is unpaid. Documented expenses are reimbursed.'],
+    'interns_note': ['The internship is unpaid. Documented expenses are reimbursed.',
+                     # owner, 2026-12-28: WRRF does not cover expenses
+                     'Documented expenses are reimbursed. The internship itself is unpaid.'],
     # final quality pass: the Youth Protection row gained its link to the Safety and Reporting page
     'about_policy_list': [[
         {'icon': 'handshake', 'title': 'Code of Conduct', 'status': 'draft', 'date': '', 'url': '#code-of-conduct'},

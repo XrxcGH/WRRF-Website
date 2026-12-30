@@ -116,7 +116,7 @@ def test_no_tile_family_of_these_pages_is_sized_by_the_viewport_or_in_pixels():
     ('resources.css', '.resources-costs-grid', '22ch', None),        # "FIRST LEGO LEAGUE CHALLENGE" in small capitals
     ('resources.css', '.resources-grants-grid', '34ch', None),      # "School, community, and independent teams" beside its check
     ('merch.css', '.merch-cats', '24ch', '3'),
-    ('merch.css', '.merch-uses', '16ch', None),                      # "Volunteer meals" in the label's larger type
+    ('merch.css', '.merch-uses', '16ch', None),                      # "Event supplies" in the label's larger type
     ('merch.css', '.merch-pair', '40ch', None),
     ('calendar.css', '.cal-months', '36ch', None),                   # "21 WRRF Workshop Series 2026: Hardware Day"
     ('search.css', '.result-list.tiles', '44ch', '3'),

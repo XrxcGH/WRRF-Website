@@ -2,7 +2,8 @@
 recaps and the archive. Staff group: "CalGames".
 
 Facts come from the owner's decisions of 2026-11-11 (free for every in-person spectator, parking the only possible
-cost, a free YouTube live stream; the 2026 documents live on calgames.org; four-team alliances and streamlined
+cost, a free YouTube live stream; the 2026 documents belong in this site's document library, since
+calgames.org will forward here (owner, 2026-12-28); four-team alliances and streamlined
 inspection expected for 2027; Mentor and Human Player Matches to be confirmed), the CalGames 2026 season files
 (Team Information Packet, Team Registration Plan, Exhibition Match Guide: worded as 2026 practice, never as the plan
 for the next event), the Brand and Document Standards (the off-season event notice), the venue partner fact sheet
@@ -209,8 +210,8 @@ BLOCKS = [
      '<p>The latest <em>FIRST</em> Robotics Competition game, with a few rule changes.</p>',
      'One or two sentences. Do not restate draft documents here: link to them.'),
     {'key': 'calgames_packet', 'page': PAGE, 'label': 'Rules: documents', 'type': 'list',
-     'hint': 'The documents teams look for. They are posted on calgames.org (the button below), so a row needs no '
-             'link; add one only to open a single document directly. ' + ICON_HINT,
+     'hint': 'The documents teams look for. A row with no link shows as a plain line; once the file is in Staff, '
+             'Documents, paste its link here to give the row an Open button. ' + ICON_HINT,
      'schema': [{'name': 'icon', 'label': 'Icon name', 'type': 'text'},
                 {'name': 'title', 'label': 'Document (its name, in title case)', 'type': 'text'},
                 {'name': 'url', 'label': 'Direct link (optional)', 'type': 'url'},
@@ -220,10 +221,10 @@ BLOCKS = [
                {'icon': 'clipboard', 'title': 'Team Information Packet', 'url': '', 'note': ''},
                {'icon': 'award', 'title': 'Awards Slate', 'url': '', 'note': ''}]},
     ('calgames_packet_open', PAGE, 'Rules: link text for a document with a direct link', 'text', 'Open'),
-    ('calgames_docs_label', PAGE, 'Rules: calgames.org button text', 'text', '2026 documents on calgames.org'),
-    ('calgames_docs_url', PAGE, 'Rules: calgames.org link', 'url', 'https://calgames.org/',
-     'Where teams find the current rule changes, schedule, team packet, and awards slate. Change it if calgames.org '
-     'is pointed at this site (it would then lead back here).'),
+    ('calgames_docs_label', PAGE, 'Rules: documents button text', 'text', 'CalGames 2026 documents'),
+    ('calgames_docs_url', PAGE, 'Rules: documents button link', 'url', '',
+     'Where teams find the rule changes, schedule, team packet, and awards slate. Leave blank to hide the button. Do '
+     'not use calgames.org: it forwards to this site, so the button would lead back here.'),
 
     # ================================================================== overview: coming to watch
     ('calgames_watch_eyebrow', PAGE, 'Coming to watch: label (optional)', 'text', ''),
@@ -606,4 +607,7 @@ SUPERSEDED = {
                          {'icon': 'clock', 'title': 'Event schedule', 'url': '', 'note': ''},
                          {'icon': 'clipboard', 'title': 'Team information packet', 'url': '', 'note': ''}]],
     'calgames_livestream_label': ['Watch the livestream'],
+    # calgames.org will forward to this site, so a button to it would lead back here (owner, 2026-12-28)
+    'calgames_docs_label': ['2026 documents on calgames.org'],
+    'calgames_docs_url': ['https://calgames.org/'],
 }

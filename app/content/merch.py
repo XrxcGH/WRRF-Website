@@ -74,7 +74,6 @@ BLOCKS = [
          {'icon': 'field', 'label': 'Field rental', 'feature_key': ''},
          {'icon': 'stage', 'label': 'Venue costs', 'feature_key': ''},
          {'icon': 'clipboard', 'label': 'Event supplies', 'feature_key': ''},
-         {'icon': 'food', 'label': 'Volunteer meals', 'feature_key': ''},
          {'icon': 'hand-heart', 'label': 'Team grants', 'feature_key': 'grants_show'},
      ]},
 
@@ -105,5 +104,11 @@ SUPERSEDED = {
     'meta_merch_description': ['WRRF and CalGames merchandise. Proceeds support our events and team grants.'],
     'merch_uses': [[{'icon': 'field', 'label': 'Field rental'}, {'icon': 'stage', 'label': 'Venue costs'},
                     {'icon': 'clipboard', 'label': 'Event supplies'}, {'icon': 'food', 'label': 'Volunteer meals'},
-                    {'icon': 'hand-heart', 'label': 'Team grants'}]],
+                    {'icon': 'hand-heart', 'label': 'Team grants'}],
+                   # owner, 2026-12-28: WRRF does not cover volunteer expenses, so the meals row went
+                   [{'icon': 'field', 'label': 'Field rental', 'feature_key': ''},
+                    {'icon': 'stage', 'label': 'Venue costs', 'feature_key': ''},
+                    {'icon': 'clipboard', 'label': 'Event supplies', 'feature_key': ''},
+                    {'icon': 'food', 'label': 'Volunteer meals', 'feature_key': ''},
+                    {'icon': 'hand-heart', 'label': 'Team grants', 'feature_key': 'grants_show'}]],
 }

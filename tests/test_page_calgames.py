@@ -121,7 +121,7 @@ def test_status_card_shows_next_event_without_dates(client):
     assert 'Woodside High School' in main          # the announcement block (what just happened)
     assert 'Opens once the dates and venue are set.' in main and 'Dates are set.' not in main
     assert 'Coming for 2027' not in main
-    assert 'Coming soon' not in main and 'href="https://calgames.org/"' in main   # the 2026 documents are on calgames.org
+    assert 'Coming soon' not in main and 'href="https://calgames.org/"' not in main   # it forwards to this site
 
 
 def test_status_card_counts_down_once_the_event_has_dates(app, client):

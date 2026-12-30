@@ -2,7 +2,7 @@
 
 1. Free for every in-person spectator (parking is the only possible cost) and free online on YouTube: one band
    (#watch) states it once; the live stream link is an editable block that shows only when set.
-2. The 2026 documents are on calgames.org: one editable link, nothing hosted or restated.
+2. The 2026 documents: one editable button, hidden until staff add its link (calgames.org forwards to this site).
 3. 2027: four-team alliances and streamlined inspection are EXPECTED; Mentor and Human Player Matches are TO BE
    CONFIRMED, never promised, anywhere on the site.
 4. Results links live in the archive rows (The Blue Alliance for 2026, FRC Events for 2025 only), never retyped here.
@@ -97,17 +97,18 @@ def test_no_other_page_restates_spectator_costs(client):
         assert 'parking' not in text.lower(), path
 
 
-# ------------------------------------------------------------------ 2. the 2026 documents: one link to calgames.org
-def test_rules_link_out_to_calgames_org_and_host_nothing(app, client):
+# ------------------------------------------------------------------ 2. the 2026 documents: no button until it has a link
+def test_rules_show_no_documents_button_until_staff_add_its_link(app, client):
     rules = section(overview(client), 'rules')
     t = plain(rules)
     for doc in ('Rule Changes', 'Event Schedule', 'Team Information Packet', 'Awards Slate'):
         assert doc in t, doc
-    assert rules.count('href="https://calgames.org/"') == 1 and '2026 documents on calgames.org' in t
+    assert 'calgames.org' not in rules and 'CalGames 2026 documents' not in t
     assert '/documents' not in rules and 'Coming soon' not in rules and 'download' not in rules.lower()
     assert 'plan' not in t.lower()                                               # never "the 2026 plan"
     set_block(app, 'calgames_docs_url', 'https://example.org/calgames-2026')
-    assert 'href="https://example.org/calgames-2026"' in section(overview(client), 'rules')
+    rules = section(overview(client), 'rules')
+    assert 'href="https://example.org/calgames-2026"' in rules and 'CalGames 2026 documents' in plain(rules)
 
 
 # ------------------------------------------------------------------ 3. 2027: expected or to be confirmed, never promised

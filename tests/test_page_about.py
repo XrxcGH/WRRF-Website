@@ -241,12 +241,12 @@ def test_interns_links_name_the_program_while_no_intern_is_listed(app, client):
     assert '>Meet the interns</a>' in leadership and 'See the internship' not in leadership
 
 
-def test_interns_note_keeps_both_facts_and_leads_with_what_is_covered(client):
+def test_interns_note_says_unpaid_and_promises_no_expenses(client):
     from app import content
     note = content.DEFAULTS['interns_note']
-    assert 'unpaid' in note and 'expenses are reimbursed' in note and note.index('reimbursed') < note.index('unpaid')
-    assert 'volunteer' not in note.lower()      # WRRF does not cover volunteer expenses; this line is about interns only
-    assert note in html_of(client, '/interns')
+    assert note == 'The internship is unpaid.'
+    page = html_of(client, '/interns')
+    assert note in page and 'reimburse' not in page.lower()      # owner, 2026-12-28: WRRF does not cover expenses
 
 
 def test_youth_protection_row_opens_the_safety_page(client):

@@ -4,7 +4,8 @@
     says what just happened, once it has a date the card counts down and the registration status follows it.
     Recap cards: the archive list. The three archive figures live on the archive page only.
     Owner facts (2026-11-11): spectator costs and the live stream live ONCE, in Coming to watch (#watch); the 2026
-    documents are linked on calgames.org, never hosted or restated; 2027 formats are "expected" or "to be confirmed"
+    documents are linked, never restated, and the button stays hidden until staff add its link (calgames.org will
+    forward to this site); 2027 formats are "expected" or "to be confirmed"
     (#expect); results links come from the archive rows on the recap pages. The hosting band is hidden until
     calgames_host_show is on (staff see a preview). -#}
 {% from "partials/ui.html" import icon, icon_tile, chip, stat, media, art with context %}
@@ -202,8 +203,8 @@
         {% if packet %}
         <ul class="calgames-docs" role="list">
           {% for d in packet if d.title %}
-          {#- a row with its own link is a tile with an Open button; a row without one is a plain line (icon and name),
-              because the documents are reached through the calgames.org button below -#}
+          {#- a row with its own link is a tile with an Open button; a row without one is a plain line (icon and name);
+              the button below shows once staff set its link -#}
           <li class="calgames-doc{% if d.url|url_ok %} is-posted{% endif %}">
             {{ icon_tile(d.icon or 'document', 'white', 'sm') }}
             <span class="calgames-doc-body"><span class="calgames-doc-title">{{ d.title }}</span>{% if d.note %}<span class="calgames-doc-note">{{ d.note }}</span>{% endif %}</span>

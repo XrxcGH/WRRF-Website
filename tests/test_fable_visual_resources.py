@@ -71,7 +71,7 @@ def test_no_control_characters_in_app_or_asset_sources():
 def test_merch_does_not_name_team_grants_until_the_proposal_is_published(app, client):
     body = main_html(_get(client, '/merch'))
     labels = re.findall(r'class="merch-use-label">([^<]+)<', body)
-    assert labels == ['Field rental', 'Venue costs', 'Event supplies', 'Volunteer meals']
+    assert labels == ['Field rental', 'Venue costs', 'Event supplies']
     assert 'grant' not in visible_text(body).lower()
     assert 'grant' not in content.DEFAULTS['meta_merch_description'].lower()
     _set(app, 'grants_show', 'on')

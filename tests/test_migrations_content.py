@@ -66,6 +66,22 @@ def test_staff_edits_survive_and_superseded_values_upgrade(make_app, data_dir):
         assert db.scalar("SELECT type FROM content_blocks WHERE key = 'contact_address'") == 'textarea'
 
 
+@pytest.mark.parametrize('key', ['interns_note', 'merch_uses', 'calgames_docs_label', 'calgames_docs_url'])
+def test_owner_answers_of_december_2026_reach_saved_defaults_but_not_staff_words(make_app, key):
+    """The last old default moves to the new one, saved by staff or not; a value staff wrote stays."""
+    app = make_app()
+    old, new = content.SUPERSEDED[key][-1], content.stored_default(key)
+    if key == 'merch_uses':
+        own = json.dumps([{'icon': 'field', 'label': 'Our own row', 'feature_key': ''}])
+    else:
+        own = 'https://example.org/ours' if key.endswith('_url') else 'Our own words'
+    with app.app_context():
+        for value, editor, want in ((old, None, new), (old, 1, new), (own, 1, own)):
+            db.run('UPDATE content_blocks SET value = ?, updated_by = ? WHERE key = ?', [value, editor, key])
+            run_all(db.get_db())
+            assert db.scalar('SELECT value FROM content_blocks WHERE key = ?', [key]) == want
+
+
 def test_one_time_fixes_do_not_fight_staff(make_app):
     app = make_app()
     with app.app_context():
