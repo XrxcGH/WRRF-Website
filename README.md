@@ -9,7 +9,7 @@ Python (Flask, Jinja2, and the standard library's sqlite3). No Node, npm, build 
 server-rendered HTML, one small vanilla script (`public/assets/js/main.js`), and CSS; everything works with
 JavaScript off.
 
-All rights reserved, Western Region Robotics Forum. This is a private repository: there is no open-source license,
+All rights reserved, Western Region Robotics Forum. There is no open-source license,
 and the WRRF, CalGames, and Conference logos, marks, and any photographs of students are never licensed for reuse.
 
 Deploying or restoring the live site: see [DEPLOYMENT.md](DEPLOYMENT.md). Reporting a security problem: see
