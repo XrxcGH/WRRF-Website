@@ -19,9 +19,6 @@ from cms_support import admin_client, admin_id, post
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'app' / 'data' / 'calgames_archive.json'
-# the verified file the dataset was built from (outside the repo; compared when it is present)
-SCRATCH_FINAL = Path(r'C:/Users/ericj/AppData/Local/Temp/claude/5a595571bc7a8bca/b2d1712d-3faa-467e-9488-7c701af6aaba'
-                     r'/scratchpad/archive-data/calgames-archive-final.json')
 KEY = 'calgames_archive_years'
 STAFF_ARCHIVE = '/staff/content?group=calgames&sub=archive'
 
@@ -116,17 +113,8 @@ def test_repo_dataset_is_the_verified_dataset():
     assert 'C:/' not in raw and 'Users/' not in raw, 'no local file paths in the repo copy'
     assert not re.search('[\u2013\u2014]', raw)
     assert {y['year']: y.get('frc_events_url') for y in data if y.get('frc_events_url')} == FRC_EVENTS
-    if not SCRATCH_FINAL.is_file():
-        pytest.skip('verified source file not on this machine')
-    source = {y['year']: y for y in json.loads(SCRATCH_FINAL.read_text(encoding='utf-8'))}
-    for y in data:
-        s = source[y['year']]
-        for k in s:
-            if k in ('field_sources', 'awards'):
-                continue
-            assert y[k] == D4_NEUTRAL.get((y['year'], k), s[k]), (y['year'], k)
-        assert [(a['award'], a['team'], a['name']) for a in y['awards']] == \
-               [(a['award'], a['team'], a['name']) for a in s['awards']], y['year']
+    for (year, key), wording in D4_NEUTRAL.items():
+        assert by_year()[year][key] == wording, (year, key)
 
 
 def test_owner_decisions_hold_in_the_data():

@@ -26,8 +26,9 @@ for _k in ('ADMIN_EMAIL', 'ADMIN_PASSWORD', 'SESSION_SECRET', 'SMTP_HOST', 'SMTP
 
 ADMIN_EMAIL = 'admin@example.test'
 ADMIN_PASSWORD = 'Correct-Horse-Battery-9'
-OLD_SCRATCH = Path(r'C:/Users/ericj/AppData/Local/Temp/claude/c383f0a2794cf837/1ee96bae-5ab7-4bf6-a92e-18aff8eed053/scratchpad')
-OLD_DBS = {'migrated': OLD_SCRATCH / 'data', 'premigration': OLD_SCRATCH / 'data-pre'}
+# Copies of the Node-era database, outside the repo: set WRRF_OLD_DBS to the folder that holds data/ and data-pre/.
+OLD_DB_ROOT = Path(os.environ.get('WRRF_OLD_DBS', 'not-set'))
+OLD_DBS = {'migrated': OLD_DB_ROOT / 'data', 'premigration': OLD_DB_ROOT / 'data-pre'}
 
 CSRF_RE = re.compile(r'name="_csrf" value="([^"]+)"')
 

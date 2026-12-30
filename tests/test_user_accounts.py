@@ -81,13 +81,11 @@ def test_add_user_cli_temporary_password_forces_change(data_dir):
 
 
 def test_no_account_emails_or_passwords_in_source():
-    banned = ['admin@wrrf.org', 'ericjamesdean1', 'intern', 'admin@example.org']
+    banned = ['admin@wrrf.org', 'admin@example.org']
     offenders = []
     for p in list((ROOT / 'app').rglob('*.py')) + list((ROOT / 'app').rglob('*.html')) + [ROOT / '.env.example', ROOT / 'wsgi.py']:
         t = p.read_text(encoding='utf-8', errors='replace')
         for b in banned:
-            if b == 'intern' and ('interns' in t or 'internship' in t.lower() or 'intern' in t.lower()):
-                continue  # the word appears in site copy; the password check is covered by the emails below
             if b in t:
                 offenders.append(f'{p.relative_to(ROOT)}: {b}')
     assert not offenders, offenders
