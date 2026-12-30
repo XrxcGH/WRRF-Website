@@ -111,6 +111,20 @@ def test_rules_show_no_documents_button_until_staff_add_its_link(app, client):
     assert 'href="https://example.org/calgames-2026"' in rules and 'CalGames 2026 documents' in plain(rules)
 
 
+def test_rules_say_the_documents_are_not_posted_until_one_has_a_link(app, client):
+    from app import content
+    note = 'The 2026 documents are not posted here yet. Ask us for a copy'
+    rules = section(overview(client), 'rules')
+    assert note in plain(rules) and 'href="/contact?topic=calgames"' in rules
+    set_block(app, 'calgames_docs_url', 'https://example.org/calgames-2026')
+    assert note not in plain(section(overview(client), 'rules'))
+    set_block(app, 'calgames_docs_url', '')
+    rows = content.default_list('calgames_packet')
+    rows[0]['url'] = '/documents'
+    set_block(app, 'calgames_packet', json.dumps(rows))
+    assert note not in plain(section(overview(client), 'rules'))
+
+
 # ------------------------------------------------------------------ 3. 2027: expected or to be confirmed, never promised
 def test_what_to_expect_marks_each_format(client):
     expect = section(overview(client), 'expect')

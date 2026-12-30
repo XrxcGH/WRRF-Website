@@ -221,6 +221,9 @@ BLOCKS = [
                {'icon': 'clipboard', 'title': 'Team Information Packet', 'url': '', 'note': ''},
                {'icon': 'award', 'title': 'Awards Slate', 'url': '', 'note': ''}]},
     ('calgames_packet_open', PAGE, 'Rules: link text for a document with a direct link', 'text', 'Open'),
+    ('calgames_docs_missing', PAGE, 'Rules: note while no document has a link', 'html',
+     '<p>The 2026 documents are not posted here yet. <a href="/contact?topic=calgames">Ask us for a copy</a>.</p>',
+     'Shows only while no document above has a link and the documents button is hidden. Leave blank for no note.'),
     ('calgames_docs_label', PAGE, 'Rules: documents button text', 'text', 'CalGames 2026 documents'),
     ('calgames_docs_url', PAGE, 'Rules: documents button link', 'url', '',
      'Where teams find the rule changes, schedule, team packet, and awards slate. Leave blank to hide the button. Do '
