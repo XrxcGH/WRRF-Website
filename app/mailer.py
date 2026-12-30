@@ -265,6 +265,7 @@ def queue_confirmation(app, settings, *, email: str, form: str, ip: str, blocks,
     Call it only after the message is stored. Never raises: any problem means no email and a log line.
     """
     from . import db
+    from .security import rate_key
     try:
         if str(blocks.get('contact_confirm_email', 'off')).strip().lower() != 'on':
             return 'skipped:off'
@@ -293,9 +294,14 @@ def queue_confirmation(app, settings, *, email: str, form: str, ip: str, blocks,
                     return db.scalar(f'SELECT COUNT(*) FROM confirmation_log WHERE {column} = ? AND created_at >= ? '
                                      f'AND status IN ({marks})', [value, since, *COUNTED], 0)
 
+                def used_by_ip() -> int:      # full addresses are stored; an IPv6 client counts as its /64
+                    rows = db.all(f'SELECT ip FROM confirmation_log WHERE created_at >= ? AND status IN ({marks})',
+                                  [since, *COUNTED])
+                    return sum(rate_key(r['ip']) == rate_key(ip) for r in rows)
+
                 if used('email', address) >= CONFIRM_PER_ADDRESS:
                     reason = 'address-cap'
-                elif ip and used('ip', ip) >= CONFIRM_PER_IP:
+                elif ip and used_by_ip() >= CONFIRM_PER_IP:
                     reason = 'ip-cap'
                 elif db.scalar(f'SELECT COUNT(*) FROM confirmation_log WHERE created_at >= ? AND status IN ({marks})',
                                [since, *COUNTED], 0) >= CONFIRM_PER_DAY:

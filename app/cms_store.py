@@ -34,6 +34,7 @@ from .sanitize import clean_html, no_dashes, safe_https_url, safe_media_path, sa
 MAX_LIST_ROWS = 100
 TEXT_MAX = 500
 TEXTAREA_MAX = 8000
+LINK_MAX = 2048
 HTML_MAX = 60000
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$")
 DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
@@ -87,7 +88,7 @@ def invalidate() -> None:
             current_app.logger.debug('search index invalidation skipped', exc_info=True)
 
 
-def clean_text(value, max_len: int = TEXT_MAX) -> str:
+def clean_text(value, max_len: int | None = TEXT_MAX) -> str:
     """One line of plain text: control characters removed, whitespace collapsed. A no-break space is kept: defaults
     use one to hold a pair together ("AB 506" with U+00A0), and a save that turned it into a plain space would
     mark an untouched block as edited."""
@@ -99,7 +100,7 @@ def clean_text(value, max_len: int = TEXT_MAX) -> str:
     return v[:max_len].strip(' ')
 
 
-def clean_multiline(value, max_len: int = TEXTAREA_MAX) -> str:
+def clean_multiline(value, max_len: int | None = TEXTAREA_MAX) -> str:
     if value is None:
         return ''
     v = unicodedata.normalize('NFC', str(value)).replace('\r\n', '\n').replace('\r', '\n')
@@ -127,7 +128,7 @@ def clean_email(value, label: str = 'Email', field: str | None = None, required:
 
 
 def clean_link(value, label: str = 'Link', field: str | None = None, https_only: bool = False) -> str:
-    raw = clean_text(value, 2048)
+    raw = clean_text(value, LINK_MAX)
     if not raw:
         return ''
     if re.match(r'^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(/|$)', raw, re.I):
@@ -236,24 +237,31 @@ def is_link_key(key: str) -> bool:
         return False
 
 
+def _fits(value: str, max_len: int, label: str, field: str | None) -> str:
+    """`value`, or an error when it is over the limit: text is never cut without telling the person who wrote it."""
+    if len(value) > max_len:
+        raise ValidationError(f'{label} is too long ({len(value):,} characters; the limit is {max_len:,}).', field)
+    return value
+
+
 def validate_field(ftype: str, value, label: str, field: str | None = None, key: str = '') -> str:
     """Validate one value of a block or list field by type. Returns the stored string."""
     if ftype == 'text':
-        v = clean_text(value)
+        v = _fits(clean_text(value, None), TEXT_MAX, label, field)
         if is_email_key(key):
             return clean_email(v, label, field)
         if is_link_key(key):
             return clean_link(v, label, field)
-        return no_dashes(v)  # brand rule: ranges read "to", other en/em dashes become commas
+        return _fits(no_dashes(v), TEXT_MAX, label, field)  # brand rule: ranges read "to", other en/em dashes become commas
     if ftype == 'textarea':
-        return no_dashes(clean_multiline(value))
+        return _fits(no_dashes(clean_multiline(value, None)), TEXTAREA_MAX, label, field)
     if ftype == 'html':
         raw = '' if value is None else str(value)
         if len(raw) > HTML_MAX:
             raise ValidationError(f'{label} is too long (more than {HTML_MAX:,} characters).', field)
         return no_dashes(clean_html(raw).strip(), html=True)
     if ftype == 'url':
-        return clean_link(value, label, field)
+        return clean_link(_fits(clean_text(value, None), LINK_MAX, label, field), label, field)
     if ftype == 'image':
         return clean_image_path(value, label, field)
     if ftype == 'toggle':
@@ -962,6 +970,10 @@ def _person_values(form) -> dict:
     }
 
 
+def _last_person_sort(kind: str) -> int:
+    return int(db.scalar('SELECT COALESCE(MAX(sort), 0) + 10 FROM people WHERE kind = ?', [kind], 0) or 0)
+
+
 PERSON_FIELDS = ('kind', 'name', 'role', 'bio', 'email', 'is_lead', 'sort', 'active')
 
 
@@ -990,6 +1002,8 @@ def _photo_upload(file, name: str, user_id) -> str | None:
 def create_person(form, files, user_id) -> int:
     v = _person_values(form)
     photo = _photo_upload(files.get('photo_file'), v['name'], user_id)
+    if not form.get('sort'):
+        v['sort'] = _last_person_sort(v['kind'])
     cols = ', '.join(PERSON_FIELDS)
     with db.transaction():
         cur = db.run(f'INSERT INTO people ({cols}, photo, updated_at, updated_by) '
@@ -1004,6 +1018,8 @@ def update_person(person_id, form, files, user_id) -> dict:
     person = get_person(person_id)
     check_version('people', person['id'], form)
     v = _person_values(form)
+    if not form.get('sort'):      # the form has no order field: keep the place, or go last in a new group
+        v['sort'] = person['sort'] if v['kind'] == person['kind'] else _last_person_sort(v['kind'])
     new_photo = _photo_upload(files.get('photo_file'), v['name'], user_id)
     photo = person['photo']
     if new_photo:

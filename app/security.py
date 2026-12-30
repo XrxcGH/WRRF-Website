@@ -69,6 +69,21 @@ def client_ip() -> str:
     return ip
 
 
+def rate_key(ip: str) -> str:
+    """What a per-IP limit counts by. One home or server normally holds a whole IPv6 /64 and can use a new address for
+    every request, so an IPv6 client is its /64 network; an IPv4-mapped address is its IPv4 address. Logs and stored
+    messages keep the full address (client_ip())."""
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:        # 'unknown'
+        return ip
+    if addr.version == 4:
+        return ip
+    if addr.ipv4_mapped:
+        return str(addr.ipv4_mapped)
+    return str(ipaddress.ip_network((int(addr) >> 64 << 64, 64)))
+
+
 def _warn_direct_exposure(trusted: int) -> None:
     """With TRUSTED_PROXIES > 0 every request should arrive through the proxy, which always adds
     X-Forwarded-For. One without it means the app is reachable directly, and then anyone can spoof the
@@ -170,7 +185,7 @@ def check_rate(limiter: RateLimiter | str, key: str | None = None, description: 
     lim = LIMITERS[limiter] if isinstance(limiter, str) else limiter
     if current_app.config.get('RATELIMIT_DISABLED'):
         return
-    allowed, retry = lim.hit(key or client_ip())
+    allowed, retry = lim.hit(key or rate_key(client_ip()))
     if not allowed:
         raise RateLimited(retry, description)
 
@@ -517,12 +532,15 @@ def _parse_utc(value) -> datetime | None:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
-def _fail_key(email: str) -> str:
+def _client_or_local() -> str:
     try:
-        ip = client_ip()
+        return client_ip()
     except RuntimeError:  # no request context (CLI, tests)
-        ip = 'local'
-    return f'{email}|{ip}'
+        return 'local'
+
+
+def _fail_key(email: str) -> str:
+    return f'{email}|{rate_key(_client_or_local())}'
 
 
 def login_email_check(email: str, description: str | None = None) -> None:
@@ -579,7 +597,7 @@ def authenticate(email: str, password: str) -> tuple[dict | None, str]:
                    [fails, lock, db.now_iso(), row['id']])
             if fails == LOCK_AFTER or (lock and fails % LOCK_AFTER == 0):
                 db.audit(row['id'], 'login_locked',
-                         f'{fails} failed sign-ins in a row; latest from {_fail_key(email).rsplit("|", 1)[-1]}')
+                         f'{fails} failed sign-ins in a row; latest from {_client_or_local()}')
         return None, 'inactive' if ok else 'bad_password'
     updates = ['failed_logins = 0', 'locked_until = NULL', 'last_login_at = ?']
     params: list = [db.now_iso()]

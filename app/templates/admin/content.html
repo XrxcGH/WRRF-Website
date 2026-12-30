@@ -30,7 +30,7 @@
     {% set described = [('e-' ~ fid) if err else '', ('h-' ~ fid) if f.hint else '']|select|join(' ') %}
     <label for="{{ fid }}">{{ f.short or f.label }}</label>
     {% if ftype == 'textarea' or ftype == 'html' %}
-      <textarea id="{{ fid }}" name="{{ fname }}" rows="{{ 4 if ftype == 'html' else 3 }}" data-autogrow{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>{{ value or '' }}</textarea>
+      <textarea id="{{ fid }}" name="{{ fname }}" rows="{{ 4 if ftype == 'html' else 3 }}" data-autogrow{% if ftype == 'textarea' %} maxlength="8000"{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>{{ value or '' }}</textarea>
       {% if ftype == 'html' %}<p class="field-hint">Formatted text: keep tags such as &lt;strong&gt;bold&lt;/strong&gt; and &lt;a href="/page"&gt;links&lt;/a&gt; as they are.</p>{% endif %}
     {% elif ftype == 'toggle' %}
       <select id="{{ fid }}" name="{{ fname }}"{% if described %} aria-describedby="{{ described }}"{% endif %}>
@@ -39,9 +39,9 @@
       </select>
     {% elif f.grow and idx != '__INDEX__' %}
       {#- a column that holds a sentence: one line that wraps and grows, so the whole value can be read -#}
-      <textarea id="{{ fid }}" name="{{ fname }}" rows="1" class="admin-oneline" data-autogrow{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>{{ value or '' }}</textarea>
+      <textarea id="{{ fid }}" name="{{ fname }}" rows="1" class="admin-oneline" data-autogrow maxlength="{{ 2048 if ftype == 'url' else 500 }}"{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>{{ value or '' }}</textarea>
     {% else %}
-      <input id="{{ fid }}" name="{{ fname }}" type="text" value="{{ value or '' }}"{% if ftype == 'url' or f.name.endswith('url') or f.name == 'href' %} inputmode="url" placeholder="https://... or /page"{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>
+      <input id="{{ fid }}" name="{{ fname }}" type="text" value="{{ value or '' }}" maxlength="{{ 2048 if ftype == 'url' else 500 }}"{% if ftype == 'url' or f.name.endswith('url') or f.name == 'href' %} inputmode="url" placeholder="https://... or /page"{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>
     {% endif %}
     {% if f.hint %}<p class="field-hint" id="h-{{ fid }}">{{ f.hint }}</p>{% endif %}
     {% if err %}<p class="field-error" id="e-{{ fid }}">{{ err }}</p>{% endif %}
@@ -97,7 +97,7 @@
         <input id="{{ fid }}" name="b.{{ b.key }}" type="text" inputmode="url" value="{{ b.value }}" placeholder="https://..., mailto:, tel: or /page" maxlength="2048"{% if err %} aria-invalid="true"{% endif %}>
         {% if b.value and b.opens|url_ok %}<p class="caption admin-opens">Opens: <a href="{{ b.opens|url_ok }}" target="_blank" rel="noopener" data-prefetch="off">{{ b.opens|truncate(70) }}<span class="visually-hidden"> (opens in a new tab)</span></a></p>{% endif %}
       {% elif b.type == 'textarea' %}
-        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="4" data-autogrow{% if err %} aria-invalid="true"{% endif %}>{{ b.value }}</textarea>
+        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="4" data-autogrow maxlength="8000"{% if err %} aria-invalid="true"{% endif %}>{{ b.value }}</textarea>
         <p class="caption">Plain text. Line breaks are kept.</p>
       {% elif b.type == 'html' %}
         {% if b.as_paragraphs %}<input type="hidden" name="b.{{ b.key }}.paras" value="1">{% endif %}
