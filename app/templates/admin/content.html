@@ -82,13 +82,17 @@
     {% set bad %}{% if err %} aria-invalid="true" aria-describedby="e-{{ fid }}{% if b.hint %} h-{{ fid }}{% endif %}"{% elif b.hint %} aria-describedby="h-{{ fid }}"{% endif %}{% endset %}
     <div class="admin-block{% if b.half %} admin-block--half{% endif %}{% if err or errors.get('b.' ~ b.key ~ '.file') or errors.get('b.' ~ (b.alt_key or '')) %} is-error{% endif %}" id="block-{{ b.key }}" data-filter-text="{{ section }} {{ b.label }} {{ b.key }} {{ b.page }} {{ b.hint or '' }}">
       <div class="admin-block-head">
-        {% if b.type in ('list', 'image') %}<h3 class="admin-block-title h4" id="t-{{ b.key }}">{{ b.label }}</h3>{% else %}<label for="{{ fid }}">{{ b.label }}</label>{% endif %}
+        {% if b.type in ('list', 'image') or b.locked %}<h3 class="admin-block-title h4" id="t-{{ b.key }}">{{ b.label }}</h3>{% else %}<label for="{{ fid }}">{{ b.label }}</label>{% endif %}
         <span class="admin-key">{{ b.type_label }}</span>
         {% if q %}{{ chip(b.page|group_title, 'info') }}{% endif %}
         {% if saved == b.key %}{{ chip('Saved', 'open') }}{% elif b.edited %}{{ chip('Edited', 'staff') }}{% endif %}
       </div>
       {% if b.hint %}<p class="field-hint" id="h-{{ fid }}">{{ b.hint }}</p>{% endif %}
 
+      {% if b.locked %}
+      {% if b.type == 'text' %}<p>{{ b.value }}</p>{% elif b.type == 'toggle' %}<p>{{ 'On' if b.value == 'on' else 'Off' }}</p>{% endif %}
+      <p class="admin-note">Only administrators can change this, because it decides who receives safety messages.</p>
+      {% else %}
       <input type="hidden" name="base.{{ b.key }}" value="{{ b.base }}">
       {% if b.alt_key %}<input type="hidden" name="base.{{ b.alt_key }}" value="{{ b.alt_base }}">{% endif %}
       {% if b.type == 'text' and b.grow %}
@@ -197,6 +201,7 @@
           <button type="submit" class="btn btn--green btn--sm" name="_action" value="save:{{ b.key }}">Save<span class="visually-hidden"> {{ b.label }}</span></button>
         </div>
       </div>
+      {% endif %}
     </div>
 {%- endmacro %}
 

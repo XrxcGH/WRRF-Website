@@ -1385,8 +1385,10 @@
   feature('password', function () {
     $$('input[data-password-toggle]').forEach(function (input) {
       var wrap = el('span', { 'class': 'password-field' });
+      var had = doc.activeElement === input;   // moving a field drops the focus it holds
       input.parentNode.insertBefore(wrap, input);
       wrap.appendChild(input);
+      if (had) input.focus();
       var show = t('passwordShow', ''), hide = t('passwordHide', '');
       var btn = el('button', { type: 'button', 'class': 'password-toggle', 'aria-pressed': 'false', 'aria-label': show || input.getAttribute('data-password-toggle') || 'Show' }, [icon('eye', 20)]);
       on(btn, 'click', function () {

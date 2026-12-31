@@ -44,7 +44,7 @@
       <div class="admin-aside">
       <div class="admin-aside-settings" role="group" aria-labelledby="page-publishing">
         <p class="label" id="page-publishing">Publishing</p>
-        {{ check('published', 'Published: anyone can open it', page.published in (1, '1', 'on', True), switch=True) }}
+        {{ check('published', 'Publish this page for everyone', page.published in (1, '1', 'on', True), switch=True) }}
         {{ check('show_in_footer', 'List it in the site footer', page.show_in_footer in (1, '1', 'on', True), switch=True, hint='Only published pages appear in the footer.') }}
         {{ input('sort', 'Order in lists', page.sort or 0, type='number', errors=errors, hint='Lower numbers show first.') }}
       </div>

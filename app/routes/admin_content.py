@@ -25,6 +25,7 @@ from flask import Blueprint, current_app, flash, redirect, request, session, url
 
 from .. import cms_store, content, media
 from ..cms_store import ValidationError
+from ..security import current_user
 from .admin import guard, render_staff, uid
 
 bp = Blueprint('admin_content', __name__, url_prefix='/staff/content')
@@ -284,6 +285,7 @@ def _items(rows: list[dict], submitted: dict | None = None) -> list[dict]:
             continue
         item = dict(r)
         item['base'] = cms_store.block_base(r['key'], r['value'])     # the stored value, never the submitted one
+        item['locked'] = not cms_store.can_edit_block(r['key'], (current_user() or {}).get('role'))
         item['type_label'] = TYPE_LABELS.get(r['type'], r['type'])
         item['is_email'] = r['type'] == 'text' and cms_store.is_email_key(r['key'])
         item['is_link'] = r['type'] == 'text' and cms_store.is_link_key(r['key'])

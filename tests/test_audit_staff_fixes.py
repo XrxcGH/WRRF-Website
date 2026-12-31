@@ -214,3 +214,40 @@ def test_older_safety_messages_are_flagged_once(rapp):  # noqa: F811
         db.run("DELETE FROM wrrf_meta WHERE key LIKE '%safety-messages-v1%'")
         importlib.import_module('app.migrations.195_safety_messages').run(db.get_db())
         assert [r['safety'] for r in db.all('SELECT safety FROM contact_messages ORDER BY id DESC LIMIT 3')] == [0, 1, 1]
+
+
+def test_only_administrators_change_who_receives_safety_messages(ac, rapp):  # noqa: F811
+    import json
+    from app import content
+    ed = editor_client(rapp)
+    topics = [dict(r, key='general') if r['key'] == 'safety' else dict(r) for r in content.default_list('contact_form_topics')]
+    rows = {'l.contact_form_topics.present': '1'}
+    for i, row in enumerate(topics):
+        rows[f'l.contact_form_topics._row.{i}'] = '1'
+        for name, value in row.items():
+            rows[f'l.contact_form_topics.{name}'] = [*rows.get(f'l.contact_form_topics.{name}', []), value]
+    before = {k: _one(rapp, 'SELECT value FROM content_blocks WHERE key = ?', [k])['value']
+              for k in ('contact_safety_email', 'safety_address_live', 'contact_email', 'contact_form_topics')}
+    for data in ({'b.contact_safety_email': 'me@example.test'}, {'b.contact_email': 'me@example.test'},
+                 {'b.safety_address_live': 'on', 'b.safety_address_live.present': '1'}, rows,
+                 {'b.contact_safety_email': 'me@example.test', 'b.contact_sent_title': 'Mixed with an allowed field'}):
+        r = post(ed, '/staff/content', {'_action': 'save', **data}, page='/staff/content')
+        assert r.status_code == 400 and 'only administrators can change this' in text(r), data
+    assert not _one(rapp, "SELECT 1 AS x FROM content_blocks WHERE value = 'Mixed with an allowed field'")
+    _run(rapp, "UPDATE content_blocks SET value = 'on' WHERE key = 'safety_address_live'")
+    post(ed, '/staff/content', {'_action': 'reset:safety_address_live'}, page='/staff/content')
+    assert _one(rapp, "SELECT value FROM content_blocks WHERE key = 'safety_address_live'")['value'] == 'on'
+    _run(rapp, 'UPDATE content_blocks SET value = ? WHERE key = ?', [before['safety_address_live'], 'safety_address_live'])
+    assert before == {k: _one(rapp, 'SELECT value FROM content_blocks WHERE key = ?', [k])['value'] for k in before}
+    assert any(r['key'] == 'safety' for r in json.loads(before['contact_form_topics']))
+    assert post(ac, '/staff/content', {'_action': 'save', **rows}, page='/staff/content').status_code == 302
+    after = json.loads(_one(rapp, "SELECT value FROM content_blocks WHERE key = 'contact_form_topics'")['value'])
+    assert len(after) == len(topics) and not any(r['key'] == 'safety' for r in after)     # the same form works for an administrator
+    for group in ('global', 'contact'):
+        page = text(ed.get(f'/staff/content?group={group}'))
+        assert 'Only administrators can change this' in page and 'name="b.contact_safety_email"' not in page
+        assert 'l.contact_form_topics.' not in page
+    assert post(ed, '/staff/content', {'_action': 'save', 'b.contact_sent_title': 'Sent'}, page='/staff/content').status_code == 302
+    assert 'name="b.contact_safety_email"' in text(ac.get('/staff/content?group=global'))
+    assert post(ac, '/staff/content', {'_action': 'save', 'b.contact_safety_email': 'safety@example.test'},
+                page='/staff/content').status_code == 302

@@ -392,7 +392,24 @@ def _current_raw(key: str) -> str | None:
     return row['value'] if row else None
 
 
+# Content that decides who receives safety messages and which messages count as one: the safety address and its
+# switch, the primary address (used until the safety address is live), and the topics of the contact form.
+SAFETY_SETTINGS = ('contact_safety_email', 'safety_address_live', 'contact_email', 'contact_form_topics')
+
+
+def can_edit_block(key: str, role: str | None) -> bool:
+    return key not in SAFETY_SETTINGS or role in SAFETY_READERS
+
+
+def _check_block_access(key: str, user_id: int | None) -> None:
+    """Every staff write of a block passes here. No user id means the site itself (upgrades, commands)."""
+    if user_id and not can_edit_block(key, db.scalar('SELECT role FROM users WHERE id = ?', [user_id])):
+        raise ValidationError(f'{content.BY_KEY[key]["label"]}: only administrators can change this, because it '
+                              'decides who receives safety messages.', 'b.' + key)
+
+
 def _write_block(key: str, stored: str, user_id: int | None) -> None:
+    _check_block_access(key, user_id)
     b = content.BY_KEY[key]
     cur = db.run('UPDATE content_blocks SET value = ?, updated_at = ?, updated_by = ? WHERE key = ?',
                  [stored, _now(), user_id or 0, key])
@@ -782,6 +799,7 @@ def list_move_row(key: str, index: int, direction: str, user_id: int | None, row
 def reset_block(key: str, user_id: int | None) -> list[str]:
     """Return a block (and an image's alt partner) to the code default. Marks it untouched again."""
     block_def(key)
+    _check_block_access(key, user_id)
     keys = [key]
     if content.BY_KEY[key]['type'] == 'image' and alt_key(key) in content.BY_KEY:
         keys.append(alt_key(key))
