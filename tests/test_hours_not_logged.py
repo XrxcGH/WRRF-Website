@@ -130,7 +130,7 @@ def test_the_volunteer_page_shows_the_new_friday_row(client):
         assert old not in text, old
     # The role card and the home page keep their own shorter wording, which agrees with the row.
     assert 'Set up Thursday night and Friday.' in text
-    assert 'Load-in and inspection' in visible_text(main_html(_get(client, '/')))
+    assert 'Load-in and practice matches' in visible_text(main_html(_get(client, '/')))
 
 
 # ------------------------------------------------------------------------------------------- the hours answer

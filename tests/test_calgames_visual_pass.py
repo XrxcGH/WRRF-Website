@@ -124,6 +124,8 @@ def test_every_calgames_page_ends_with_the_language_help_line(client, path):
 
 # ------------------------------------------------------------------ FV-CG-10: only real controls look like controls
 def test_a_document_without_a_link_is_a_plain_line_and_one_with_a_link_is_a_tile(client, app):
+    from app import content
+    set_list(app, 'calgames_packet', [{**r, 'url': ''} for r in content.default_list('calgames_packet')])
     main = main_html(client.get('/calgames').get_data(as_text=True))
     docs = re.search(r'<ul class="calgames-docs".*?</ul>', main, re.S).group(0)
     assert docs.count('<li class="calgames-doc">') == 4 and 'is-posted' not in docs
@@ -133,8 +135,7 @@ def test_a_document_without_a_link_is_a_plain_line_and_one_with_a_link_is_a_tile
         assert not re.search(rf'(?<![-\w]){prop}', plain), prop
     posted = rules('.calgames-doc.is-posted')[0]
     assert 'border: 1px solid var(--hairline)' in posted and 'background: var(--white)' in posted
-    from app import content
-    rows = content.default_list('calgames_packet')
+    rows = [{**r, 'url': ''} for r in content.default_list('calgames_packet')]
     rows[0]['url'] = 'https://calgames.org/rules.pdf'
     set_list(app, 'calgames_packet', rows)
     main = main_html(client.get('/calgames').get_data(as_text=True))

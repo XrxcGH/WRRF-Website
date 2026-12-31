@@ -96,7 +96,7 @@ BLOCKS = [
          _q('Which game do teams play?',
             '<p>The most recent <em>FIRST</em> Robotics Competition game, with a few CalGames rule changes. See <a '
             'href="/calgames#rules">Rules and Schedule</a>.</p>',
-            'calgames', 'CalGames 2026 Team Information Packet, section 2'),
+            'calgames', 'Owner, 2026-12-30 (true of CalGames 2026)'),
          _q('Do eliminated teams keep playing?',
             '<p>Not at CalGames 2026. Mentor Matches and Human Player Matches for 2027 are to be confirmed; see <a '
             'href="/calgames#expect">What to expect in 2027</a>.</p>',

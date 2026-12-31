@@ -215,7 +215,7 @@
           {% endfor %}
         </ul>
         {% endif %}
-        {% if packet and blocks.calgames_docs_missing and not blocks.calgames_docs_url|url_ok and not packet|selectattr('url')|list %}
+        {% if packet and blocks.calgames_docs_missing and not blocks.calgames_docs_url|url_ok and packet|rejectattr('url')|list %}
         <div class="caption calgames-reg-note">{{ blocks.calgames_docs_missing|rich }}</div>
         {% endif %}
         {% if blocks.calgames_docs_label and blocks.calgames_docs_url|url_ok %}

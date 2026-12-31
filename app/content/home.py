@@ -111,9 +111,9 @@ BLOCKS = [
      'About 35 words. Dates and venue are not typed here: they come from Staff, Events.'),
     {'key': 'home_calgames_points', 'page': PAGE, 'label': 'CalGames: the weekend in three steps', 'type': 'list',
      'schema': _POINTS, 'hint': 'Three short steps. ' + _ICON_HINT,
-     'value': [{'icon': 'wrench', 'title': 'Friday', 'text': 'Load-in and inspection'},
-               {'icon': 'flag-checkered', 'title': 'Saturday', 'text': 'Practice and qualification matches'},
-               {'icon': 'trophy', 'title': 'Sunday', 'text': 'Playoffs and awards'}]},
+     'value': [{'icon': 'wrench', 'title': 'Friday', 'text': 'Load-in and practice matches'},
+               {'icon': 'flag-checkered', 'title': 'Saturday', 'text': 'Qualification matches'},
+               {'icon': 'trophy', 'title': 'Sunday', 'text': 'Final qualification matches, playoffs, and awards'}]},
     ('home_calgames_button_label', PAGE, 'CalGames: button text', 'text', 'Explore CalGames'),
     ('home_calgames_button_url', PAGE, 'CalGames: button link', 'url', '/calgames'),
     ('home_calgames_image', PAGE, 'CalGames: picture', 'image', '',
@@ -248,6 +248,12 @@ BLOCKS = [
 
 # Earlier defaults that move to the current text even if a staff save stored them unchanged.
 SUPERSEDED = {
+    # the days did not match the published CalGames 2026 schedule (owner, 2026-12-30)
+    'home_calgames_points': [[
+        {'icon': 'wrench', 'title': 'Friday', 'text': 'Load-in and inspection'},
+        {'icon': 'flag-checkered', 'title': 'Saturday', 'text': 'Practice and qualification matches'},
+        {'icon': 'trophy', 'title': 'Sunday', 'text': 'Playoffs and awards'},
+    ]],
     # the Merch page says proceeds pay for the events; Home now says the same
     'home_merch_text': ['Proceeds support our programs.'],
     # one wording for a finished countdown on Home, Calendar, CalGames, and Conference

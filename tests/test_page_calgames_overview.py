@@ -111,7 +111,16 @@ def test_rules_show_no_documents_button_until_staff_add_its_link(app, client):
     assert 'href="https://example.org/calgames-2026"' in rules and 'CalGames documents' in plain(rules)
 
 
-def test_rules_say_the_documents_are_not_posted_until_one_has_a_link(app, client):
+def test_the_published_2026_rules_and_schedule_open_and_the_internal_documents_do_not(client):
+    rules = section(overview(client), 'rules')
+    assert re.findall(r'doc-note">([^<]*)<', rules) == ['2026', '2026, PDF'] and rules.count('calgames-doc is-posted') == 2
+    assert 'https://docs.google.com/document/d/1eiEJKbv4XZfz9gXICezaE24NKSZMgcTmf4UwkMkACRU/' in rules
+    assert 'href="/assets/docs/calgames-2026-schedule.pdf"' in rules
+    r = client.get('/assets/docs/calgames-2026-schedule.pdf')
+    assert r.status_code == 200 and r.mimetype == 'application/pdf' and r.get_data()[:5] == b'%PDF-'
+
+
+def test_rules_say_documents_will_be_posted_until_every_one_has_a_link(app, client):
     from app import content
     note = 'Documents for the next CalGames will be posted here.'
     rules = section(overview(client), 'rules')
@@ -120,7 +129,8 @@ def test_rules_say_the_documents_are_not_posted_until_one_has_a_link(app, client
     assert note not in plain(section(overview(client), 'rules'))
     set_block(app, 'calgames_docs_url', '')
     rows = content.default_list('calgames_packet')
-    rows[0]['url'] = '/documents'
+    for row in rows:
+        row['url'] = row['url'] or 'https://example.org/document'
     set_block(app, 'calgames_packet', json.dumps(rows))
     assert note not in plain(section(overview(client), 'rules'))
 
