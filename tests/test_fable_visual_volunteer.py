@@ -231,11 +231,7 @@ def test_vc04_phone_topics_are_two_across_and_no_chip_sits_beside_an_empty_cell(
     phone = re.search(r'@container contact-form \(max-width: 519\.98px\) \{(.*?)\n\}', css, re.S).group(1)
     assert 'grid-template-columns: repeat(2, minmax(0, 1fr))' in phone and 'gap: var(--space-2)' in phone
     assert re.search(r'@container contact-form \(max-width: 339\.98px\) \{\s*\.contact-topic-chip--wide \{ grid-column: 1 / -1; \}', css)
-    # RC2-12 replaced the "last odd chip spans the row" rule that stood here: from 340px the row is a flex row whose
-    # chips ask for half and never go under their one-line width, so the browser gives a whole row to a lone last chip
-    # AND to any label half a row cannot hold (tests/test_public_polish_rc2.py holds the details)
-    wider = re.search(r'@container contact-form \(min-width: 340px\) and \(max-width: 519\.98px\) \{(.*?)\n\}', css, re.S).group(1)
-    assert '.contact-topic-grid { display: flex; }' in wider and 'flex: 1 1 calc(50%' in wider
+    # at 340px and wider every chip is one of two equal columns (tests/test_public_polish_rc2.py)
     assert 'nth-of-type(odd)' not in css
     chips = _chips(main_html(_page(client, '/contact')))
     rows = _rows_on_the_narrowest_phone(chips)

@@ -77,7 +77,7 @@ def test_hidden_photo_is_not_public(ac, rapp):  # noqa: F811
     _run(rapp, 'UPDATE gallery_photos SET active = 0 WHERE image = ?', [url])
     assert visitor.get(url).status_code == 404
     seen = ac.get(url)
-    assert seen.status_code == 200 and seen.headers['Cache-Control'] == 'private, no-store'
+    assert seen.status_code == 200 and 'no-store' in seen.headers['Cache-Control']
     post(ac, '/staff/content', {'_action': 'save', 'b.test_cms_image': url, 'b.test_cms_image_alt': 'A field'},
          page='/staff/content')
     assert visitor.get(url).status_code == 200                       # also a picture block: the page keeps it

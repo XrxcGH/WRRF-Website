@@ -67,7 +67,7 @@ def test_csrf_expired_token(app, monkeypatch):
     token = get_csrf(c)
     monkeypatch.setattr(sec, 'CSRF_MAX_AGE', -1)
     r = c.post('/contact', data=_contact(token))
-    assert r.status_code == 403 and 'too long' in r.get_data(as_text=True)
+    assert r.status_code == 403 and 'This form expired' in r.get_data(as_text=True)
 
 
 def test_csrf_origin_and_referer_checks(client):

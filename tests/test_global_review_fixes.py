@@ -124,7 +124,7 @@ def test_short_screens_touch_targets_and_forced_colours():
     for sel in ('.link-arrow', '.card-link', '.breadcrumb a', '.footer-links a', '.cal-pill', '.contact-method-email'):
         assert sel in touch
     assert 'min-height: 44px' in touch
-    forced = CSS.split('@media (forced-colors: active) {', 1)[1].split('\n}', 1)[0]
+    forced = ''.join(part.split('\n}', 1)[0] for part in CSS.split('@media (forced-colors: active) {')[1:])
     assert '.nav-link, .nav-menu-link { forced-color-adjust: auto; color: ButtonText; }' in forced
     assert 'svg.icon' in forced and 'CanvasText' in forced
 

@@ -503,7 +503,7 @@ def test_sign_in_button_on_the_403_page_matches_the_footer_link(app):
     assert content.DEFAULTS['layout_staff_login'] == content.DEFAULTS['layout_footer_staff'] == 'Staff Sign-In'
     assert 'Staff sign-in' in content.SUPERSEDED['layout_staff_login']
     assert "or 'Staff Sign-In'" in (TEMPLATES / 'errors' / '403.html').read_text(encoding='utf-8')
-    r = app.test_client().post('/contact', data={'name': 'x'})   # a form post without its token: the 403 page
+    r = app.test_client().post('/staff/login', data={'email': 'x'})   # a staff form post without its token: the 403 page
     assert r.status_code == 403
     page = r.get_data(as_text=True)
     assert 'Staff Sign-In</a>' in page and 'Staff sign-in' not in page

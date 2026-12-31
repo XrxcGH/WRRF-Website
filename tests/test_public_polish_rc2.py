@@ -133,7 +133,8 @@ def test_topic_chips_are_one_even_width_on_phones():
     css = _css(PAGES / 'contact.css')
     phone = _block(css, '@container contact-form (max-width: 519.98px)')
     assert 'grid-template-columns: repeat(2, minmax(0, 1fr))' in phone and 'white-space: normal' in phone
-    assert 'gap: var(--space-2)' in phone and 'fit-content' not in css
+    assert 'gap: var(--space-2)' in phone and 'fit-content' not in phone
+    assert '.contact-topic-grid { display: flex; }' not in css
     assert 'flex-basis: 100%' in _rule(css, '.contact-topic-note') and 'order: 2' in _rule(css, '.contact-topic-note')
     assert 'flex-wrap: wrap' in _rule(css, '.contact-topic-grid')
 

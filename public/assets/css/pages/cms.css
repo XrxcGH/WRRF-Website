@@ -124,4 +124,4 @@ main:has(> .error-head) { display: flex; flex-direction: column; }
 main:has(> .error-head) > :last-child { flex: 1 0 auto; }
 
 /* phones: a wide table in staff-written text scrolls on its own instead of widening the page */
-@media (max-width: 599.98px) { .custom-page-prose table { display: block; overflow-x: auto; } }
+@media (max-width: 599.98px) { .custom-page-prose table { display: block; overflow-x: auto; padding-bottom: var(--space-2); } }

@@ -280,9 +280,9 @@ def _old(key):
     current = content.stored_default(key)
     assert current.count(today) == 1, key
     previous = current.replace(today, before)
-    if key == 'privacy_sections':                     # the confirmation email text came after this change
-        from app.content.privacy import _CONFIRM_PASS
-        for new, old in _CONFIRM_PASS:
+    if key == 'privacy_sections':          # the accuracy pass and the confirmation email text came after this change
+        from app.content.privacy import _ACCURACY_PASS, _CONFIRM_PASS
+        for new, old in _ACCURACY_PASS + _CONFIRM_PASS:
             assert previous.count(new) == 1, new
             previous = previous.replace(new, old)
     assert previous in olds, key

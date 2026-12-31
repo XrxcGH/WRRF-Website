@@ -191,7 +191,7 @@ def test_the_2008_stat_cannot_be_read_as_the_first_organization():
     assert row['label'] == 'Earliest Results' and row['note'] == 'in our CalGames archive'
     assert not any('first' in r['label'].lower() for r in content.default_list('home_stats'))
     # (the retired default also had the sentence-case "Conference sessions" label that VB-11 retired)
-    old = [dict(r, label='First CalGames') if r['number'] == '2008' else
+    old = [dict(r, label='First CalGames', note='our off-season competition') if r['number'] == '2008' else
            dict(r, label='Conference sessions') if r['label'] == 'Conference Sessions' else dict(r)
            for r in content.default_list('home_stats')]
     assert old in home.SUPERSEDED['home_stats'], 'the retired default is listed so existing databases follow'
@@ -206,7 +206,7 @@ def test_every_stat_label_is_title_case_and_existing_databases_follow(make_app):
     from app.migrations import run_all
     labels = [r['label'] for r in content.default_list('home_stats')]
     assert labels == ['Incorporated', 'Earliest Results', 'Teams at CalGames', 'Conference Sessions']
-    retired = [dict(r, label='First CalGames') if r['number'] == '2008' else
+    retired = [dict(r, label='First CalGames', note='our off-season competition') if r['number'] == '2008' else
                dict(r, label='Conference sessions') if r['label'] == 'Conference Sessions' else dict(r)
                for r in content.default_list('home_stats')]
     assert retired in home.SUPERSEDED['home_stats']
