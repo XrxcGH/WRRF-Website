@@ -2479,7 +2479,7 @@
       }
       var atTop = !current && before;
       if (changed) centreInStrip(current ? current.link : base, true);
-      else if (atTop && !base && !nav._atTop) centreInStrip(nav._pairs[0].link, true);   /* back above the first section: the strip returns to its start */
+      else if (atTop && !base && nav._atTop === false) centreInStrip(nav._pairs[0].link, true);   /* back above the first section: the strip returns to its start */
       nav._atTop = atTop;
     }
     var update = rafThrottle(function () {
