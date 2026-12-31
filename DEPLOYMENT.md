@@ -73,6 +73,9 @@ October 25 (Workspace Admin Runbooks, section 4).
 6. Verify by hand, in this order: the home page loads; `/documents` lists documents; a staff sign-in works; a test
    contact message is stored under Staff > Messages and arrives by email; `/search` returns results; a staff-only
    document still refuses a signed-out visitor.
+7. Check who can open the general contact mailbox: safety messages arrive there until the safety address is live. If
+   anyone but administrators can, limit the mailbox to them or set up the safety address (see
+   [Launch Checklist](#launch-checklist)).
 
 ## Rollback
 
