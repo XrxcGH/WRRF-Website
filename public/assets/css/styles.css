@@ -2376,7 +2376,7 @@ p.breadcrumb a { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;
-    transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+    transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important;
   }
   .btn:hover, .btn:active, .card:hover, .card:active, .event-item:hover, .person-card:hover, .result-item:hover, .social-card:hover,
   .stat--card:hover, .admin-tile:hover, .back-to-top:hover, .subbrand-lockup:hover, .chip-filter:hover, .pagination a:hover,
