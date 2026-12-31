@@ -61,6 +61,14 @@
     if (first && first.nodeType === 3 && !first.nextSibling) { if (first.nodeValue !== text) first.nodeValue = text; }
     else node.textContent = text;
   }
+  /* changes the layout while `node` stays where it is on the screen: WebKit scrolls along when the content above it
+     shrinks for a moment, and does not come back */
+  function keepPlace(node, change) {
+    var top = node && node.getBoundingClientRect().top;
+    change();
+    var moved = node && win.scrollY ? Math.round(node.getBoundingClientRect().top - top) : 0;
+    if (moved) win.scrollBy({ top: moved, behavior: 'instant' });
+  }
   function debounce(fn, ms) {
     var t;
     return function () { var a = arguments, self = this; clearTimeout(t); t = setTimeout(function () { fn.apply(self, a); }, ms); };
@@ -181,6 +189,20 @@
     start();
     return { dismiss: dismiss, node: node };
   }
+
+  /* Firefox works out the @container steps in ch with the stand-in font and keeps them when Barlow arrives, so a first
+     visit gets another layout than the next. No containers for one layout makes it work them out again. First of all
+     features: the others measure the page when the fonts are ready. */
+  feature('font-steps', function () {
+    if (!doc.fonts || !win.CSS || !CSS.supports('-moz-orient', 'inline')) return;      /* only Firefox knows this one */
+    doc.fonts.ready.then(safe('font-steps', function () {
+      keepPlace(doc.elementFromPoint(win.innerWidth / 2, win.innerHeight / 2), function () {
+        root.classList.add('is-restepping');
+        void root.offsetHeight;
+        root.classList.remove('is-restepping');
+      });
+    }));
+  });
 
   feature('flash-toasts', function () {
     var wraps = $$('[data-flash-wrap]');
@@ -1354,17 +1376,14 @@
     if (!areas.length) return;
     var grow = function (ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };
     var width;
-    /* all boxes at once: one layout for the page, not one per box (a staff search shows hundreds). The first box in
-       view keeps its place: WebKit scrolls along when the boxes above it shrink, and does not come back. */
+    /* all boxes at once: one layout for the page, not one per box (a staff search shows hundreds) */
     var growAll = function () {
       width = win.innerWidth;
-      var seen = areas.filter(function (ta) { return ta.getBoundingClientRect().bottom > 0; })[0];
-      var top = seen && seen.getBoundingClientRect().top;
-      areas.forEach(function (ta) { ta.style.height = 'auto'; });
-      var heights = areas.map(function (ta) { return ta.scrollHeight; });
-      areas.forEach(function (ta, i) { ta.style.height = (heights[i] + 2) + 'px'; });
-      var moved = seen && win.scrollY ? Math.round(seen.getBoundingClientRect().top - top) : 0;
-      if (moved) win.scrollBy({ top: moved, behavior: 'instant' });
+      keepPlace(areas.filter(function (ta) { return ta.getBoundingClientRect().bottom > 0; })[0], function () {
+        areas.forEach(function (ta) { ta.style.height = 'auto'; });
+        var heights = areas.map(function (ta) { return ta.scrollHeight; });
+        areas.forEach(function (ta, i) { ta.style.height = (heights[i] + 2) + 'px'; });
+      });
     };
     areas.forEach(function (ta) { on(ta, 'input', function () { grow(ta); }); });
     on(win, 'resize', debounce(function () { if (win.innerWidth !== width) growAll(); }, 150));   /* a phone's toolbar changes only the height */

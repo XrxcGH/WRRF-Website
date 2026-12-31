@@ -36,6 +36,8 @@ def test_script_fixes():
     assert 'tg.click(); tg.focus();' in JS
     assert "node.contains(doc.activeElement)) return;" in JS            # a focused toast stays
     assert 'input.setCustomValidity(msg)' in JS
+    assert JS.index("feature('font-steps'") == JS.index("feature('")    # Firefox: layout steps in ch, before anything measures
+    assert 'html.is-restepping * { container-type: normal !important; }' in CSS
     assert "doc.fonts.ready.then(safe('autogrow', growAll))" in JS         # boxes fit their text once the web font is there
 
 

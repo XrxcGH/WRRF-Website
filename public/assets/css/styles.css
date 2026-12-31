@@ -854,6 +854,8 @@ html.is-scrolled .skip-link { min-height: calc(var(--header-h-min) - 8px); }
   .header-search { padding-inline: 14px; }
 }
 
+/* for one layout after the web font arrives, in Firefox only (main.js, font-steps) */
+html.is-restepping * { container-type: normal !important; }
 /* while the window is resized (main.js sets html.is-resizing) the menus and drawer switch layout without their
    open and close transitions, so no half-faded panel flashes over the page */
 html.is-resizing :is(.nav-menu, .nav-menu > ul, .nav-wrap, .site-nav, .site-header, .site-header .site-logo-link, .header-actions, .subbrand) { transition: none !important; }
