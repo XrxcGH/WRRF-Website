@@ -79,8 +79,9 @@ def test_about_has_every_section(client):
         assert f'id="{anchor}"' in html, anchor
     assert 'contribute in a meaningful way' in html   # the mission, in full, once
     assert html.count('contribute in a meaningful way') == 1
-    for year in ('2000', '2003', '2008'):
+    for year in ('2000', '2003'):
         assert f'>{year}<' in html
+    assert 'First CalGames' not in html   # the first year is not known
 
 
 def test_ein_is_not_retyped(app, client):

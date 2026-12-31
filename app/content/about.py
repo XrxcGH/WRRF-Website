@@ -2,7 +2,7 @@
 
 Facts here come from the WRRF library (Guiding Principles, Sponsorship Prospectus, Student Internship Program
 Description, Website Plan) and the previous site: founded 2000 as an informal consortium, incorporated 2003 as a
-California 501(c)(3), first CalGames 2008, 100+ volunteers, 1,000+ participants, no paid staff, two annual events.
+California 501(c)(3), CalGames on record since 2008, 100+ volunteers, 1,000+ participants, no paid staff, two annual events.
 The EIN is not retyped here: it is the Global block `tax_id`.
 """
 from __future__ import annotations
@@ -45,6 +45,7 @@ BLOCKS = [
                {'label': 'Policies and Filings', 'url': '/about#policies'},
                {'label': 'Safety and Reporting', 'url': '/safety'}]},
     ('about_bio_label', PAGE, 'Person card: bio button text', 'text', 'Read bio'),
+    ('about_bio_hide_label', PAGE, 'Person card: bio button text while the bio is open', 'text', 'Hide bio'),
 
     # ------------------------------------------------------------------ About: page head
     ('about_eyebrow', PAGE, 'About: label above the heading', 'text', 'Who we are'),
@@ -128,7 +129,6 @@ BLOCKS = [
      'value': [
          {'year': '2000', 'title': 'Founded', 'text': 'An informal group of regional teams.', 'current': 'off'},
          {'year': '2003', 'title': 'Incorporated', 'text': '', 'current': 'off'},
-         {'year': '2008', 'title': 'First CalGames', 'text': '', 'current': 'off'},
          {'year': '2025', 'title': 'WRRF Conference', 'text': f'{SESSIONS_2025_COUNT} presentations and workshops in San Jose.', 'current': 'off'},
          # the year is the entry's label, so the title does not repeat it (the 2025 entry reads the same way)
          {'year': '2026', 'title': 'WRRF Workshop Series', 'text': 'Three workshop days in Sunnyvale and Saratoga.', 'current': 'on'}]},
@@ -340,6 +340,12 @@ SUPERSEDED = {
     # about-24: the 2026 timeline entry no longer repeats its year. about-27: only the words "Volunteer page" carry the
     # link in the third rule (the second shape is the rows as a staff save stores them, every schema field present).
     'about_story': [[
+        # the first CalGames year is not known, so the 2008 entry left the timeline
+        {'year': '2000', 'title': 'Founded', 'text': 'An informal group of regional teams.', 'current': 'off'},
+        {'year': '2003', 'title': 'Incorporated', 'text': '', 'current': 'off'},
+        {'year': '2008', 'title': 'First CalGames', 'text': '', 'current': 'off'},
+        {'year': '2025', 'title': 'WRRF Conference', 'text': f'{SESSIONS_2025_COUNT} presentations and workshops in San Jose.', 'current': 'off'},
+        {'year': '2026', 'title': 'WRRF Workshop Series', 'text': 'Three workshop days in Sunnyvale and Saratoga.', 'current': 'on'}], [
         {'year': '2000', 'title': 'Founded', 'text': 'An informal group of regional teams.', 'current': 'off'},
         {'year': '2003', 'title': 'Incorporated', 'text': '', 'current': 'off'},
         {'year': '2008', 'title': 'First CalGames', 'text': '', 'current': 'off'},

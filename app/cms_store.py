@@ -491,6 +491,7 @@ _VERSIONED = {
                                'visibility': 'who can see it', 'status': 'status', 'adopted_on': 'adoption date',
                                'original_name': 'file name', 'stored_name': 'file'}),
     'doc_categories': ('folder', {'name': 'name', 'description': 'description'}),
+    'users': ('account', {'name': 'name', 'email': 'email', 'role': 'role', 'active': 'can sign in'}),
 }
 
 
@@ -570,6 +571,18 @@ def save_blocks(values: dict, user_id: int | None, lists: dict | None = None, ba
             if not alt:
                 errors['b.' + alt_key(key)] = (f'{b["label"]}: describe the image in a few words for people who '
                                                'cannot see it.')
+    for key, v in clean.items():
+        if content.BY_KEY[key]['type'] == 'image' and _missing_media(v, _current_raw(key)):
+            errors.setdefault('b.' + key, f'{content.BY_KEY[key]["label"]}: there is no picture at that address. '
+                                          'Choose the picture again, or clear the address.')
+    for key, rows in (lists or {}).items():
+        for f in list_schema(key):
+            if f.get('type') != 'image':
+                continue
+            for i, row in enumerate(rows):
+                if _missing_media(str(row.get(f['name']) or '').strip(), _current_raw(key)):
+                    errors.setdefault(f'l.{key}.{i}.{f["name"]}', f'{content.BY_KEY[key]["label"]}, item {i + 1}: there '
+                                      'is no picture at that address. Press Remove image, then choose the picture again.')
     if errors:
         first = next(iter(errors.values()))
         raise ValidationError(first if len(errors) == 1 else f'{len(errors)} fields need attention. {first}',
@@ -607,6 +620,14 @@ def save_blocks(values: dict, user_id: int | None, lists: dict | None = None, ba
     if changed:
         invalidate()
     return changed
+
+
+def _missing_media(path: str, stored) -> bool:
+    """True for a new /media address with no file behind it. One already stored does not stop the other fields."""
+    if not path.startswith('/media/') or path in str(stored or ''):
+        return False
+    name = media.name_from_path(path)
+    return not name or not (media.media_dir() / name).is_file()
 
 
 def _same_list(stored: str, rows: list, schema: list | None = None) -> bool:
@@ -886,8 +907,8 @@ def _event_values(form) -> dict:
         first = next(iter(errors.values()))
         raise ValidationError(first, next(iter(errors)), errors)
     from .views import date_label as _label
-    if not label and starts:
-        label = _label({'starts_on': starts, 'ends_on': ends})
+    if starts and label == _label({'starts_on': starts, 'ends_on': ends}):
+        label = ''          # automatic text is never stored: an empty box means "built from the dates"
     return {
         'title': title, 'kind': clean_choice(form.get('kind'), EVENT_KINDS, 'other'),
         'starts_on': starts, 'ends_on': ends if ends != starts else ends,
@@ -929,6 +950,10 @@ def update_event(event_id, form, user_id) -> dict:
     ev = get_event(event_id)
     check_version('events', ev['id'], form)
     v = _event_values(form)
+    old_start, old_end = ev['starts_on'] or None, ev['ends_on'] or ev['starts_on'] or None
+    if ((v['starts_on'], v['ends_on'] or v['starts_on']) != (old_start, old_end)
+            and v['date_label'] == DASHES.sub(' to ', clean_text(ev['date_label'], 120))):
+        v['date_label'] = ''      # new dates and text nobody edited: the old words would name the old dates
     sets = ', '.join(f'{c} = ?' for c in EVENT_FIELDS)
     with db.transaction():
         check_version('events', ev['id'], form)
@@ -1052,6 +1077,7 @@ def delete_person(person_id, user_id) -> dict:
 # -------------------------------------------------------------- generic reordering
 _ORDERABLE = {'people': 'kind', 'gallery_photos': 'section', 'sponsors': 'kind', 'pages': None, 'events': None,
               'doc_categories': None}
+_LIST_ORDER = {'pages': 'sort ASC, title COLLATE NOCASE ASC', 'doc_categories': 'sort ASC, name ASC'}   # as listed
 
 
 def move_record(table: str, record_id, direction: str, user_id) -> None:
@@ -1065,7 +1091,7 @@ def move_record(table: str, record_id, direction: str, user_id) -> None:
     where, params = ('', [])
     if group_col:
         where, params = (f'WHERE {group_col} = ?', [row[group_col]])
-    ids = [r['id'] for r in db.all(f'SELECT id FROM {table} {where} ORDER BY sort ASC, id ASC', params)]
+    ids = [r['id'] for r in db.all(f'SELECT id FROM {table} {where} ORDER BY {_LIST_ORDER.get(table, "sort ASC, id ASC")}', params)]
     i = ids.index(row['id'])
     j = {'up': i - 1, 'down': i + 1, 'top': 0, 'bottom': len(ids) - 1}.get(direction, i)
     j = max(0, min(len(ids) - 1, j))

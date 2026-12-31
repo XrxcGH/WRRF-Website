@@ -9,6 +9,12 @@
   <a class="btn btn--outline-purple" href="{{ url_for('home.index') }}" data-prefetch="off">{{ icon('external') }} View the site</a>
 {% endblock %}
 {% block admin %}
+{% if mail_failure %}
+<div class="callout callout--gold" role="status" id="mail-failure">
+  <h2 class="callout-title">A contact email to staff did not go out</h2>
+  <p>Last failure: {{ stamp(mail_failure.updated_at) }} ({{ mail_failure.value }}). The message is saved in <a href="{{ url_for('admin_messages.index') }}">Messages</a>. Ask the site administrator to check the mail settings with <code>python -m app mail-test</code>. This notice goes away after the next email that is sent.</p>
+</div>
+{% endif %}
 <div class="grid admin-tiles">
   <a class="admin-tile" href="{{ url_for('admin_content.index') }}"><span class="admin-tile-number">{{ counts.blocks }}</span><span class="admin-tile-label">Content Blocks</span><span class="admin-tile-note">{{ counts.blocks_edited }} edited by staff, {{ counts.groups }} page groups</span></a>
   <a class="admin-tile" href="{{ url_for('admin_events.index') }}"><span class="admin-tile-number">{{ counts.events }}</span><span class="admin-tile-label">Events</span><span class="admin-tile-note">{{ counts.events_upcoming }} upcoming</span></a>

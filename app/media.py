@@ -17,7 +17,8 @@ Documents
     DATA_DIR/uploads and served only through the download route.
 
 Route
-    GET /media/<name>  image bytes with X-Content-Type-Options: nosniff and a one-year immutable cache.
+    GET /media/<name>  image bytes with X-Content-Type-Options: nosniff and a one-year immutable cache. A gallery
+                       photo is cached for one hour, because staff can hide it; a hidden one is 404 to visitors.
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ from flask import Blueprint, abort, current_app, send_from_directory
 from PIL import Image, ImageOps, ImageSequence, UnidentifiedImageError
 
 from . import db
+from .security import current_user
 
 bp = Blueprint('media', __name__)
 
@@ -385,6 +387,14 @@ def delete_document_file(stored_name: str | None) -> None:
 
 
 # ------------------------------------------------------------------------------ route
+def _on_a_page(path: str) -> bool:
+    """True when staff also placed this picture on a page (a picture block or a published custom page), so hiding
+    it in Photos does not break that page."""
+    return bool(db.get('SELECT 1 AS x FROM content_blocks WHERE instr(value, ?) > 0 LIMIT 1', [path])
+                or db.get('SELECT 1 AS x FROM pages WHERE published = 1 AND (hero_image = ? OR instr(body, ?) > 0) '
+                          'LIMIT 1', [path, path]))
+
+
 @bp.route('/media/<name>')
 def serve_media(name: str):
     if not NAME_RE.match(name or ''):
@@ -393,9 +403,16 @@ def serve_media(name: str):
     if not (folder / name).is_file():
         abort(404)
     ext = name[name.rfind('.'):]
-    resp = send_from_directory(folder, name, mimetype=EXT_MIME[ext], max_age=31536000, conditional=True)
+    path = media_url(name)
+    photos = db.all('SELECT active FROM gallery_photos WHERE image = ?', [path])
+    hidden = bool(photos) and not any(p['active'] for p in photos) and not _on_a_page(path)
+    if hidden and not current_user():
+        abort(404)
+    max_age = 3600 if photos else 31536000
+    resp = send_from_directory(folder, name, mimetype=EXT_MIME[ext], max_age=max_age, conditional=True)
     resp.headers['X-Content-Type-Options'] = 'nosniff'
-    resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+    resp.headers['Cache-Control'] = ('private, no-store' if hidden else
+                                     f'public, max-age={max_age}' + ('' if photos else ', immutable'))
     resp.headers['Content-Disposition'] = 'inline'
     resp.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
     return resp

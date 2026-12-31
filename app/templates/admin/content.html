@@ -13,17 +13,18 @@
   {% if ftype == 'image' %}
     {% set upid = 'f-' ~ (fname ~ '.file.' ~ rowid)|replace('.', '-') %}
     <span class="label-text">{{ f.short or f.label }}</span>
-    <div class="admin-image-row">
+    <div class="admin-image-row" id="{{ fid }}" tabindex="-1">
       {% if value %}<img class="admin-image-preview" src="{{ value }}" alt="" loading="lazy">{% else %}<span class="admin-image-empty caption">No image yet: brand artwork shows instead.</span>{% endif %}
       <input type="hidden" name="{{ fname }}" value="{{ value or '' }}">
-      <div class="dropzone dropzone--compact" data-dropzone>
-        <input type="file" id="{{ upid }}" name="{{ fname }}.file.{{ rowid }}" accept="image/jpeg,image/png,image/webp,image/gif">
+      {% set uerr = errors.get('l.' ~ key ~ '.' ~ f.name ~ '.file.' ~ rowid) if errors else None %}
+      <div class="dropzone dropzone--compact" data-dropzone data-max-mb="{{ limits.image_mb }}">
+        <input type="file" id="{{ upid }}" name="{{ fname }}.file.{{ rowid }}" accept="image/jpeg,image/png,image/webp,image/gif"{% if uerr or err %} aria-invalid="true" aria-describedby="{% if uerr %}e-{{ upid }}{% else %}e-{{ fid }}{% endif %}"{% endif %}>
         <label for="{{ upid }}" class="dropzone-prompt"><strong>{{ 'Replace image' if value else 'Choose an image' }}</strong> <span class="caption">{{ limits.image_types }}, up to {{ limits.image_mb }} MB</span></label>
       </div>
       {% if value and idx != '__INDEX__' %}<button type="submit" class="btn btn--ghost btn--sm" name="_action" value="clearrow:{{ key }}:{{ idx }}:{{ f.name }}">Remove image</button>{% endif %}
     </div>
-    {% set uerr = errors.get('l.' ~ key ~ '.' ~ f.name ~ '.file.' ~ rowid) if errors else None %}
-    {% if uerr %}<p class="field-error">{{ uerr }}</p>{% endif %}
+    {% if uerr %}<p class="field-error" id="e-{{ upid }}">{{ uerr }}</p>{% endif %}
+    {% if err %}<p class="field-error" id="e-{{ fid }}">{{ err }}</p>{% endif %}
   {% else %}
     {#- the short label names the field; the guidance that used to sit in the label ("optional date", "staff only")
         is the hint under the box, and the box points at it so a screen reader still reads it with the field -#}
@@ -33,7 +34,7 @@
       <textarea id="{{ fid }}" name="{{ fname }}" rows="{{ 4 if ftype == 'html' else 3 }}" data-autogrow{% if ftype == 'textarea' %} maxlength="8000"{% endif %}{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>{{ value or '' }}</textarea>
       {% if ftype == 'html' %}<p class="field-hint">Formatted text: keep tags such as &lt;strong&gt;bold&lt;/strong&gt; and &lt;a href="/page"&gt;links&lt;/a&gt; as they are.</p>{% endif %}
     {% elif ftype == 'toggle' %}
-      <select id="{{ fid }}" name="{{ fname }}"{% if described %} aria-describedby="{{ described }}"{% endif %}>
+      <select id="{{ fid }}" name="{{ fname }}"{% if err %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>
         <option value="on"{% if value == 'on' %} selected{% endif %}>On</option>
         <option value="off"{% if value != 'on' %} selected{% endif %}>Off</option>
       </select>
@@ -77,6 +78,8 @@
 {% macro block_editor(b, section) -%}
     {% set fid = 'f-b-' ~ b.key %}
     {% set err = errors.get('b.' ~ b.key) or errors.get('l.' ~ b.key) %}
+    {#- ties a field to the error under its block, and to its hint -#}
+    {% set bad %}{% if err %} aria-invalid="true" aria-describedby="e-{{ fid }}{% if b.hint %} h-{{ fid }}{% endif %}"{% elif b.hint %} aria-describedby="h-{{ fid }}"{% endif %}{% endset %}
     <div class="admin-block{% if b.half %} admin-block--half{% endif %}{% if err or errors.get('b.' ~ b.key ~ '.file') or errors.get('b.' ~ (b.alt_key or '')) %} is-error{% endif %}" id="block-{{ b.key }}" data-filter-text="{{ section }} {{ b.label }} {{ b.key }} {{ b.page }} {{ b.hint or '' }}">
       <div class="admin-block-head">
         {% if b.type in ('list', 'image') %}<h3 class="admin-block-title h4" id="t-{{ b.key }}">{{ b.label }}</h3>{% else %}<label for="{{ fid }}">{{ b.label }}</label>{% endif %}
@@ -90,18 +93,18 @@
       {% if b.alt_key %}<input type="hidden" name="base.{{ b.alt_key }}" value="{{ b.alt_base }}">{% endif %}
       {% if b.type == 'text' and b.grow %}
         {#- a sentence: one line that wraps and grows with the text instead of cutting it off at the box edge -#}
-        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="1" class="admin-oneline" data-autogrow maxlength="500"{% if b.hint %} aria-describedby="h-{{ fid }}"{% endif %}{% if err %} aria-invalid="true"{% endif %}>{{ b.value }}</textarea>
+        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="1" class="admin-oneline" data-autogrow maxlength="500"{{ bad }}>{{ b.value }}</textarea>
       {% elif b.type == 'text' %}
-        <input id="{{ fid }}" name="b.{{ b.key }}" type="{{ 'email' if b.is_email else 'text' }}" value="{{ b.value }}" maxlength="500"{% if b.is_link %} inputmode="url" placeholder="https://... or /page"{% endif %}{% if b.hint %} aria-describedby="h-{{ fid }}"{% endif %}{% if err %} aria-invalid="true"{% endif %}>
+        <input id="{{ fid }}" name="b.{{ b.key }}" type="{{ 'email' if b.is_email else 'text' }}" value="{{ b.value }}" maxlength="500"{% if b.is_link %} inputmode="url" placeholder="https://... or /page"{% endif %}{{ bad }}>
       {% elif b.type == 'url' %}
-        <input id="{{ fid }}" name="b.{{ b.key }}" type="text" inputmode="url" value="{{ b.value }}" placeholder="https://..., mailto:, tel: or /page" maxlength="2048"{% if err %} aria-invalid="true"{% endif %}>
+        <input id="{{ fid }}" name="b.{{ b.key }}" type="text" inputmode="url" value="{{ b.value }}" placeholder="https://..., mailto:, tel: or /page" maxlength="2048"{{ bad }}>
         {% if b.value and b.opens|url_ok %}<p class="caption admin-opens">Opens: <a href="{{ b.opens|url_ok }}" target="_blank" rel="noopener" data-prefetch="off">{{ b.opens|truncate(70) }}<span class="visually-hidden"> (opens in a new tab)</span></a></p>{% endif %}
       {% elif b.type == 'textarea' %}
-        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="4" data-autogrow maxlength="8000"{% if err %} aria-invalid="true"{% endif %}>{{ b.value }}</textarea>
+        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="4" data-autogrow maxlength="8000"{{ bad }}>{{ b.value }}</textarea>
         <p class="caption">Plain text. Line breaks are kept.</p>
       {% elif b.type == 'html' %}
         {% if b.as_paragraphs %}<input type="hidden" name="b.{{ b.key }}.paras" value="1">{% endif %}
-        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="{{ 4 if b.as_paragraphs else 6 }}" data-autogrow aria-describedby="fmt-{{ fid }}"{% if err %} aria-invalid="true"{% endif %}>{{ b.edit_value }}</textarea>
+        <textarea id="{{ fid }}" name="b.{{ b.key }}" rows="{{ 4 if b.as_paragraphs else 6 }}" data-autogrow aria-describedby="fmt-{{ fid }}{% if err %} e-{{ fid }}{% endif %}"{% if err %} aria-invalid="true"{% endif %}>{{ b.edit_value }}</textarea>
         {% if b.as_paragraphs %}
         <p class="caption" id="fmt-{{ fid }}">Separate paragraphs with an empty line. For bold text write &lt;strong&gt;words&lt;/strong&gt;; for a link write &lt;a href="/page"&gt;words&lt;/a&gt;.</p>
         {% else %}
@@ -114,7 +117,7 @@
         </details>
       {% elif b.type == 'toggle' %}
         <input type="hidden" name="b.{{ b.key }}.present" value="1">
-        <label class="switch" for="{{ fid }}"><input type="checkbox" id="{{ fid }}" name="b.{{ b.key }}" value="on"{% if b.value == 'on' %} checked{% endif %}><span class="switch-track" aria-hidden="true"></span><span class="switch-state switch-state--on">{{ 'On: shown on the site' if b.shows else 'On' }}</span><span class="switch-state switch-state--off">{{ 'Off: hidden on the site' if b.shows else 'Off' }}</span></label>
+        <label class="switch" for="{{ fid }}"><input type="checkbox" id="{{ fid }}" name="b.{{ b.key }}" value="on"{% if b.value == 'on' %} checked{% endif %}{{ bad }}><span class="switch-track" aria-hidden="true"></span><span class="switch-state switch-state--on">{{ 'On: shown on the site' if b.shows else 'On' }}</span><span class="switch-state switch-state--off">{{ 'Off: hidden on the site' if b.shows else 'Off' }}</span></label>
       {% elif b.type == 'image' %}
         <div class="admin-image-row">
           {% if b.value %}
@@ -123,35 +126,35 @@
             <p class="admin-image-empty caption">No image uploaded. The page shows brand artwork here.</p>
           {% endif %}
           <div class="admin-image-fields">
-            <div class="dropzone" data-dropzone>
-              <input type="file" id="{{ fid }}-file" name="b.{{ b.key }}.file" accept="image/jpeg,image/png,image/webp,image/gif" aria-labelledby="t-{{ b.key }}"{% if errors.get('b.' ~ b.key ~ '.file') %} aria-invalid="true"{% endif %}>
+            <div class="dropzone" data-dropzone data-max-mb="{{ limits.image_mb }}">
+              <input type="file" id="{{ fid }}-file" name="b.{{ b.key }}.file" accept="image/jpeg,image/png,image/webp,image/gif" aria-labelledby="t-{{ b.key }}"{% if errors.get('b.' ~ b.key ~ '.file') %} aria-invalid="true" aria-describedby="e-{{ fid }}-file"{% endif %}>
               <label for="{{ fid }}-file" class="dropzone-prompt"><strong>{{ 'Replace the image' if b.value else 'Choose an image' }}</strong> or drop it here <span class="caption">{{ limits.image_types }}, up to {{ limits.image_mb }} MB. Large photos are resized.</span></label>
             </div>
-            {% if errors.get('b.' ~ b.key ~ '.file') %}<p class="field-error">{{ errors.get('b.' ~ b.key ~ '.file') }}</p>{% endif %}
+            {% if errors.get('b.' ~ b.key ~ '.file') %}<p class="field-error" id="e-{{ fid }}-file">{{ errors.get('b.' ~ b.key ~ '.file') }}</p>{% endif %}
             {% if b.alt_key %}
             <div class="field">
               <label for="f-b-{{ b.alt_key }}">Describe the image (alt text) <span class="req" aria-hidden="true">*</span></label>
               {% if b.alt_grow %}
-              <textarea id="f-b-{{ b.alt_key }}" name="b.{{ b.alt_key }}" rows="1" class="admin-oneline" data-autogrow maxlength="300" aria-describedby="h-f-b-{{ b.alt_key }}"{% if errors.get('b.' ~ b.alt_key) %} aria-invalid="true"{% endif %}>{{ b.alt_value }}</textarea>
+              <textarea id="f-b-{{ b.alt_key }}" name="b.{{ b.alt_key }}" rows="1" class="admin-oneline" data-autogrow maxlength="300" aria-describedby="h-f-b-{{ b.alt_key }}{% if errors.get('b.' ~ b.alt_key) %} e-f-b-{{ b.alt_key }}{% endif %}"{% if errors.get('b.' ~ b.alt_key) %} aria-invalid="true"{% endif %}>{{ b.alt_value }}</textarea>
               {% else %}
-              <input id="f-b-{{ b.alt_key }}" name="b.{{ b.alt_key }}" type="text" value="{{ b.alt_value }}" maxlength="300" aria-describedby="h-f-b-{{ b.alt_key }}"{% if errors.get('b.' ~ b.alt_key) %} aria-invalid="true"{% endif %}>
+              <input id="f-b-{{ b.alt_key }}" name="b.{{ b.alt_key }}" type="text" value="{{ b.alt_value }}" maxlength="300" aria-describedby="h-f-b-{{ b.alt_key }}{% if errors.get('b.' ~ b.alt_key) %} e-f-b-{{ b.alt_key }}{% endif %}"{% if errors.get('b.' ~ b.alt_key) %} aria-invalid="true"{% endif %}>
               {% endif %}
               <p class="field-hint" id="h-f-b-{{ b.alt_key }}">What the picture shows, in a few words, for people who cannot see it.</p>
-              {% if errors.get('b.' ~ b.alt_key) %}<p class="field-error">{{ errors.get('b.' ~ b.alt_key) }}</p>{% endif %}
+              {% if errors.get('b.' ~ b.alt_key) %}<p class="field-error" id="e-f-b-{{ b.alt_key }}">{{ errors.get('b.' ~ b.alt_key) }}</p>{% endif %}
             </div>
             {% endif %}
-            <details class="admin-advanced">
+            <details class="admin-advanced"{% if err %} open{% endif %}>
               <summary>Use an image already on the site</summary>
               <div class="field">
                 <label for="{{ fid }}">Image address</label>
-                <input id="{{ fid }}" name="b.{{ b.key }}" type="text" value="{{ b.value }}" placeholder="/media/... or /assets/img/..."{% if err %} aria-invalid="true"{% endif %}>
+                <input id="{{ fid }}" name="b.{{ b.key }}" type="text" value="{{ b.value }}" placeholder="/media/... or /assets/img/..."{% if err %} aria-invalid="true" aria-describedby="e-{{ fid }}"{% endif %}>
               </div>
             </details>
           </div>
         </div>
       {% elif b.type == 'list' %}
         {% set nrows = b.rows|length %}
-        <div class="admin-list-editor" id="f-l-{{ b.key }}" tabindex="-1" data-list-editor data-list-min="0" data-list-max="100" data-moved-text="Moved to item {n} of {total}" data-removed-text="Item removed." role="group" aria-labelledby="t-{{ b.key }}">
+        <div class="admin-list-editor" id="f-l-{{ b.key }}" tabindex="-1" data-list-editor data-list-min="0" data-list-max="100" data-moved-text="Moved to item {n} of {total}" data-removed-text="Item removed." role="group" aria-labelledby="t-{{ b.key }}"{% if err %} aria-describedby="e-{{ fid }}"{% endif %}>
           <input type="hidden" name="l.{{ b.key }}.present" value="1">
           {% if b.rows %}
           <ol class="admin-list-rows" data-list-rows>

@@ -72,7 +72,7 @@
         details-menu). A lead's bio is open and in the flow. -#}
     {%- if p.bio and p.bio|trim %}
     <details class="about-bio"{% if p.is_lead %} open{% else %} name="about-bio" data-close-on-pick{% endif %}>
-      <summary>{{ blocks.about_bio_label }}<span class="visually-hidden">: {{ p.name }}</span></summary>
+      <summary><span class="about-bio-read">{{ blocks.about_bio_label }}</span><span class="about-bio-hide">{{ blocks.about_bio_hide_label or blocks.about_bio_label }}</span><span class="visually-hidden">: {{ p.name }}</span></summary>
       <p class="person-bio">{{ p.bio|brand_text }}</p>
     </details>
     {%- endif %}

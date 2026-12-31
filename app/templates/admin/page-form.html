@@ -57,7 +57,7 @@
         {% if page.hero_image %}<img class="admin-image-preview" src="{{ page.hero_image }}" alt="{{ page.hero_alt }}">
           {{ check('remove_hero', 'Remove the header image', False) }}
         {% else %}<p class="caption">Without an image the page head shows the picture set under Website Content, Custom Pages, or brand artwork.</p>{% endif %}
-        {{ dropzone('hero_file', 'Upload an image', 'image/jpeg,image/png,image/webp,image/gif', limits.image_types ~ ', up to ' ~ limits.image_mb ~ ' MB.', errors=errors) }}
+        {{ dropzone('hero_file', 'Upload an image', 'image/jpeg,image/png,image/webp,image/gif', limits.image_types ~ ', up to ' ~ limits.image_mb ~ ' MB.', errors=errors, max_mb=limits.image_mb) }}
         {{ input('hero_alt', 'Describe the image (alt text)', page.hero_alt, errors=errors, maxlength=300, full=True) }}
       </div>
       </div>

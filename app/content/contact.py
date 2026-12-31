@@ -58,6 +58,14 @@ BLOCKS = [
      'Also used by the Volunteer sign-up form.'),
     ('contact_error_message', PAGE, 'Form errors: the message is empty', 'text', 'Write a message.',
      'Also used by the Volunteer sign-up form.'),
+    ('contact_form_expired', PAGE, 'Form: the form expired before it was sent', 'text',
+     'This form expired. Your text is still here. Please send it again.', 'Also used by the Volunteer sign-up form.'),
+    ('contact_form_cookies', PAGE, 'Form: the browser sent no cookie', 'text',
+     'Your browser did not send the cookie this form needs. Your text is still here. Allow cookies for this site, '
+     'then send it again.', 'Also used by the Volunteer sign-up form.'),
+    ('contact_form_wait', PAGE, 'Form: too many messages in a short time', 'text',
+     'Too many messages from this connection. Your text is still here. Please wait {wait}, then send it again.',
+     'Keep {wait}: it becomes the number of minutes. Also used by the Volunteer sign-up form.'),
     ('contact_sent_title', PAGE, 'After sending: heading', 'text', 'Message sent'),
     ('contact_sent_again', PAGE, 'After sending: "send another" text', 'text', 'Send another message'),
 
@@ -69,7 +77,7 @@ BLOCKS = [
      'schema': TOPIC_SCHEMA,
      'value': [
          _topic('General question', 'general', 'question', 'Anything about WRRF. We pass it to the right volunteer.'),
-         _topic('CalGames', 'calgames', 'trophy', 'The next CalGames, the rules, the schedule, and the team packet.'),
+         _topic('CalGames', 'calgames', 'trophy', 'The next CalGames, the rules, and the schedule.'),
          _topic('Team registration', 'registration', 'ticket', 'Registration status, the waitlist, and payment.'),
          _topic('Conference', 'conference', 'presentation', 'Workshop days, presenting, and venue offers.'),
          _topic('Volunteering', 'volunteer', 'hand-heart', 'Roles, shifts, ages, and company team days.'),
@@ -168,4 +176,23 @@ SUPERSEDED = {
     # "Who answers" said what WRRF lacks ("WRRF has no paid staff."); it now says what WRRF is (final review pass).
     'contact_facts': [[{'term': 'Replies', 'text': 'We aim to answer within three business days.'},
                        {'term': 'Who answers', 'text': 'Volunteers. WRRF has no paid staff.'}]],
+    # The team packet is internal, so the CalGames topic no longer names it.
+    'contact_form_topics': [[
+        _topic('General question', 'general', 'question', 'Anything about WRRF. We pass it to the right volunteer.'),
+        _topic('CalGames', 'calgames', 'trophy', 'The next CalGames, the rules, the schedule, and the team packet.'),
+        _topic('Team registration', 'registration', 'ticket', 'Registration status, the waitlist, and payment.'),
+        _topic('Conference', 'conference', 'presentation', 'Workshop days, presenting, and venue offers.'),
+        _topic('Volunteering', 'volunteer', 'hand-heart', 'Roles, shifts, ages, and company team days.'),
+        _topic('Sponsorship', 'sponsor', 'handshake', 'Sponsorship, donations, in-kind gifts, and matching gifts.'),
+        _topic('Media and press', 'press', 'newspaper', 'Press questions, photo requests, and logo requests.'),
+        _topic('Media or photo removal', 'photos', 'image',
+               'Tell us which photo or video, and the page or channel where you saw it.'),
+        _topic('Language help', 'language', 'globe', 'Name the language and the page or form you need help with.'),
+        _topic('Accessibility or accommodation', 'accessibility', 'accessibility',
+               'A barrier on this site, or what you need to take part in an event.'),
+        _topic('Safety concern', 'safety', 'shield',
+               'Something at a WRRF event or program worried you. If anyone is in danger, call 911 first.'),
+        _topic('Records request', 'records', 'document', 'Name the record and the years you need.',
+               feature_key='financials_open'),
+    ]],
 }

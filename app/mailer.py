@@ -24,6 +24,7 @@ from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid
 
 log = logging.getLogger('wrrf.mailer')
+MAIL_FAILURE_KEY = 'mail:last_failure'   # wrrf_meta: the failure class and time, shown on the staff dashboard
 TIMEOUT = 15  # seconds per SMTP operation
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+\'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$')
 
@@ -52,7 +53,24 @@ def build_contact_message(msg: dict, to_addr: str, from_addr: str) -> EmailMessa
     return em
 
 
-def _send(settings, em: EmailMessage, label: str = 'contact notification') -> bool:
+def _record_notification(app, failure: str) -> None:
+    """Keep the last staff-notification failure (class and time only, no addresses or text); '' clears it."""
+    if app is None:
+        return
+    try:
+        with app.app_context():   # its own connection, so this works from the mail thread
+            from . import db
+            if failure:
+                db.run('INSERT INTO wrrf_meta (key, value, updated_at) VALUES (?,?,?) '
+                       'ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at',
+                       [MAIL_FAILURE_KEY, failure, db.now_iso()])
+            else:
+                db.run('DELETE FROM wrrf_meta WHERE key = ?', [MAIL_FAILURE_KEY])
+    except Exception as exc:
+        log.error('mail status could not be saved: %s', exc.__class__.__name__)
+
+
+def _send(settings, em: EmailMessage, label: str = 'contact notification', app=None) -> bool:
     """Send one message. The log names the recipient only for staff notifications: a visitor's address (a
     confirmation or a mailing-list link) never reaches the application log, which the privacy policy relies on."""
     to = str(em['To'] or '')
@@ -73,30 +91,37 @@ def _send(settings, em: EmailMessage, label: str = 'contact notification') -> bo
                 server.login(settings.smtp_user, settings.smtp_pass)
             server.send_message(em)
         log.info('%s sent to %s', label, shown)
+        _record_notification(app, '')
         return True
     except Exception as exc:  # never crash a request or the worker thread
         detail = str(exc)[:200]
         if to and shown != to:
             detail = detail.replace(to, shown)
         log.error('%s failed: %s', label, exc.__class__.__name__ + ': ' + detail)
+        _record_notification(app, exc.__class__.__name__)
         return False
 
 
-def notify_contact(settings, msg: dict, fallback_to: str = '', wait: bool = False) -> bool:
-    """Queue the notification. Returns False when mail is disabled or no recipient is valid."""
-    to_addr = settings.contact_to if EMAIL_RE.match(settings.contact_to or '') else fallback_to
+def notify_contact(settings, msg: dict, fallback_to: str = '', wait: bool = False, to: str = '') -> bool:
+    """Queue the notification. Returns False when mail is disabled or no recipient is valid. `to`, when given,
+    replaces the usual recipient (the dedicated safety address)."""
+    from flask import current_app, has_app_context
+    app = current_app._get_current_object() if has_app_context() else None
+    to_addr = to or (settings.contact_to if EMAIL_RE.match(settings.contact_to or '') else fallback_to)
     if not settings.mail_enabled:
         log.info('SMTP not configured; contact message stored only (would have emailed %s)', to_addr or 'nobody')
         return False
     if not EMAIL_RE.match(to_addr or ''):
         log.error('no valid recipient for contact notifications: set CONTACT_TO')
+        _record_notification(app, 'NoValidRecipient')
         return False
     from_addr = settings.smtp_from or settings.smtp_user
     if not EMAIL_RE.match(from_addr or ''):
         log.error('SMTP_FROM is not a valid address; notification not sent')
+        _record_notification(app, 'InvalidSender')
         return False
     em = build_contact_message(msg, to_addr, from_addr)
-    t = threading.Thread(target=_send, args=(settings, em), name='wrrf-mail', daemon=True)
+    t = threading.Thread(target=_send, args=(settings, em), kwargs={'app': app}, name='wrrf-mail', daemon=True)
     t.start()
     if wait:
         t.join(TIMEOUT * 4)

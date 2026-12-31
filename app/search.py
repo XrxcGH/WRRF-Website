@@ -543,10 +543,11 @@ def _page_index() -> Results:
 
 
 def _record_index(include_staff_docs: bool) -> list[dict]:
+    from .views import date_label
     out = []
     for ev in db.all('SELECT * FROM events'):
         out.append(_item('event', ev['title'] or '', safe_url(ev['url']) or '/calendar',
-                         (ev['description'], ev['date_label'], ev['location'])))
+                         (ev['description'], date_label(ev), ev['location'])))
     for p in db.all('SELECT * FROM people WHERE active = 1'):
         page = '/board' if p['kind'] == 'board' else '/interns' if p['kind'] == 'intern' else '/about'
         out.append(_item('person', p['name'] or '', page, (p['bio'], p['role'])))

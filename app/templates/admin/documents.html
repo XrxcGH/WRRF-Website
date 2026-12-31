@@ -7,6 +7,8 @@
   <a class="btn btn--outline-purple" href="/documents" target="_blank" rel="noopener" data-prefetch="off">{{ icon('external') }} View the library<span class="visually-hidden"> (opens in a new tab)</span></a>
 {% endblock %}
 
+{% set name_hint = 'Before you upload, check the file\'s properties (such as Author) for personal names, and remove them.' %}
+
 {#- What each status means: one short line per status under the select (the select points at it with
     aria-describedby), instead of five definitions run together in one paragraph. -#}
 {% macro status_key(id) -%}
@@ -35,7 +37,7 @@
         {{ error_summary(errors, 'new.', focus=True) }}
         {%- if blocks.documents_staff_upload_hint %}<p class="admin-note">{{ blocks.documents_staff_upload_hint|rich }}</p>{% endif %}
         <div class="admin-field-grid admin-field-grid--2">
-          {{ dropzone('file', 'File', accept, limits.document_types ~ '. Up to ' ~ limits.document_mb ~ ' MB.', errors=errors, key='new.file', required=True, required_msg='Choose a file to upload.') }}
+          {{ dropzone('file', 'File', accept, limits.document_types ~ '. Up to ' ~ limits.document_mb ~ ' MB.', errors=errors, key='new.file', required=True, required_msg='Choose a file to upload.', max_mb=limits.document_mb, hint=name_hint) }}
           {{ input('title', 'Title', values.title, errors=errors, key='new.title', maxlength=200, placeholder='From the file name', full=True) }}
           {{ input('description', 'One-line description', values.description, errors=errors, key='new.description', maxlength=400, full=True) }}
           {{ select('category_id', 'Folder', folder_options, values.category_id or '', errors=errors, key='new.category_id') }}
@@ -137,7 +139,7 @@
             {{ select('status', 'Document status', statuses, row.status or 'draft', errors=errors, key=d.id ~ '.status', described_by='key-' ~ d.id ~ '-status', full=True) }}
             {{ input('adopted_on', 'Adopted on', row.adopted_on, type='date', errors=errors, key=d.id ~ '.adopted_on', hint='The date the Board adopted it. Kept when the file is later superseded.', show_when='status=adopted,superseded') }}
             {{ status_key('key-' ~ d.id ~ '-status') }}
-            {{ dropzone('file', 'Replace the file (optional)', accept, 'Keeps the title and link. ' ~ limits.document_types ~ ', up to ' ~ limits.document_mb ~ ' MB.', key=d.id ~ '.file', errors=errors) }}
+            {{ dropzone('file', 'Replace the file (optional)', accept, 'Keeps the title and link. ' ~ limits.document_types ~ ', up to ' ~ limits.document_mb ~ ' MB.', key=d.id ~ '.file', errors=errors, max_mb=limits.document_mb, hint=name_hint) }}
           </div>
           <div class="btn-row"><button type="submit" class="btn btn--green btn--sm">Save document</button></div>
         </form>

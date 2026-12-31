@@ -150,11 +150,12 @@
     function dismiss() {
       clearTimeout(timer);
       if (!node.parentNode) return;
+      if (opts.returnFocus && node.contains(doc.activeElement)) opts.returnFocus.focus();
       node.classList.add('is-leaving');
       setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, calm() ? 0 : 260);
     }
     function start() {
-      if (!remaining) return;
+      if (!remaining || node.contains(doc.activeElement)) return;      /* never leave while it holds focus */
       started = Date.now();
       node.classList.remove('is-paused');
       timer = setTimeout(dismiss, remaining);
@@ -872,7 +873,7 @@
 
     function open(prefill) {
       if (overlay.open) return;
-      if (root.classList.contains('nav-open')) { var tg = $('[data-nav-toggle]'); if (tg) tg.click(); }
+      if (root.classList.contains('nav-open')) { var tg = $('[data-nav-toggle]'); if (tg) { tg.click(); tg.focus(); } }   /* closing search returns focus there */
       overlay.classList.remove('is-closing');
       overlay.showModal();
       fitExample();
@@ -894,14 +895,6 @@
     on(doc, 'click', function (e) {
       var opener = e.target.closest && e.target.closest('[data-search-open]');
       if (!opener || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
-      e.preventDefault();
-      open();
-    });
-    on(doc, 'keydown', function (e) {
-      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || overlay.open) return;
-      var a = doc.activeElement;
-      if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
-      if ($('dialog[open]')) return;
       e.preventDefault();
       open();
     });
@@ -1506,6 +1499,47 @@
     });
   });
 
+  /* the size limit of a file input: data-max-mb on the input, or on its drop zone */
+  function fileLimitMb(input) {
+    var zone = input.closest('[data-dropzone]');
+    return parseFloat(input.getAttribute('data-max-mb') || (zone && zone.getAttribute('data-max-mb')) || '0');
+  }
+  function fileTooBig(input) {
+    var max = fileLimitMb(input) * 1048576;
+    return max > 0 && Array.prototype.some.call(input.files || [], function (f) { return f.size > max; });
+  }
+  feature('file-limit', function () {
+    function words(input) {
+      var box = input.closest('[data-too-big]');
+      return (box && box.getAttribute('data-too-big')) || t('fileTooBig', 'This file is larger than the limit');
+    }
+    on(doc, 'change', function (e) {
+      var input = e.target;
+      if (!input || input.type !== 'file' || !fileLimitMb(input)) return;
+      var msg = fileTooBig(input) ? words(input) : '';
+      input.setCustomValidity(msg);
+      if (input.closest('[data-dropzone]')) return;      /* the drop zone's file row says it */
+      var note = input.nextElementSibling;
+      if (!note || !note.hasAttribute('data-file-error')) {
+        note = el('p', { 'class': 'field-error', role: 'alert', 'data-file-error': '' });
+        input.parentNode.insertBefore(note, input.nextSibling);
+      }
+      note.textContent = msg;
+      note.hidden = !msg;
+      if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    });
+    /* the browser, or the validate feature, stops an invalid form; a novalidate form of its own needs this */
+    doc.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!form.noValidate || form.hasAttribute('data-validate')) return;
+      var bad = $$('input[type="file"]', form).filter(fileTooBig)[0];
+      if (!bad) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      bad.focus();
+    }, true);
+  });
+
   feature('dropzone', function () {
     function size(bytes) {
       if (bytes < 1024) return bytes + ' B';
@@ -1515,23 +1549,22 @@
     $$('[data-dropzone]').forEach(function (zone) {
       var input = $('input[type="file"]', zone);
       if (!input) return;
-      var objectUrl = null;
-      var maxMb = parseFloat(zone.getAttribute('data-max-mb') || '0');
       function clear() {
         var old = $('.dropzone-file', zone);
         if (old) old.parentNode.removeChild(old);
-        if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
         zone.classList.remove('has-file', 'has-error');
       }
       function show() {
         clear();
         var file = input.files && input.files[0];
         if (!file) return;
-        var tooBig = maxMb && file.size > maxMb * 1048576;
+        var tooBig = fileTooBig(input);
         var row = el('div', { 'class': 'dropzone-file', role: 'status' });
-        if (/^image\/(png|jpeg|webp|gif)$/.test(file.type) && win.URL && URL.createObjectURL) {
-          objectUrl = URL.createObjectURL(file);
-          row.appendChild(el('img', { src: objectUrl, alt: '' }));
+        if (/^image\/(png|jpeg|webp|gif)$/.test(file.type) && win.FileReader) {
+          /* a data: address: the security policy (img-src) blocks blob: */
+          var thumb = row.appendChild(el('img', { alt: '' })), reader = new FileReader();
+          reader.onload = function () { thumb.src = reader.result; };
+          reader.readAsDataURL(file);
         }
         var more = input.files.length > 1 ? ' + ' + (input.files.length - 1) : '';
         row.appendChild(el('span', {}, [
@@ -1965,6 +1998,9 @@
         $$('select[data-filter-select]', group).forEach(function (list) { list.value = ''; });
       });
       apply(sel);
+      /* the button that was pressed hides itself: focus moves to the filter box, not to nowhere */
+      var box = $('[data-live-filter="' + sel + '"]');
+      if (box) box.focus();
     }
     $$('[data-filter-reset]').forEach(function (btn) {
       on(btn, 'click', function () { reset(btn.getAttribute('data-filter-reset')); });
@@ -2643,10 +2679,18 @@
         changed();
         var focusTo = (next && $('[data-list-remove]', next)) || addBtn;
         if (focusTo) focusTo.focus();
-        toast(editor.getAttribute('data-removed-text') || t('rowRemoved', ''), 'info', {
+        var removed = toast(editor.getAttribute('data-removed-text') || t('rowRemoved', ''), 'info', {
           duration: 7000,
-          action: { label: editor.getAttribute('data-undo-text') || t('undo', 'Undo'), run: function () { parent.insertBefore(row, next && next.parentNode === parent ? next : null); flash(row, 'is-moved'); changed(); } }
+          returnFocus: focusTo,
+          action: { label: editor.getAttribute('data-undo-text') || t('undo', 'Undo'), run: function () {
+            parent.insertBefore(row, next && next.parentNode === parent ? next : null); flash(row, 'is-moved'); changed();
+            var back = $('[data-list-remove]', row);
+            if (back) back.focus();
+          } }
         });
+        /* a click with no pointer (detail 0) came from the keyboard: Undo is out of Tab's reach, so go to it */
+        var undo = e.detail === 0 && removed && $('.linklike', removed.node);
+        if (undo) undo.focus();
       });
       /* keyboard reorder on the handle, pointer drag to reorder */
       on(rowsBox, 'keydown', function (e) {

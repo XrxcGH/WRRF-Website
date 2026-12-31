@@ -59,13 +59,13 @@ def at(app, when: str):
 def test_archive_first_year_label_cannot_be_read_as_the_first_organization(client):
     from app import content
     from app.content import calgames
-    assert content.DEFAULTS['calgames_archive_stat_first'] == 'CalGames Began'
+    assert content.DEFAULTS['calgames_archive_stat_first'] == 'CalGames on Record'
     assert 'First CalGames' in calgames.SUPERSEDED['calgames_archive_stat_first'], 'old databases follow'
     html = main_of(client, '/calgames/archive')
     labels = re.findall(r'<span class="stat-label">([^<]*)</span>', html)
-    assert labels[0] == 'CalGames Began' and not any(l.lower().startswith('first') for l in labels), labels
+    assert labels[0] == 'CalGames on Record' and not any(l.lower().startswith('first') for l in labels), labels
     # the same words as the Home figure, so the two pages agree
-    assert any(r['label'] == 'CalGames Began' for r in content.default_list('home_stats'))
+    assert any(r['label'] == 'CalGames on Record' for r in content.default_list('home_stats'))
 
 
 def test_a_saved_old_archive_label_moves_to_the_new_one_and_staff_wording_stays(make_app):
@@ -76,7 +76,7 @@ def test_a_saved_old_archive_label_moves_to_the_new_one_and_staff_wording_stays(
         get = lambda: db.scalar("SELECT value FROM content_blocks WHERE key = 'calgames_archive_stat_first'")
         db.run("UPDATE content_blocks SET value = 'First CalGames', updated_by = 1 WHERE key = 'calgames_archive_stat_first'")
         run_all(db.get_db())
-        assert get() == 'CalGames Began'
+        assert get() == 'CalGames on Record'
         db.run("UPDATE content_blocks SET value = 'Since', updated_by = 1 WHERE key = 'calgames_archive_stat_first'")
         run_all(db.get_db())
         assert get() == 'Since', 'a label staff reworded is kept'

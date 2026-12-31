@@ -196,7 +196,7 @@ def test_the_last_evening_is_still_today_on_a_utc_server(client, monkeypatch):
     with client.application.app_context():
         assert any('Business Day' in e['title'] for e in upcoming_events())
         assert not any('Business Day' in e['title'] for e in past_events())
-    assert 'Last held Sunday, December 6' not in client.get('/').get_data(as_text=True)
+    assert 'Last event: Sunday, December 6' not in client.get('/').get_data(as_text=True)
     monkeypatch.setenv('WRRF_NOW', '2026-12-07T09:00:00+00:00')     # 1 a.m. Pacific, the day after
     with client.application.app_context():
         assert any('Business Day' in e['title'] for e in past_events())

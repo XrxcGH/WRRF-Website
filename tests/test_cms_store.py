@@ -314,7 +314,7 @@ def test_events_crud_and_validation(ctx):
     eid = cms_store.create_event({'title': 'CalGames 2027', 'kind': 'calgames', 'starts_on': '2027-10-15',
                                   'ends_on': '2027-10-17', 'date_label': '', 'url': '/calgames', 'featured': 'on'}, uid(ctx))
     ev = cms_store.get_event(eid)
-    assert ev['date_label'] == 'October 15 to 17, 2027' and ev['featured'] == 1 and ev['kind'] == 'calgames'
+    assert ev['date_label'] == '' and ev['featured'] == 1 and ev['kind'] == 'calgames'
     cms_store.update_event(eid, {'title': 'CalGames 2027', 'date_label': 'Oct 15 – 17', 'kind': 'nonsense'}, uid(ctx))
     ev = cms_store.get_event(eid)
     assert ev['date_label'] == 'Oct 15 to 17' and ev['kind'] == 'other' and ev['starts_on'] is None

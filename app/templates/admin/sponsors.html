@@ -10,9 +10,9 @@
   {{ select('kind', 'Type', kinds, s.kind or 'sponsor', errors=errors, key=prefix ~ 'kind') }}
   {{ input('url', 'Website', s.url, errors=errors, key=prefix ~ 'url', maxlength=2048, inputmode='url', placeholder='https://...') }}
   {{ input('tier', 'Label (optional)', s.tier, errors=errors, key=prefix ~ 'tier', maxlength=60, placeholder='Venue partner') }}
-  {{ select('section', 'Where it shows', sections, s.section or 'general', errors=errors, key=prefix ~ 'section', hint='CalGames or Conference sponsors also appear on that section\'s pages.') }}
+  {{ select('section', 'Where it shows', sections, s.section or 'general', errors=errors, key=prefix ~ 'section', hint='The Home page lists every choice, and the Sponsor WRRF page lists every sponsor. CalGames and WRRF (General) entries also show on the CalGames page. No Conference page shows them.') }}
   {{ input('logo_alt', 'Logo description (alt text)', s.logo_alt, errors=errors, key=prefix ~ 'logo_alt', maxlength=200, placeholder='Name logo') }}
-  {{ dropzone('logo_file', 'Logo' if is_new else 'Replace the logo', 'image/png,image/webp,image/jpeg,image/gif', 'PNG or WebP with a transparent background works best. Up to ' ~ limits.image_mb ~ ' MB. SVG is not accepted.', errors=errors, key=prefix ~ 'logo_file') }}
+  {{ dropzone('logo_file', 'Logo' if is_new else 'Replace the logo', 'image/png,image/webp,image/jpeg,image/gif', 'PNG or WebP with a transparent background works best. Up to ' ~ limits.image_mb ~ ' MB. SVG is not accepted.', errors=errors, key=prefix ~ 'logo_file', max_mb=limits.image_mb) }}
   {% if not is_new and s.logo %}{{ check('remove_logo', 'Remove the logo and show the name only', False, key=prefix ~ 'remove_logo') }}{% endif %}
   {{ check('active', 'Show on the site', s.active in (1, '1', 'on', True), key=prefix ~ 'active') }}
 </div>

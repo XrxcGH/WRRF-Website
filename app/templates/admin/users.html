@@ -1,6 +1,6 @@
 {% extends "admin/_base.html" %}
 {% from "partials/ui.html" import icon, chip %}
-{% from "admin/_macros.html" import csrf, error_summary, input, select, check, stamp %}
+{% from "admin/_macros.html" import csrf, version, error_summary, input, select, check, stamp %}
 {% block caption %}<p class="caption">Who can sign in to the staff area. Editors change content and collections; administrators also manage accounts, folders, and the activity log.</p>
 <p class="admin-note" id="first-sign-in">Every new account and every password reset gets a temporary password. The first sign-in with it forces a password change before anything else in the staff area opens. Accounts live only here, never in the site's code.</p>{% endblock %}
 {% block actions %}<a class="btn btn--purple" href="#new-user">{{ icon('plus') }} New account</a>{% endblock %}
@@ -61,7 +61,7 @@
           {% endif %}
         </div>
         <form id="edit-user-{{ u.id }}" class="form admin-inline-form" method="post" action="{{ url_for('admin_users.update', user_id=u.id) }}" data-unsaved-guard novalidate{% if not editing %} hidden{% endif %}>
-          {{ csrf() }}
+          {{ csrf() }}{{ version('users', u.id) }}
           {{ error_summary(errors, u.id ~ '.', focus=True) }}
           <div class="admin-field-grid">
             {{ input('name', 'Name', row.name, errors=errors, key=u.id ~ '.name', required=True, maxlength=120, autocomplete='off') }}

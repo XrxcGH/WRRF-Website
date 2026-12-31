@@ -4,6 +4,7 @@ POST /contact accepts both forms (hidden field form=contact|volunteer). Every fi
 string (repeated or missing fields never raise), cleaned, length-checked and validated. A filled
 honeypot is accepted silently and stored nowhere. Messages are always stored; the email
 notification runs in a background thread with timeouts, and nothing about mail can fail the request.
+An expired form or a rate limit shows the form again with the typed text; nothing is processed then.
 """
 from __future__ import annotations
 
@@ -15,10 +16,12 @@ from flask import Blueprint, current_app, flash, redirect, request, url_for
 from .. import db
 from ..content_store import get_blocks, get_lists
 from ..db import now_iso
+from ..errors import render_error
 from ..language_help import prefill_subject
 from ..mailer import notify_contact, queue_confirmation
-from ..security import LIMITERS, RateLimiter, check_rate, client_ip
+from ..security import LIMITERS, CrossSiteError, CSRFError, RateLimited, RateLimiter, check_rate, client_ip
 from ..views import render_page, valid_email
+from .trust import safety_contact
 
 bp = Blueprint('contact', __name__)
 
@@ -118,8 +121,6 @@ def read_form() -> tuple[dict, list[str], str]:
         errors.append(error_text('topic', which))
     if not values['message']:
         errors.append(error_text('message', which))
-    if not values['subject']:
-        values['subject'] = 'Volunteer interest' if which == 'volunteer' else (values['topic'] or 'Website message')
     return values, errors, which
 
 
@@ -129,6 +130,40 @@ def success_message(which: str) -> str:
     if which == 'volunteer':
         return blocks.get('volunteer_success_message') or 'Thank you, we received your sign-up. We will be in touch soon.'
     return blocks.get('contact_success_message') or 'Thank you, your message has been sent. We will be in touch soon.'
+
+
+def _reshow(text: str, status: int, headers: dict | None = None):
+    """The form again with what was typed and one sentence about why it was not sent."""
+    values, _errors, which = read_form()
+    template = 'pages/volunteer.html' if which == 'volunteer' else 'pages/contact.html'
+    html = render_page(template, section=which, form=values, form_errors=[text])
+    return html, status, {'Cache-Control': 'no-store', **(headers or {})}
+
+
+@bp.errorhandler(CSRFError)
+def _expired(error):
+    if isinstance(error, CrossSiteError):   # never put another website's text into our form, with a fresh token
+        return render_error(403, error)
+    had_cookie = current_app.config['SESSION_COOKIE_NAME'] in request.cookies
+    key = 'contact_form_expired' if had_cookie else 'contact_form_cookies'
+    return _reshow(get_blocks().get(key) or error.description, 403)
+
+
+@bp.errorhandler(RateLimited)
+def _too_many(error):
+    minutes = max(1, (error.retry_after + 59) // 60)
+    wait = '1 minute' if minutes == 1 else f'{minutes} minutes'
+    text = str(get_blocks().get('contact_form_wait') or SLOW_DOWN).replace('{wait}', wait)
+    return _reshow(text, 429, {'Retry-After': str(error.retry_after)})
+
+
+def safety_recipient(topic: str) -> str:
+    """The dedicated safety address for a message with the Safety topic while it is live, else ''."""
+    for row in get_lists().get('contact_form_topics', []):
+        if row.get('label') == topic and (row.get('key') or topic).strip().lower() in ('safety', 'safety concern'):
+            contact = safety_contact()
+            return contact['email'] if contact['dedicated'] else ''
+    return ''
 
 
 @bp.get('/contact')
@@ -148,7 +183,7 @@ def index():
 @bp.post('/contact')
 def submit():
     which = 'volunteer' if field('form') == 'volunteer' else 'contact'
-    back = url_for('volunteer.index') + '#signup' if which == 'volunteer' else url_for('contact.index') + '#message'
+    back = url_for('volunteer.index' if which == 'volunteer' else 'contact.index') + '#form-sent'
 
     if field(HONEYPOT).strip():
         check_rate('contact', description=SLOW_DOWN)
@@ -162,18 +197,24 @@ def submit():
         template = 'pages/volunteer.html' if which == 'volunteer' else 'pages/contact.html'
         return render_page(template, section=which, form=values, form_errors=errors), 400
     check_rate('contact', description=SLOW_DOWN)
+    # Filled in only now, so a form shown again with errors keeps an empty subject when the topic is changed.
+    values['subject'] = values['subject'] or ('Volunteer interest' if which == 'volunteer'
+                                              else values['topic'] or 'Website message')
 
     # A double click or a resubmitted page should not store (or email) the same message twice.
     since = (datetime.now(timezone.utc) - timedelta(minutes=10)).strftime('%Y-%m-%dT%H:%M:%S')
-    duplicate = db.get('SELECT id FROM contact_messages WHERE email = ? AND message = ? AND created_at >= ?',
-                       [values['email'], values['message'], since])
+    duplicate = db.get('SELECT id FROM contact_messages WHERE email = ? AND message = ? AND name = ? AND team = ? '
+                       'AND topic = ? AND subject = ? AND created_at >= ?',
+                       [values['email'], values['message'], values['name'], values['team'], values['topic'],
+                        values['subject'], since])
     if not duplicate:
         db.run('INSERT INTO contact_messages (name, email, team, topic, subject, message, ip, user_agent, created_at) '
                'VALUES (?,?,?,?,?,?,?,?,?)',
                [values['name'], values['email'], values['team'], values['topic'], values['subject'], values['message'],
                 client_ip(), clean(request.headers.get('User-Agent', ''), False)[:300], now_iso()])
         try:
-            notify_contact(current_app.config['WRRF_SETTINGS'], values, fallback_to=get_blocks().get('contact_email', ''))
+            notify_contact(current_app.config['WRRF_SETTINGS'], values, fallback_to=get_blocks().get('contact_email', ''),
+                           to=safety_recipient(values['topic']))
         except Exception:
             current_app.logger.exception('contact notification could not be queued')
         # Optional confirmation to the sender (toggle contact_confirm_email, off by default; capped; see app/mailer.py).

@@ -204,7 +204,11 @@ UNSAFE_METHODS = ('POST', 'PUT', 'PATCH', 'DELETE')
 
 class CSRFError(Forbidden):
     description = ('This form expired or was opened in another browser session. '
-                   'Go back, reload the page and send it again.')
+                   'Go back, reload the page and send it again. If it keeps happening, allow cookies for this site.')
+
+
+class CrossSiteError(CSRFError):
+    description = 'This form was sent from another website, so it was not accepted. Open the page here and send it again.'
 
 
 def _serializer() -> URLSafeTimedSerializer:
@@ -261,11 +265,11 @@ def verify_csrf() -> None:
     origin = request.headers.get('Origin')
     if origin is not None:
         if not _same_origin(origin):
-            raise CSRFError('This form was sent from another website, so it was not accepted.')
+            raise CrossSiteError()
     else:
         referer = request.headers.get('Referer')
         if referer and not _same_origin(referer):
-            raise CSRFError('This form was sent from another website, so it was not accepted.')
+            raise CrossSiteError()
     token = request.headers.get(CSRF_HEADER)
     if token is None:
         values = request.form.getlist(CSRF_FIELD)

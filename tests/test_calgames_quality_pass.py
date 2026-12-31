@@ -113,7 +113,7 @@ def test_archive_figures_say_what_was_played(app, client):
     main = main_html(client.get('/calgames/archive').get_data(as_text=True))
     stats = main[main.index('calgames-archive-stats">'):main.index('<nav class="calgames-seasons-nav"')]
     tiles = [plain(t) for t in re.findall(r'<div class="stat">(.*?)</div>', stats, re.S)]
-    assert tiles == ['2008 CalGames Began', '17 Events held Every year but 2020 and 2024', '6 Host venues',
+    assert tiles == ['2008 CalGames on Record', '17 Events since 2008 Every year but 2020 and 2024', '6 Host venues',
                      '41 Most teams In 2023']
     assert 'Canceled' not in plain(stats)
     # the record itself stays plain: both canceled years are still named, with their reasons, further down the page

@@ -133,7 +133,7 @@ def test_sign_up_success_shows_the_sent_state_once(client, app):
     token = get_csrf(client, '/volunteer')
     r = client.post('/contact', data={'_csrf': token, 'form': 'volunteer', 'name': 'Ada', 'email': 'ada@example.org',
                                       'topic': 'Year-round, wherever needed', 'message': 'Put me where you need me', 'subject': ''})
-    assert r.status_code == 302 and r.headers['Location'].endswith('/volunteer#signup')
+    assert r.status_code == 302 and r.headers['Location'].endswith('/volunteer#form-sent')
     html = _page(client)
     assert 'class="form-sent"' in html and 'Sign-up received' in html and 'Sign up someone else' in html
     assert 'we received your sign-up' in html and 'your message has been sent' not in html     # sign-up wording, not "message"

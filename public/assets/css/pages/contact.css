@@ -68,14 +68,6 @@ body:has([data-covers-flash]) .flash-wrap:not(:has(.flash-error, .flash-info)) {
   .contact-topic-chip { white-space: normal; padding-inline: var(--space-2); }
   .contact-topic-grid > .contact-topic-note { grid-column: 1 / -1; }
 }
-/* From 340px of form width the browser does the measuring: each chip asks for half a row and is never narrower than */
-/* its words on one line (min-width: fit-content), so a label that half a row cannot hold ("Media or photo removal" */
-/* at 390) takes a whole row instead of breaking in two, and a chip left alone on a row (before a long one, or at the */
-/* end) grows to fill it. Two chips that share a row are equal. A label longer than the whole row still wraps. */
-@container contact-form (min-width: 340px) and (max-width: 519.98px) {
-  .contact-topic-grid { display: flex; }
-  .contact-topic-chip { flex: 1 1 calc(50% - var(--space-2) / 2 - 0.1px); min-width: fit-content; }
-}
 /* the narrowest phones: half a row cannot hold the longest label, so the rows the template marked take a whole row */
 @container contact-form (max-width: 339.98px) {
   .contact-topic-chip--wide { grid-column: 1 / -1; }

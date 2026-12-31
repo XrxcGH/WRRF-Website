@@ -251,13 +251,13 @@ def test_fresh_database_shows_the_workshop_series_days(client):
     cg, cf = tile_html(nxt, 'calgames'), tile_html(nxt, 'conference')
     # CalGames 2027 is undated: it says so, and still says when the last one was held
     assert 'CalGames 2027' in cg and 'chip chip--past' in cg and 'Date to be announced' in cg and 'data-countdown' not in cg
-    assert 'Last held October 16 to 18, 2026' in cg and 'CalGames 2025' not in cg
+    assert 'Last event: October 16 to 18, 2026' in cg and 'CalGames 2025' not in cg
     # the Conference tile is the first Series day
     assert SERIES_TITLES[0] in cf and SERIES_TITLES[1] not in cf
     assert 'chip chip--soon' in cf and 'Saturday, November 21, 2026' in cf and 'Maker Nexus, Sunnyvale, CA' in cf
     # a Workshop Series day counts to its own start time (Hardware Day, 10 a.m.), the instant /conference counts to
     assert 'data-countdown="2026-11-21T10:00:00-08:00"' in cf and 'data-countdown-end="2026-11-21T23:59:00-08:00"' in cf
-    assert 'home-tile--counting' in nxt and 'Last held' not in cf, 'a dated tile shows its own date only'
+    assert 'home-tile--counting' in nxt and 'Last event:' not in cf, 'a dated tile shows its own date only'
     # the calendar preview lists the next two Series days; the first one is the tile above, never repeated
     cal = section(html, 'calendar')
     assert 'home-calendar--quiet' not in cal and 'section-head--split' in cal and content_default('home_calendar_title') in cal
@@ -284,8 +284,8 @@ def test_nothing_dated_says_what_is_not_decided(app, client):
     # an undated tile still says what is known: when the last one of its kind was held
     cg = tile_html(nxt, 'calgames')
     cf = tile_html(nxt, 'conference')
-    assert 'Last held October 16 to 18, 2026' in cg and 'CalGames 2025' not in cg
-    assert 'Last held September 7, 2025' in cf
+    assert 'Last event: October 16 to 18, 2026' in cg and 'CalGames 2025' not in cg
+    assert 'Last event: September 7, 2025' in cf
     cal = section(html, 'calendar')
     assert 'event-item' not in cal and 'chip--past' not in cal, 'no stale past-event cards under a calendar heading'
     assert 'home-calendar--quiet' in cal and content_default('home_calendar_quiet_title') in cal
@@ -309,10 +309,10 @@ def test_dated_event_gets_a_save_the_date_chip_and_a_live_countdown(app):
     nxt = section(html, 'next')
     tile = tile_html(nxt, 'calgames')
     assert 'chip chip--soon' in tile and 'October 15 to 17, 2027' in tile and 'Woodside High School' in tile
-    assert 'data-countdown="2027-10-15T00:00:00-07:00"' in tile and 'data-countdown-end="2027-10-17T23:59:59-07:00"' in tile
+    assert 'data-countdown="2027-10-15T08:00:00-07:00"' in tile and 'data-countdown-end="2027-10-17T18:00:00-07:00"' in tile
     assert 'home-tile--counting' in nxt
     assert 'CalGames 2027' in tile, 'a deadline filed under "other" does not take over the CalGames tile'
-    assert 'Last held' not in tile, 'a dated tile shows its own date only'
+    assert 'Last event:' not in tile, 'a dated tile shows its own date only'
     cal = section(html, 'calendar')
     assert 'home-calendar--quiet' not in cal and 'section-head--split' in cal
     rows = re.findall(r'<h3 class="event-title">(.*?)</h3>', cal, flags=re.S)
@@ -359,7 +359,7 @@ def test_after_the_last_series_day_the_tile_falls_back_to_what_was_held(app, mon
     nxt = section(page(app.test_client()), 'next')
     cf = tile_html(nxt, 'conference')
     assert not any(t in nxt for t in SERIES_TITLES), 'nothing upcoming under a title that has finished'
-    assert 'Last held Sunday, December 6, 2026' in cf and content_default('home_next_none') in cf
+    assert 'Last event: Sunday, December 6, 2026' in cf and content_default('home_next_none') in cf
     assert 'data-countdown' not in cf
 
 
@@ -370,14 +370,14 @@ def test_no_events_at_all_leaves_a_designed_compact_state(app):
     from app import content
     assert nxt.count(content.DEFAULTS['home_next_none']) == 2
     assert content.DEFAULTS['home_next_calgames_name'] in nxt and 'href="/calgames"' in nxt and 'href="/conference"' in nxt
-    assert 'Last held' not in nxt, 'nothing was ever held, so nothing is claimed'
+    assert 'Last event:' not in nxt, 'nothing was ever held, so nothing is claimed'
     cal = section(html, 'calendar')
     assert 'home-calendar--quiet' in cal and content_default('home_calendar_quiet_title') in cal
     assert 'event-item' not in cal
 
 
 def test_pacific_offset_follows_daylight_time():
-    from app.routes.home import pacific_offset
+    from app.views import pacific_offset
     assert pacific_offset(date(2027, 10, 15)) == '-07:00'
     assert pacific_offset(date(2026, 12, 5)) == '-08:00'
     assert pacific_offset(date(2027, 3, 13)) == '-08:00' and pacific_offset(date(2027, 3, 14)) == '-07:00'

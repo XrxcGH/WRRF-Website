@@ -187,33 +187,16 @@ def test_volunteer_rows_declare_their_minimum_in_font_units(client):
     assert '--tile-max: 36ch' in stats and 'var(--fs-stat)' in stats and 'px' not in stats.replace('--pad-card', '')
     assert 'grid-template-columns' not in VOL[VOL.index('.vol-stats'):VOL.index('.vol-tab-list')]
     steps = _rule(VOL, '.vol-steps')
-    assert '--tile-text: 24ch' in steps and '--tile-max-cols: 4' in steps and 'overflow-x: clip' in steps
+    assert '--tile-text: 24ch' in steps and '--tile-max-cols: 4' in steps
     # one unit for bounds that used to be pixels
     # VB-05: the Workshop Series card spans the role row (its 92ch cap left it 14px short of the cards near 1000px)
     assert 'max-width' not in _rule(VOL, '.vol-series') and 'max-width: 80ch' in _rule(VOL, '.vol-trust-card')
     assert not re.search(r'max-width: \d+px', _rule(VOL, '.vol-series') + _rule(VOL, '.vol-trust-card'))
 
 
-def test_step_connectors_do_not_assume_a_column_count():
-    """Each step draws its dash into the gap before it and the row clips what leaves it, so the first step of every
-    row has none, whatever the number of columns. The old rule hid the dash of every even step."""
-    dash = _rule(VOL, '.vol-step:not(:first-child)::before')
-    # The dash fills the gap before its step except the last space-2, where the row's clip now sits (see the next test),
-    # so the dash of the first step of a row still ends at the clip and is cut whole. (It was inset-inline-end: 100% and
-    # width: var(--grid-gap) while the clip sat on the steps' own edges.)
-    assert 'inset-inline-end: calc(100% + var(--space-2))' in dash
-    assert 'width: calc(var(--grid-gap) - var(--space-2))' in dash and 'margin-inline' not in dash
-    assert 'nth-child(even)' not in VOL and '.vol-step:not(:last-child)::after' not in VOL
-
-
-def test_the_step_row_clips_a_space_2_outside_the_steps():
-    """VA1-01: ol[class] { padding: 0; margin: 0 } in styles.css outranks a single class, so the clipping row sat flush
-    on the first step (0 flush in the staff preview) and would cut its focus ring or shadow. Named "ol.vol-steps", as
-    ol.trust-steps on Safety, the row pulls out by space-2 and pads back in: the steps keep their width, the clip moves out."""
-    row = _rule(VOL, 'ol.vol-steps')
-    assert 'margin-inline: calc(-1 * var(--space-2))' in row and 'padding-inline: var(--space-2)' in row
-    assert 'overflow-x: clip' in _rule(VOL, '.vol-steps')
-    assert VOL.index('ol.vol-steps {') > VOL.index('.vol-steps {'), 'after the family rule'
+def test_the_steps_draw_no_connector():
+    """The dashed connector was cut off and could not join the two rows of a two-by-two layout; the numbers give the order."""
+    assert '.vol-step:not' not in VOL and 'ol.vol-steps' not in VOL and 'overflow-x' not in _rule(VOL, '.vol-steps')
 
 
 def test_the_load_days_lie_on_their_side_only_when_their_card_has_room():
@@ -235,7 +218,7 @@ def test_the_aside_cards_and_the_tab_bar_follow_their_own_width():
     aside = _rule(VOL, '.vol-aside')
     assert 'repeat(auto-fit, minmax(min(100%, 36ch), 1fr))' in aside
     tabs = [b for b in _width_media_blocks(VOL) if '.vol-tab-list {' in b]
-    assert tabs and 'grid-auto-columns: minmax(0, 1fr)' in tabs[0] and 'repeat(3' not in tabs[0], 'equal tabs for any number of tabs'
+    assert tabs and 'grid-auto-columns: minmax(min-content, 1fr)' in tabs[0] and 'repeat(3' not in tabs[0], 'equal tabs for any number of tabs'
 
 
 def test_conference_day_and_way_cards_share_one_promise(client, monkeypatch):

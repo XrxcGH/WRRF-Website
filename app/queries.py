@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from . import db
 from .data.conference_data import pacific_today
+from .views import date_label
 
 # An event counts as upcoming while staff have not marked it past and its last day is today or later
 # (undated "to be announced" events stay upcoming).
@@ -43,7 +44,11 @@ def past_events(limit: int | None = None) -> list[dict]:
     if limit:
         sql += ' LIMIT ?'
         params.append(int(limit))
-    return db.all(sql, params)
+    rows = db.all(sql, params)
+    for ev in rows:      # the past-conference list prints date_label as it is, and automatic text is not stored
+        if not ev['date_label'] and ev['starts_on']:
+            ev['date_label'] = date_label(ev)
+    return rows
 
 
 def people(kind: str) -> list[dict]:

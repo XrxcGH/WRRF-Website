@@ -230,7 +230,7 @@ BLOCKS = [
      'Shows only while a document above has no link and the documents button is hidden. Leave blank for no note.'),
     ('calgames_docs_label', PAGE, 'Rules: documents button text', 'text', 'CalGames documents'),
     ('calgames_docs_url', PAGE, 'Rules: documents button link', 'url', '',
-     'Where teams find the rule changes, schedule, team packet, and awards slate. Leave blank to hide the button. Do '
+     'Where teams find the rule changes and the schedule. Leave blank to hide the button. Do '
      'not use calgames.org: it forwards to this site, so the button would lead back here.'),
 
     # ================================================================== overview: coming to watch
@@ -323,7 +323,7 @@ BLOCKS = [
     ('calgames_recap_photos_title', PAGE, 'Recaps: photos heading (shows only when photos exist)', 'text', 'From the Field'),
     ('calgames_recap_stat_days', PAGE, 'Recaps: days figure label', 'text', 'Days',
      'The number comes from the dates in the archive list (for example October 16 to 18, 2026 is 3).'),
-    ('calgames_recap_stat_edition', PAGE, 'Recaps: events held figure label', 'text', 'Events held to date',
+    ('calgames_recap_stat_edition', PAGE, 'Recaps: events held figure label', 'text', 'Events since 2008',
      'The number counts every archive year up to this one that was not canceled.'),
     ('calgames_recap_stat_edition_note', PAGE, 'Recaps: events held figure note', 'text', 'Including this one'),
     ('calgames_recap_more_title', PAGE, 'Recaps: heading for the links to other years (read by screen readers)', 'text',
@@ -381,7 +381,7 @@ BLOCKS = [
     ('meta_calgames_archive_description', PAGE, 'Archive: description for search engines', 'textarea',
      'Every CalGames since 2008: dates, venues, games, winning alliances, and team awards, year by year.'),
     ('calgames_archive_crumb', PAGE, 'Archive: breadcrumb label', 'text', 'Archive'),
-    ('calgames_archive_eyebrow', PAGE, 'Archive: label above the heading', 'text', 'Since 2008'),
+    ('calgames_archive_eyebrow', PAGE, 'Archive: label above the heading', 'text', 'On record since 2008'),
     ('calgames_archive_title', PAGE, 'Archive: page heading', 'text', 'CalGames Archive'),
     ('calgames_archive_summary', PAGE, 'Archive: one line under the heading', 'textarea',
      'Every year on record: where it was played, the game, who won, and the team awards.'),
@@ -395,10 +395,10 @@ BLOCKS = [
      'value': archive_rows()},
     # the stat style sets this label in capitals: "First CalGames" then read as the name of the robotics program
     # (RC1-07), so the label uses the words of the Home figure and never starts with that word
-    ('calgames_archive_stat_first', PAGE, 'Archive: figures, first year label', 'text', 'CalGames Began',
+    ('calgames_archive_stat_first', PAGE, 'Archive: figures, first year label', 'text', 'CalGames on Record',
      'Shown in capitals under the first year on record. Do not start it with the word "First": in capitals it '
      'reads as the name of the robotics program.'),
-    ('calgames_archive_stat_held', PAGE, 'Archive: figures, events held label', 'text', 'Events held'),
+    ('calgames_archive_stat_held', PAGE, 'Archive: figures, events held label', 'text', 'Events since 2008'),
     # the canceled years are a note under the events held (the same fact, read from the years that were played); the
     # table and the season tiles still say plainly which years were canceled and why
     ('calgames_archive_stat_cancelled', PAGE, 'Archive: figures, note under events held (the canceled years)', 'text',
@@ -564,7 +564,11 @@ SUPERSEDED = {
     # quality pass 2026-11-29: the label of the old "Canceled" figure; the block is now the note under "Events held"
     'calgames_archive_stat_cancelled': ['Cancelled', 'Canceled'],
     # RC1-07: set in capitals, the old label read like the name of the robotics program
-    'calgames_archive_stat_first': ['First CalGames'],
+    'calgames_archive_stat_first': ['First CalGames', 'CalGames Began'],
+    # the first CalGames year is not known: these figures say what is on record
+    'calgames_recap_stat_edition': ['Events held to date'],
+    'calgames_archive_eyebrow': ['Since 2008'],
+    'calgames_archive_stat_held': ['Events held'],
     'calgames_archive_status_cancelled': ['Cancelled'],
     'calgames_archive_filter_label': ['Filter the archive'],
     'calgames_archive_filter_placeholder': ['Year, venue or team'],

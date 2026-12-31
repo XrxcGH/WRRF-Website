@@ -588,15 +588,17 @@ def _read_list(key: str) -> list[dict]:
     return rows
 
 
-def _apply_uploads(values: dict, lists: dict, uploads: dict) -> tuple[list[str], dict]:
-    """Store uploaded images and put their /media paths into the submission. Returns (paths, errors)."""
-    saved, errors = [], {}
+def _apply_uploads(values: dict, lists: dict, uploads: dict) -> tuple[list[str], dict, list]:
+    """Store uploaded images and put their /media paths into the submission. Returns (paths, errors, replaced),
+    where replaced is [(dict, name, previous value, block key, row field or None)] so a failed save can undo it."""
+    saved, errors, replaced = [], {}, []
     for field, (key, rowid, fname, f) in uploads.items():
         label = content.BY_KEY[key]['label']
         try:
             if rowid is None:
                 alt = values.get(cms_store.alt_key(key))
                 info = media.save_image(f, alt=alt or '', purpose=key, user_id=uid())
+                replaced.append((values, key, values.get(key, ''), key, None))
                 values[key] = info['url']
             else:
                 rows = lists.get(key)
@@ -604,11 +606,12 @@ def _apply_uploads(values: dict, lists: dict, uploads: dict) -> tuple[list[str],
                 if row is None:
                     continue
                 info = media.save_image(f, alt=row.get(fname + '_alt', ''), purpose=key, user_id=uid())
+                replaced.append((row, fname, row.get(fname, ''), key, fname))
                 row[fname] = info['url']
             saved.append(info['url'])
         except media.MediaError as exc:
             errors[field] = f'{label}: {exc}'
-    return saved, errors
+    return saved, errors, replaced
 
 
 def _strip_ids(rows: list[dict]) -> list[dict]:
@@ -633,7 +636,7 @@ def save():
         group = content.BY_KEY[akey]['page']   # come back to the page the button belongs to
 
     values, lists, uploads, _ = _read_submission()
-    new_paths, upload_errors = _apply_uploads(values, lists, uploads)
+    new_paths, upload_errors, replaced = _apply_uploads(values, lists, uploads)
     # Row-level actions work on the submitted order (what the person sees), not the stored one.
     if akey in lists and action in ('remove', 'up', 'down', 'clearrow', 'add') and akey in content.BY_KEY:
         rows = lists[akey]
@@ -670,7 +673,19 @@ def save():
     except ValidationError as exc:
         for p in new_paths:
             media.delete_media(p)
-        errs = exc.errors or {exc.field or '_': exc.message}
+        errs = dict(exc.errors or {exc.field or '_': exc.message})
+        for target, name, previous, key, fname in replaced:
+            if fname is None:
+                if key not in values:      # someone else's newer picture is shown as it is
+                    continue
+                field = f'b.{key}.file'
+            elif target in lists.get(key, []):
+                field = f'l.{key}.{fname}.file.{lists[key].index(target)}'
+            else:
+                continue
+            target[name] = previous        # the new file is deleted: the form must not point at it
+            errs.setdefault(field, f'{content.BY_KEY[key]["label"]}: choose the picture again. It was not saved.')
+        submitted = {'values': values, 'lists': {k: _strip_ids(v) for k, v in lists.items()}}
         flash(exc.message if len(errs) == 1 else f'{len(errs)} fields need attention. Nothing was saved.', 'error')
         return _render(group, q, submitted, errs, 400, sub=sub)
 

@@ -13,7 +13,7 @@
 <section class="band band--night band--facets about-mission" id="mission">
   <div class="container container--narrow about-mission-inner" data-stagger>
     {%- if blocks.about_mission_eyebrow %}<p class="eyebrow">{{ blocks.about_mission_eyebrow }}</p>{% endif %}
-    <blockquote class="about-statement"><p>{{ blocks.about_mission }}</p></blockquote>
+    <blockquote class="about-statement"><p>{{ blocks.about_mission|keep_compounds }}</p></blockquote>
     {%- if blocks.about_mission_note %}
     <p class="about-mission-note">{{ blocks.about_mission_note|replace('{ein}', blocks.tax_id) }}</p>
     {%- endif %}

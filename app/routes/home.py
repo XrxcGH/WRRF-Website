@@ -14,7 +14,7 @@ Template filter: keep_compounds (a hyphenated term such as "K-16" or "low-pressu
 from __future__ import annotations
 
 import re
-from datetime import date, timedelta
+from datetime import date
 
 from flask import Blueprint, request, url_for
 from markupsafe import Markup, escape
@@ -22,7 +22,7 @@ from markupsafe import Markup, escape
 from ..content_store import get_blocks
 from ..data.conference_data import pacific_today
 from ..queries import past_events, upcoming_events
-from ..views import event_date_parts, render_page
+from ..views import event_countdown, event_date_parts, render_page
 
 bp = Blueprint('home', __name__)
 
@@ -69,17 +69,6 @@ def event_kind(ev: dict) -> str:
     return 'other'
 
 
-def _nth_sunday(year: int, month: int, n: int) -> date:
-    first = date(year, month, 1)
-    return first + timedelta(days=(6 - first.weekday()) % 7 + 7 * (n - 1))
-
-
-def pacific_offset(day: date) -> str:
-    """UTC offset in California on that day: daylight time runs from the second Sunday of March to the first
-    Sunday of November. Written out so the site needs no time zone database."""
-    return '-07:00' if _nth_sunday(day.year, 3, 2) <= day < _nth_sunday(day.year, 11, 1) else '-08:00'
-
-
 def _day(value) -> date | None:
     try:
         return date.fromisoformat(str(value).strip()[:10]) if value else None
@@ -105,8 +94,8 @@ def tile_for(kind: str, events: list[dict], today: date, past: list[dict] | None
         return tile
     end = end or start
     tile['status'] = 'live' if start <= today <= end else 'dated'
-    tile['countdown'] = f'{start.isoformat()}T00:00:00{pacific_offset(start)}'
-    tile['countdown_end'] = f'{end.isoformat()}T23:59:59{pacific_offset(end)}'
+    when = event_countdown(ev)
+    tile['countdown'], tile['countdown_end'] = when['start'], when['end']
     if kind == 'conference':
         # a Workshop Series day has a start time: count to it, as the Conference page and the Calendar do
         from ..data import conference_data as cd

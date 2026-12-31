@@ -30,7 +30,7 @@ BLOCKS = [
     ('calendar_next_add', PAGE, 'Next event: add to calendar button text', 'text', 'Add to calendar'),
 
     # ---- list and filters
-    ('calendar_list_eyebrow', PAGE, 'List: small label', 'text', 'All dates'),
+    ('calendar_list_eyebrow', PAGE, 'List: small label (optional)', 'text', ''),
     ('calendar_list_title', PAGE, 'List: heading', 'text', 'Upcoming and Past Events'),
     ('calendar_filter_when_label', PAGE, 'Filter: "when" group name', 'text', 'When'),
     ('calendar_filter_upcoming', PAGE, 'Filter: upcoming', 'text', 'Upcoming'),
@@ -85,6 +85,7 @@ BLOCKS = [
 
 # Earlier defaults that staff may have saved unchanged: the migration brings such rows up to the current default.
 SUPERSEDED = {
+    'calendar_list_eyebrow': ['All dates'],   # repeated the label "Dates" and the heading under it
     # One wording for a finished countdown on Home, Calendar, CalGames, and Conference.
     'calendar_next_done': ['This event has ended.'],
     'calendar_hero_summary': ['Every WRRF date in one place: CalGames, the WRRF Conference and the dates around them.'],

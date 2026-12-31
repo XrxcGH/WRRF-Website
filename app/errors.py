@@ -12,6 +12,8 @@ from flask import g, request
 from markupsafe import escape
 from werkzeug.exceptions import HTTPException, InternalServerError, default_exceptions
 
+from .security import CSRFError
+
 log = logging.getLogger('wrrf.errors')
 
 DEFAULTS = {
@@ -38,6 +40,8 @@ def _text(code: int, error: Exception | None) -> tuple[str, str]:
         blocks = get_blocks()
         title = blocks.get(f'error_{code}_title') or title
         message = blocks.get(f'error_{code}_text') or message
+        if isinstance(error, CSRFError):   # a form problem, not a page the visitor may not see
+            title = blocks.get('error_form_title') or 'This form was not sent'
     except Exception:
         pass
     # A route may raise abort(403, description='...') or a CSRF/rate-limit error with a specific, safe message.
@@ -66,6 +70,8 @@ def render_error(code: int, error: Exception | None = None):
         from flask import render_template
         from .views import render_page
         templates = [f'errors/{code}.html', 'errors/error.html']
+        if isinstance(error, CSRFError) and not request.path.startswith('/staff'):
+            templates = ['errors/error.html']   # a public form: no staff sign-in button
         from jinja2 import TemplateNotFound
         for name in templates:
             try:

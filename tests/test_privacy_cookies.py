@@ -115,6 +115,17 @@ def test_the_previous_policy_text_moves_forward():
     assert [r['slug'] for r in before[-1]] == [r['slug'] for r in current]
 
 
+def test_the_policy_text_before_the_accuracy_pass_moves_forward():
+    from app import content
+    current = {r['slug']: r['body'] for r in content.LISTS['privacy_sections']}
+    assert "website's own database" in current['how-we-protect-it']
+    assert 'WRRF Google Workspace account' in current['how-we-protect-it']
+    assert 'sign-in attempts' in current['how-long-we-keep-it'] and 'backup copies' in current['how-long-we-keep-it']
+    last = {r['slug']: r['body'] for r in json.loads(content.SUPERSEDED['privacy_sections'][-1])}
+    assert 'on every WRRF account.' in last['how-we-protect-it'] and 'backup' not in last['how-long-we-keep-it']
+    assert 'Confirmation email records' in last['how-long-we-keep-it']
+
+
 def test_the_lists_code_keeps_the_promises_the_policy_makes(full_app, monkeypatch, caplog):
     """No address in the audit log or the application log; the token is sealed (no address in the URL)."""
     import logging

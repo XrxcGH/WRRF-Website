@@ -8,13 +8,13 @@
     release_confirmed), passed in by the route. -#}
 {% macro photo_fields(prefix, p, errors, is_new) -%}
 <div class="admin-field-grid admin-field-grid--2">
-  {{ dropzone('image_file', 'Photo' if is_new else 'Replace the photo (optional)', 'image/jpeg,image/png,image/webp,image/gif', limits.image_types ~ ', up to ' ~ limits.image_mb ~ ' MB. Large photos are resized.', errors=errors, key=prefix ~ 'image_file', required=is_new, required_msg=messages.image_file if is_new else None) }}
+  {{ dropzone('image_file', 'Photo' if is_new else 'Replace the photo (optional)', 'image/jpeg,image/png,image/webp,image/gif', limits.image_types ~ ', up to ' ~ limits.image_mb ~ ' MB. Large photos are resized.', errors=errors, key=prefix ~ 'image_file', required=is_new, required_msg=messages.image_file if is_new else None, max_mb=limits.image_mb) }}
   {{ input('alt', 'Describe the photo (alt text)', p.alt, errors=errors, key=prefix ~ 'alt', required=True, maxlength=300, full=True, hint='What it shows, for people who cannot see it: "Two robots climbing the stage at CalGames 2025".', required_msg=messages.alt) }}
   {{ input('caption', 'Caption', p.caption, errors=errors, key=prefix ~ 'caption', maxlength=300, full=True, hint='Optional. Shown under the photo.') }}
   {{ input('credit', 'Photo credit', p.credit, errors=errors, key=prefix ~ 'credit', maxlength=120) }}
   {{ input('taken_on', 'Date taken', p.taken_on, type='date', errors=errors, key=prefix ~ 'taken_on') }}
   {{ select('section', 'Where it shows', sections, p.section or 'general', errors=errors, key=prefix ~ 'section') }}
-  {{ check('active', 'Show on the site', p.active in (1, '1', 'on', True), key=prefix ~ 'active') }}
+  {{ check('active', 'Show on the site', p.active in (1, '1', 'on', True), key=prefix ~ 'active', hint='Turn this off to take the photo off the site. To remove the file, delete the photo. A picture you also placed on a page stays on that page.') }}
 </div>
 {{ release_check(prefix, p, errors, is_new) }}
 {%- endmacro %}

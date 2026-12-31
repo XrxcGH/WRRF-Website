@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from flask import Blueprint, flash, redirect, request, url_for
 
 from .. import cms_store, db, queries
+from ..mailer import MAIL_FAILURE_KEY
 from ..sanitize import safe_redirect_target
 from ..security import current_user, require_staff
 from ..views import render_page
@@ -183,20 +184,35 @@ def _register_globals(state) -> None:
     cms_store.init_app(state.app)
 
 
+# Sign-in and account events: for administrators only, like the whole Activity Log.
+ACCOUNT_ACTIONS = ('login', 'logout', 'login_failed', 'login_locked', 'password_changed', 'user_created', 'user_updated',
+                   'user_deleted', 'user_password_reset', 'cli_admin_reset', 'cli_admin_created', 'cli_user_created',
+                   'cli_user_updated', 'seed_admin_created')
+
+
+def _dashboard_activity() -> list[dict]:
+    if is_admin():
+        return cms_store.recent_activity(10)
+    marks = ','.join('?' for _ in ACCOUNT_ACTIONS)
+    return db.all('SELECT a.*, u.name AS user_name FROM audit_log a LEFT JOIN users u ON u.id = a.user_id '
+                  f'WHERE a.action NOT IN ({marks}) ORDER BY a.id DESC LIMIT 10', list(ACCOUNT_ACTIONS))
+
+
 @bp.get('/')
 @bp.get('')
 def dashboard():
     counts = cms_store.dashboard_counts()
     recent_messages = db.all('SELECT id, name, subject, topic, created_at, is_read FROM contact_messages '
                              'WHERE is_archived = 0 ORDER BY created_at DESC LIMIT 5')
-    activity = cms_store.recent_activity(10)
+    activity = _dashboard_activity()
+    mail_failure = db.get('SELECT value, updated_at FROM wrrf_meta WHERE key = ?', [MAIL_FAILURE_KEY])
     # the public rule (app/queries.py): an event whose last day has passed is over, even before staff mark it past
     upcoming = db.all("SELECT id, title, starts_on, ends_on, date_label, status FROM events WHERE status = 'upcoming' "
                       f'AND ({queries._LAST_DAY} IS NULL OR {queries._LAST_DAY} >= ?) '
                       'ORDER BY (starts_on IS NULL), starts_on ASC, sort ASC LIMIT 4', [queries._today()])
     return render_staff('admin/dashboard.html', 'Staff Dashboard', counts=counts, recent_messages=recent_messages,
                         activity=activity, upcoming=upcoming, groups=_group_summary(), hidden=_hidden_features(),
-                        backup=backup_card(), retention=retention_card())
+                        backup=backup_card(), retention=retention_card(), mail_failure=mail_failure)
 
 
 def _hidden_features() -> list[dict]:

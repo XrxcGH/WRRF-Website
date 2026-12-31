@@ -199,11 +199,11 @@ def test_list_blocks_edit_and_empty_lists_render_nothing(app, ac):
 
 
 def test_image_block_replaces_the_brand_artwork(app, ac):
-    post(ac, '/staff/content', {'_action': 'save', 'b.calgames_hero_image': '/media/field-photo.jpg',
+    post(ac, '/staff/content', {'_action': 'save', 'b.calgames_hero_image': '/assets/img/social-avatar.png',
                                 'b.calgames_hero_image_alt': 'Robots on the CalGames field'},
          page='/staff/content?group=calgames')
     main = main_html(app.test_client().get('/calgames').get_data(as_text=True))
-    assert 'src="/media/field-photo.jpg"' in main and 'alt="Robots on the CalGames field"' in main
+    assert 'src="/assets/img/social-avatar.png"' in main and 'alt="Robots on the CalGames field"' in main
     assert 'img/art/hero-calgames.svg' not in main
 
 
@@ -391,11 +391,11 @@ def test_recap_summary_leads_with_a_fact(client):
 def test_recap_staff_figures_and_picture_edit_through_the_cms(app, ac):
     rows = [{'number': '38', 'label': 'Teams', 'note': 'On the field'}]
     post(ac, '/staff/content', {'_action': 'save', **list_form('calgames_2026_stats', ['number', 'label', 'note'], rows),
-                                'b.calgames_2026_photo': '/media/final.jpg', 'b.calgames_2026_photo_alt': 'The finals'},
+                                'b.calgames_2026_photo': '/assets/img/social-avatar.png', 'b.calgames_2026_photo_alt': 'The finals'},
          page='/staff/content?group=calgames')
     main = main_html(app.test_client().get('/calgames/2026').get_data(as_text=True))
     assert 'data-count-to="38"' in main and 'On the field' in main
-    assert 'src="/media/final.jpg"' in main and 'alt="The finals"' in main
+    assert 'src="/assets/img/social-avatar.png"' in main and 'alt="The finals"' in main
 
 
 def test_sub_brand_bar_marks_the_recaps_tab_on_every_year_page(client):

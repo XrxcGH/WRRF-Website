@@ -138,7 +138,7 @@ def test_contact_happy_path_stores_and_notifies(app, monkeypatch):
     monkeypatch.setattr('app.routes.contact.notify_contact', lambda *a, **k: calls.append((a, k)) or True)
     c = app.test_client()
     r = c.post('/contact', data=_form(get_csrf(c)))
-    assert r.status_code == 302 and r.headers['Location'].endswith('/contact#message')
+    assert r.status_code == 302 and r.headers['Location'].endswith('/contact#form-sent')
     msgs = _messages(app)
     assert len(msgs) == 1 and msgs[0]['email'] == 'ada@example.org' and msgs[0]['ip'] == '127.0.0.1'
     assert len(calls) == 1
@@ -151,7 +151,7 @@ def test_volunteer_form_returns_to_volunteer(app):
     c = app.test_client()
     token = get_csrf(c, '/volunteer')
     r = c.post('/contact', data=_form(token, form='volunteer', topic='Conference, event day', subject=''))
-    assert r.status_code == 302 and r.headers['Location'].endswith('/volunteer#signup')
+    assert r.status_code == 302 and r.headers['Location'].endswith('/volunteer#form-sent')
     assert _messages(app)[0]['subject'] == 'Volunteer interest'
     r = c.post('/contact', data=_form(token, form='volunteer', email='bad'))
     assert r.status_code == 400 and 'Volunteer with WRRF' in r.get_data(as_text=True)

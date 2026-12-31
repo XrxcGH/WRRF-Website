@@ -244,7 +244,7 @@ def test_events_flow(ac, rapp, monkeypatch):
                                    'url': '/calgames', 'featured': 'on', 'status': 'upcoming'}, page='/staff/events/new')
     assert r.status_code == 302
     ev = _one(rapp, "SELECT * FROM events WHERE title = 'CalGames 2027' AND starts_on = '2027-10-15'")
-    assert ev['date_label'] == 'October 15 to 17, 2027'
+    assert ev['date_label'] == ''       # automatic text is built when shown, never stored
     # on the public calendar the new dated event sits in its own row (the date tile shows the range), after the three
     # Workshop Series 2026 days; the feature card at the top is still the first Series day
     cal = text(rapp.test_client().get('/calendar'))

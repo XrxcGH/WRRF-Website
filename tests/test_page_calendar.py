@@ -152,8 +152,8 @@ def test_a_multi_day_next_event_counts_down_to_its_first_and_last_day(app, clien
     ev = _add_event(app, 'CalGames Preview', start.isoformat(), end.isoformat(), kind='calgames', label='Soon')
     body = main_html(_page(client))
     from app.views import pacific_offset
-    assert f'data-countdown="{start.isoformat()}T00:00:00{pacific_offset(start)}"' in body
-    assert f'data-countdown-end="{end.isoformat()}T23:59:59{pacific_offset(end)}"' in body
+    assert f'data-countdown="{start.isoformat()}T08:00:00{pacific_offset(start)}"' in body
+    assert f'data-countdown-end="{end.isoformat()}T18:00:00{pacific_offset(end)}"' in body
     assert re.search(rf'class="cal-pill cal-pill--calgames" href="#event-{ev}"', body)
     assert 'Date to be announced' not in body.split('id="events"')[0]
 

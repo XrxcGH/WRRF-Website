@@ -152,6 +152,7 @@ BLOCKS = [
     ('search_too_short', 'Search and errors', 'Message for a one-letter search', 'text', 'Type at least two letters.'),
     ('error_400_title', 'Search and errors', 'Bad request: heading', 'text', 'Something was wrong with that request'),
     ('error_400_text', 'Search and errors', 'Bad request: text', 'text', 'The page could not understand what was sent. Go back and try again.'),
+    ('error_form_title', 'Search and errors', 'Form not accepted: heading', 'text', 'This form was not sent'),
     ('error_403_title', 'Search and errors', 'Not allowed: heading', 'text', 'This page is for staff with access'),
     ('error_403_text', 'Search and errors', 'Not allowed: text', 'text',
      'Sign in with a staff account that has access, or head back to the home page.',

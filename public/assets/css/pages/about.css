@@ -197,6 +197,8 @@ ol.about-timeline { padding-inline-start: 34px; }
 .about-bio > summary::after { content: ""; flex: none; width: 1.1em; height: 1.1em; background: currentColor; -webkit-mask: var(--icon-chevron) center / contain no-repeat; mask: var(--icon-chevron) center / contain no-repeat; transition: transform var(--dur) var(--ease-out); }
 .about-bio[open] > summary::after { transform: rotate(180deg); }
 .about-bio > summary:hover { color: var(--purple); }
+.about-bio-hide, .about-bio[open] .about-bio-read { display: none; }
+.about-bio[open] .about-bio-hide { display: inline; }
 .about-bio .person-bio { margin: var(--space-2) 0 0; text-align: start; }
 /* a lead's card is as wide as its bio needs to read well (76ch, so it follows the font), never a fixed pixel width */
 .about-person--lead { width: min(100%, 76ch); }

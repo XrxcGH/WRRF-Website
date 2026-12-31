@@ -128,21 +128,12 @@ def test_calendar_subscribe_band_keeps_its_pattern_clear_of_the_centred_copy(cli
 
 
 # RC2-12: Contact, the topic chips ---------------------------------------------------------------------------------------
-def test_topic_chip_that_half_a_row_cannot_hold_takes_a_whole_row():
-    """At 390 "Media or photo removal" and "Accessibility or accommodation" broke in two inside half-width chips.
-    From 340px of form width the chips are a flex row: each asks for half, none goes under its one-line width."""
+def test_topic_chips_are_one_even_width_on_phones():
+    """A flex row sized by the words gave the chips mixed widths at 375px: they stay two equal columns."""
     css = _css(PAGES / 'contact.css')
-    wider = _block(css, '@container contact-form (min-width: 340px) and (max-width: 519.98px)')
-    assert '.contact-topic-grid { display: flex; }' in wider
-    chip = re.search(r'\.contact-topic-chip \{([^}]*)\}', wider).group(1)
-    # half a row each (less a hair, so two halves and the gap never round past the row), free to grow into a lone row
-    assert 'flex: 1 1 calc(50% - var(--space-2) / 2 - 0.1px)' in chip
-    # never narrower than the words on one line, never wider than the row (a very long label still wraps)
-    assert 'min-width: fit-content' in chip
-    assert 'nowrap' not in wider
-    # the phone rule it builds on: 8px gaps, the note under the chips on its own row, labels allowed to wrap
     phone = _block(css, '@container contact-form (max-width: 519.98px)')
-    assert 'gap: var(--space-2)' in phone and 'white-space: normal' in phone
+    assert 'grid-template-columns: repeat(2, minmax(0, 1fr))' in phone and 'white-space: normal' in phone
+    assert 'gap: var(--space-2)' in phone and 'fit-content' not in css
     assert 'flex-basis: 100%' in _rule(css, '.contact-topic-note') and 'order: 2' in _rule(css, '.contact-topic-note')
     assert 'flex-wrap: wrap' in _rule(css, '.contact-topic-grid')
 

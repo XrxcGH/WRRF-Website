@@ -32,7 +32,7 @@
           <span class="admin-avatar admin-avatar--lg is-placeholder" aria-hidden="true">{{ (person.name or '?')|initials }}</span>
           <p class="caption">No photo: initials show instead.</p>
         {% endif %}
-        {{ dropzone('photo_file', 'Upload a photo' if not person.photo else 'Replace the photo', 'image/jpeg,image/png,image/webp,image/gif', limits.image_types ~ ', up to ' ~ limits.image_mb ~ ' MB. Square crops work best.', errors=errors) }}
+        {{ dropzone('photo_file', 'Upload a photo' if not person.photo else 'Replace the photo', 'image/jpeg,image/png,image/webp,image/gif', limits.image_types ~ ', up to ' ~ limits.image_mb ~ ' MB. Square crops work best.', errors=errors, max_mb=limits.image_mb) }}
       </div>
       <div class="admin-aside-settings" role="group" aria-labelledby="person-visibility">
         <p class="label" id="person-visibility">On the site</p>

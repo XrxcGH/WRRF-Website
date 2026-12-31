@@ -125,7 +125,7 @@ def test_band_for_each_tag_through_the_macro(app):
         cg = render_template_string(tpl, tag='calgames')
         conf = render_template_string(tpl, tag='conference', band='white')
         assert cg.count('<details') == 4 and 'free to watch' in cg and 'Workshop Series' not in cg
-        assert conf.count('<details') == 4 and 'Workshop Series' in conf and 'AB 506' not in conf
+        assert conf.count('<details') == 3 and 'admission' not in conf and 'Workshop Series' in conf and 'AB 506' not in conf
         assert render_template_string(tpl, tag='general') == ''                 # nothing tagged: nothing printed
         assert render_template_string(tpl, tag='nope') == ''
         titled = render_template_string('{% from "partials/faq.html" import faq_band with context %}'

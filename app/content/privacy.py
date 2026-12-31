@@ -31,7 +31,7 @@ BLOCKS = [
                 {'name': 'text', 'label': 'Value', 'type': 'text'}],
      'value': [
          {'term': 'Version', 'text': '1.0 (draft)'},
-         {'term': 'Dated', 'text': 'December 30, 2026'},
+         {'term': 'Dated', 'text': 'December 31, 2026'},
          {'term': 'Covers', 'text': 'wrrf.org, CalGames, and the WRRF Conference'},
      ]},
     ('privacy_draft_toggle', PAGE, 'Show the draft notice', 'toggle', 'on',
@@ -164,12 +164,13 @@ BLOCKS = [
           'release; presenter names and session titles in the published program</td></tr>'
           '</tbody></table>'},
          {'slug': 'how-we-protect-it', 'title': 'How We Protect It', 'body':
-          '<p>Personal information is held in WRRF\'s Google Workspace, in Shared Drives with access limited to '
+          '<p>Messages sent through the forms on this website are stored in the website\'s own database. Other '
+          'personal information is held in WRRF\'s Google Workspace, in Shared Drives with access limited to '
           'the volunteers who need it. Specific measures:</p>'
           '<ul>'
           '<li>Records about students and minors are in a <strong>restricted drive</strong> with external sharing '
           'and downloading <strong>disabled</strong>.</li>'
-          '<li><strong>2-Step Verification is required</strong> on every WRRF account.</li>'
+          '<li><strong>2-Step Verification is required</strong> on every WRRF Google Workspace account.</li>'
           '<li>Internal documents on the website are served only to signed-in staff, through an access-checked '
           'route, never a public path.</li>'
           '<li>Website passwords are hashed. Forms are protected against cross-site request forgery (CSRF). Sign-in '
@@ -192,7 +193,9 @@ BLOCKS = [
           '<tr><td>Mailing list</td><td>Until you unsubscribe (kept by Google Groups; the website keeps no '
           'copy)</td></tr>'
           '<tr><td>Website server logs</td><td>Only while the rotating log files hold them</td></tr>'
-          '</tbody></table>'},
+          '<tr><td>Staff sign-in and activity log, including sign-in attempts</td><td>3 years</td></tr>'
+          '</tbody></table>'
+          '<p>Deleted messages stay in backup copies until those copies are replaced.</p>'},
          {'slug': 'minors', 'title': 'Minors', 'body':
           '<p>WRRF works with students, including minors. <strong>We treat their information as sensitive by '
           'default.</strong></p>'
@@ -326,9 +329,37 @@ _CONFIRM_PASS = [
 ]
 
 
-def _rows_before_confirm() -> list[dict]:
-    """The current default rows without the confirmation email text."""
+# The accuracy pass (2026-12-31): where form messages are stored, which accounts require 2-Step Verification, the
+# staff sign-in log, and backup copies. (new text, the text it replaced): every older default had the old words.
+_ACCURACY_PASS = [
+    ('<p>Messages sent through the forms on this website are stored in the website\'s own database. Other '
+     'personal information is held', '<p>Personal information is held'),
+    ('on every WRRF Google Workspace account.', 'on every WRRF account.'),
+    ('<tr><td>Staff sign-in and activity log, including sign-in attempts</td><td>3 years</td></tr>', ''),
+    ('<p>Deleted messages stay in backup copies until those copies are replaced.</p>', ''),
+]
+
+
+def _rows_before_accuracy() -> list[dict]:
+    """The current default rows as they read before the accuracy pass."""
     rows = next(b['value'] for b in BLOCKS if isinstance(b, dict) and b['key'] == 'privacy_sections')
+    out = []
+    for row in rows:
+        body = row['body']
+        for new, old in _ACCURACY_PASS:
+            body = body.replace(new, old)
+        out.append({**row, 'body': body})
+    return out
+
+
+def _before_accuracy_pass() -> list[str]:
+    """[the default before the accuracy pass]"""
+    return [json.dumps(_rows_before_accuracy(), ensure_ascii=False)]
+
+
+def _rows_before_confirm() -> list[dict]:
+    """The rows before the accuracy pass, without the confirmation email text."""
+    rows = _rows_before_accuracy()
     out = []
     for row in rows:
         body = row['body']
@@ -412,6 +443,8 @@ SUPERSEDED = {
     'privacy_facts': [[{'term': 'Version', 'text': '1.0 (draft)'}, {'term': 'Dated', 'text': 'August 10, 2026'},
                        {'term': 'Covers', 'text': 'wrrf.org, CalGames and the WRRF Conference'}],
                       [{'term': 'Version', 'text': '1.0 (draft)'}, {'term': 'Dated', 'text': 'August 10, 2026'},
+                       {'term': 'Covers', 'text': 'wrrf.org, CalGames, and the WRRF Conference'}],
+                      [{'term': 'Version', 'text': '1.0 (draft)'}, {'term': 'Dated', 'text': 'December 30, 2026'},
                        {'term': 'Covers', 'text': 'wrrf.org, CalGames, and the WRRF Conference'}]],
     **{b[0]: [b[4].replace('YouTube, and other', 'YouTube and other')] for b in BLOCKS
        if isinstance(b, tuple) and b[0] in ('privacy_feeds_click', 'privacy_feeds_auto')},   # before the serial comma
@@ -421,5 +454,5 @@ SUPERSEDED = {
     # The v1.0 sections typed info@, media@ and safety@ by hand; they now read each address from its Global block.
     'privacy_sections': ([json.dumps(json.loads(_V1.read_text(encoding='utf-8')), ensure_ascii=False)] if _V1.is_file()
                          else []) + _before_lists_pass() + _before_title_case() + _before_grants_pass()
-                        + _before_hours_pass() + _before_confirm_pass(),
+                        + _before_hours_pass() + _before_confirm_pass() + _before_accuracy_pass(),
 }

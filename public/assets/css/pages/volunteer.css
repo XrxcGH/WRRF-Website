@@ -14,7 +14,7 @@
 @media (prefers-reduced-motion: no-preference) { .vol-head-aside .media-frame { animation: media-float 9s var(--ease-in-out) infinite alternate; } }
 
 /* ---------------------------------------------------------------- numbers */
-.vol-stats .stat { align-items: center; justify-content: flex-start; text-align: center; border-left-width: 1px; border-top: 5px solid var(--gold); }
+.vol-stats .stat { align-items: center; justify-content: flex-start; text-align: center; border-left: 1px solid var(--hairline); border-top: 5px solid var(--gold); }
 .vol-stats .stat-number { white-space: nowrap; }
 /* Compact tiles centred in the row on the fluid tile engine (.grid in the template). A tile is never narrower than its */
 /* figure, which stays on one line ("60 to 80" is about four numerals of --fs-stat wide), and never wider than 36ch, so */
@@ -25,9 +25,10 @@
 
 /* ---------------------------------------------------------------- roles in tabs */
 .vol-tab-list { justify-content: center; }
-/* phones: three equal tabs in one row, the count under the name, so the tab bar never wraps onto a second line */
+/* phones: three equal tabs in one row, the count under the name, so the tab bar never wraps onto a second line; */
+/* with very large text the row scrolls (.tab-list) instead of the names overlapping */
 @media (max-width: 599.98px) {
-  .vol-tab-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; overflow: visible; padding-inline: 0; }
+  .vol-tab-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 0; justify-content: start; padding-inline: 0; }
   .vol-tab-list .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-inline: 4px; font-size: var(--fs-sm); text-align: center; }
   .vol-tab-list .vol-tab-count { margin-inline-start: 0; }
 }
@@ -102,13 +103,8 @@
 /* ---------------------------------------------------------------- how to join */
 /* The steps are a row on the fluid tile engine (.grid in the template): as many across as fit with a 24ch text column */
 /* each ("We send a one-page role card." on one line), four at most, in equal rows (four sit 4, 2 + 2, or one per row, */
-/* never 3 + 1). The band decides, no breakpoint does. The column gap is wider than the site gap: it holds the */
-/* connector dashes. --tile-chrome is the side padding of a step. */
-.vol-steps { --tile-text: 24ch; --tile-chrome: calc(2 * clamp(16px, 1.8vw, 32px)); --tile-max-cols: 4; --grid-gap: clamp(24px, 2.4vw, 48px); row-gap: var(--space-5); overflow-x: clip; }
-/* the clip's space-2 margin, as on Safety (ol.trust-steps): named "ol.vol-steps" because the list reset (ol[class] */
-/* { padding: 0; margin: 0 } in styles.css) outranks a single class, which left the clip at the steps' own edges, so */
-/* a focus ring, a shadow, or a lift on the first step of a row would be cut. The padding keeps the tile width. */
-ol.vol-steps { margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); }
+/* never 3 + 1). The band decides, no breakpoint does. --tile-chrome is the side padding of a step. */
+.vol-steps { --tile-text: 24ch; --tile-chrome: calc(2 * clamp(16px, 1.8vw, 32px)); --tile-max-cols: 4; --grid-gap: clamp(24px, 2.4vw, 48px); row-gap: var(--space-5); }
 .vol-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: clamp(22px, 2.4vw, 40px) clamp(16px, 1.8vw, 32px) clamp(18px, 2vw, 32px); border: 1px solid var(--line-dark); border-radius: var(--radius-lg); background: rgb(var(--night-rgb) / 0.55); text-align: center; }
 .vol-step > * { margin: 0; }
 .vol-step-visual { position: relative; display: inline-grid; }
@@ -117,11 +113,6 @@ ol.vol-steps { margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--s
 .vol-step p:not(.vol-step-title) { color: rgb(var(--white-rgb) / 0.94); hyphens: manual; }
 /* a step answers the pointer the way the role cards above it do: its icon tips and lifts (transform only) */
 @media (prefers-reduced-motion: no-preference) { .vol-step:hover .icon-tile { transform: translateY(-2px) rotate(-4deg) scale(1.06); } }
-/* Connector dashes: every step but the first draws its dash into the gap BEFORE it, and the row clips what leaves it */
-/* (overflow-x: clip above). The first step of each row therefore has no dash at the band edge, whatever the number of */
-/* columns: one to two and three to four on a two-by-two row, every neighbour on a row of four, none on a phone. The */
-/* dash stops space-2 short of its step, exactly where the clip now sits, so the first step of a row still shows none. */
-.vol-step:not(:first-child)::before { content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: calc(100% + var(--space-2)); width: calc(var(--grid-gap) - var(--space-2)); height: 3px; background: repeating-linear-gradient(90deg, var(--gold) 0 8px, transparent 8px 16px); translate: 0 -50%; }
 
 /* ---------------------------------------------------------------- sign-up */
 .vol-signup .split { align-items: start; }

@@ -6,7 +6,7 @@ resource quick links, volunteer call to action, calendar preview, merch strip, s
 and the join band. Each optional section has a toggle.
 
 Facts here come from the WRRF library and the previous site: incorporated 2003 as a California 501(c)(3),
-first CalGames 2008, the typical CalGames field (the median of the years held, worked out from the archive), 29 sessions at the 2025 Conference, a Friday
+CalGames on record since 2008, the typical CalGames field (the median of the years held, worked out from the archive), 29 sessions at the 2025 Conference, a Friday
 to Sunday CalGames weekend, events run by volunteers. Dates, venues, the mission in full and contact details are
 NOT retyped here: dates come from the events table, the mission lives on the About page, contact details in the
 Global group, and the join buttons are the mailing lists (list block maillists, Global group, app/content/lists.py).
@@ -72,9 +72,9 @@ BLOCKS = [
      'The next date will be posted here.',
      'Shown on a tile while the calendar has no upcoming event of that kind. Say where the date will appear, not '
      'what is missing.'),
-    ('home_next_last_label', PAGE, 'Next events: words before the last date held', 'text', 'Last held',
+    ('home_next_last_label', PAGE, 'Next events: words before the last date held', 'text', 'Last event:',
      'Shown on a tile until its next event has a date, followed by the date of the most recent past event of that '
-     'kind from Staff, Events (for example "Last held October 16 to 18, 2026").'),
+     'kind from Staff, Events (for example "Last event: October 16 to 18, 2026").'),
     ('home_next_countdown_label', PAGE, 'Next events: label above the countdown', 'text', 'Starts in'),
     ('home_next_countdown_done', PAGE, 'Next events: countdown text after the event', 'text', 'This event has wrapped up.'),
 
@@ -95,7 +95,7 @@ BLOCKS = [
                  'staff_only': True, 'hint': 'Staff only: never shown on the website.'}],
      'hint': 'Four tiles. Only numbers WRRF can back up. Leave the list empty to hide the tiles.',
      'value': [{'number': '2003', 'label': 'Incorporated', 'note': 'California 501(c)(3)'},
-               {'number': '2008', 'label': 'CalGames Began', 'note': 'our off-season competition'},
+               {'number': '2008', 'label': 'CalGames on Record', 'note': 'our off-season competition'},
                {'number': str(team_counts()['typical']), 'label': 'Teams at CalGames', 'note': 'in a typical season'},
                {'number': str(SESSIONS_2025_COUNT), 'label': 'Conference Sessions', 'note': 'at the 2025 Conference'}]},
     ('home_about_link_label', PAGE, 'About: button text', 'text', 'More about WRRF'),
@@ -159,7 +159,7 @@ BLOCKS = [
                 'url': '/resources'},
                {'icon': 'folder', 'title': 'Document Library', 'text': 'Bylaws and filings',
                 'url': '/documents'},
-               {'icon': 'clipboard', 'title': 'CalGames Rules', 'text': 'Team packet',
+               {'icon': 'clipboard', 'title': 'CalGames Rules', 'text': 'Rules and schedule',
                 'url': '/calgames#rules'},
                {'icon': 'video', 'title': 'Conference Sessions', 'text': '2025 program',
                 'url': '/conference/2025'}]},
@@ -177,7 +177,7 @@ BLOCKS = [
      'hint': 'Three to five roles, shown as a row of icons. ' + _ICON_HINT,
      'value': [{'icon': 'field', 'label': 'Field Reset'},
                {'icon': 'clipboard', 'label': 'Scorekeeping'},
-               {'icon': 'mic', 'label': 'Session Hosting'},
+               {'icon': 'mic', 'label': 'Workshop Instructor'},
                {'icon': 'route', 'label': 'Load-In'}]},
     ('home_volunteer_button_label', PAGE, 'Volunteer: button text', 'text', 'See volunteer roles'),
     ('home_volunteer_button_url', PAGE, 'Volunteer: button link', 'url', '/volunteer'),
@@ -262,7 +262,30 @@ SUPERSEDED = {
     'home_next_none': ['The next date is not announced yet.'],
     # named the previous site's Google Group; the new groups do not exist yet, so the sentence names no group
     'home_join_text': ['Join the WRRF community Google Group for event dates and registration news.'],
+    'home_next_last_label': ['Last held'],   # the date can be a Workshop Series day, not the event the tile names
+    # the team packet is internal; the Volunteer page calls the session role "Workshop Instructor"
+    'home_resources_links': [[
+        {'icon': 'book', 'title': 'Team Guides', 'text': 'Running a team', 'url': '/resources'},
+        {'icon': 'folder', 'title': 'Document Library', 'text': 'Bylaws and filings', 'url': '/documents'},
+        {'icon': 'clipboard', 'title': 'CalGames Rules', 'text': 'Team packet', 'url': '/calgames#rules'},
+        {'icon': 'video', 'title': 'Conference Sessions', 'text': '2025 program', 'url': '/conference/2025'},
+    ], [
+        {'icon': 'book', 'title': 'Team guides', 'text': 'References for building and running a team.', 'url': '/resources'},
+        {'icon': 'folder', 'title': 'Document library', 'text': 'Bylaws, policies and public filings.', 'url': '/documents'},
+        {'icon': 'clipboard', 'title': 'CalGames rules', 'text': 'Rule changes and the team packet.', 'url': '/calgames#rules'},
+        {'icon': 'video', 'title': 'Conference sessions', 'text': 'The 2025 session list.', 'url': '/conference/2025'},
+    ]],
+    'home_volunteer_roles': [[
+        {'icon': 'field', 'label': 'Field Reset'}, {'icon': 'clipboard', 'label': 'Scorekeeping'},
+        {'icon': 'mic', 'label': 'Session Hosting'}, {'icon': 'route', 'label': 'Load-In'},
+    ]],
     'home_stats': [[
+        # the first CalGames year is not known: the tile says what is on record
+        {'number': '2003', 'label': 'Incorporated', 'note': 'California 501(c)(3)'},
+        {'number': '2008', 'label': 'CalGames Began', 'note': 'our off-season competition'},
+        {'number': str(team_counts()['typical']), 'label': 'Teams at CalGames', 'note': 'in a typical season'},
+        {'number': str(SESSIONS_2025_COUNT), 'label': 'Conference Sessions', 'note': 'at the 2025 Conference'},
+    ], [
         # VB-11: the last label was in sentence case beside three Title Case labels (the sponsor one-pager prints the
         # labels as typed, without the capitals the Home stat style adds)
         {'number': '2003', 'label': 'Incorporated', 'note': 'California 501(c)(3)'},
@@ -287,12 +310,6 @@ SUPERSEDED = {
         'The <em>Western Region Robotics Forum</em> connects students, mentors, and educators to elevate competitive '
         'robotics across California and the West.',
     ],
-    'home_resources_links': [[
-        {'icon': 'book', 'title': 'Team guides', 'text': 'References for building and running a team.', 'url': '/resources'},
-        {'icon': 'folder', 'title': 'Document library', 'text': 'Bylaws, policies and public filings.', 'url': '/documents'},
-        {'icon': 'clipboard', 'title': 'CalGames rules', 'text': 'Rule changes and the team packet.', 'url': '/calgames#rules'},
-        {'icon': 'video', 'title': 'Conference sessions', 'text': 'The 2025 session list.', 'url': '/conference/2025'},
-    ]],
     'home_volunteer_title': ['Every WRRF event runs on volunteers'],
     'home_volunteer_text': ['Most roles need no robotics experience.'],
     'home_intro_html': [

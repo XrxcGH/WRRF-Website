@@ -5,7 +5,8 @@ from flask import Blueprint, flash, redirect, url_for
 
 from .. import cms_store, db
 from ..cms_store import ValidationError
-from ..security import bump_session_version, current_user, generate_password, hash_password, set_password
+from ..security import (LIMITERS, bump_session_version, current_user, generate_password, hash_password,
+                        set_password)
 from .admin import form_dict, guard, render_staff, uid
 
 bp = Blueprint('admin_users', __name__, url_prefix='/staff/users')
@@ -33,6 +34,25 @@ def _render(errors=None, values=None, status=200, issued=None, edit_id=None, edi
 @bp.get('')
 def index():
     return _render()
+
+
+def _other_admins(user_id: int) -> int:
+    """Active administrators besides this account. Call inside the write transaction, so two changes at the same
+    moment cannot both see the other administrator and leave none."""
+    return db.scalar("SELECT COUNT(*) FROM users WHERE role = 'admin' AND active = 1 AND id <> ?", [user_id], default=0)
+
+
+LAST_ADMIN = 'This is the last active administrator. Make someone else an administrator first.'
+
+
+def _clear_sign_in_limits(email: str) -> None:
+    """Forget the in-memory failed sign-ins of this one email address, from any connection. The per-connection
+    limit and every other address keep their counts."""
+    LIMITERS['login_email'].reset(email)
+    fails = LIMITERS['login_fail']
+    for key in list(fails._hits):          # keys are "email|connection" (security._fail_key)
+        if key.startswith(email + '|'):
+            fails.reset(key)
 
 
 def _clean_identity(data: dict, current_id=None) -> tuple[str, str]:
@@ -78,13 +98,16 @@ def update(user_id: int):
     if not u:
         flash('That account no longer exists.', 'error')
         return redirect(url_for('admin_users.index'))
-    data = form_dict('name', 'email', 'role', 'active')
+    data = form_dict('name', 'email', 'role', 'active', '_version')
+    typed = {'name': data.get('name') or '', 'email': data.get('email') or '',
+             'role': 'admin' if data.get('role') == 'admin' else 'editor',
+             'active': cms_store.clean_bool(data.get('active'))}
     try:
+        cms_store.check_version('users', u['id'], data)
         name, email = _clean_identity(data, u['id'])
     except ValidationError as exc:
-        typed = {'name': data.get('name') or '', 'email': data.get('email') or '',
-                 'role': 'admin' if data.get('role') == 'admin' else 'editor',
-                 'active': cms_store.clean_bool(data.get('active'))}
+        if not exc.errors:        # somebody else saved first: tied to no field, so it is a notice
+            flash(exc.message, 'error')
         return _render({f'{user_id}.{k}': v for k, v in exc.errors.items()}, status=400, edit_id=user_id,
                        edit_values=typed)
     role = 'admin' if data.get('role') == 'admin' else 'editor'
@@ -93,12 +116,19 @@ def update(user_id: int):
     if u['id'] == me['id'] and (role != 'admin' or not active):
         flash('You cannot remove your own administrator access or deactivate yourself. Ask another administrator.', 'error')
         return redirect(url_for('admin_users.index') + f'#user-{user_id}')
-    if u['role'] == 'admin' and u['active'] and (role != 'admin' or not active):
-        admins = db.scalar("SELECT COUNT(*) FROM users WHERE role = 'admin' AND active = 1", default=0)
-        if admins <= 1:
-            flash('This is the last active administrator. Make someone else an administrator first.', 'error')
-            return redirect(url_for('admin_users.index') + f'#user-{user_id}')
     with db.transaction():
+        u = db.get('SELECT * FROM users WHERE id = ?', [user_id])
+        if not u:
+            flash('That account no longer exists.', 'error')
+            return redirect(url_for('admin_users.index'))
+        try:
+            cms_store.check_version('users', u['id'], data)
+        except ValidationError as exc:
+            flash(exc.message, 'error')
+            return _render(status=400, edit_id=user_id, edit_values=typed)
+        if u['role'] == 'admin' and u['active'] and (role != 'admin' or not active) and not _other_admins(u['id']):
+            flash(LAST_ADMIN, 'error')
+            return redirect(url_for('admin_users.index') + f'#user-{user_id}')
         db.run('UPDATE users SET name = ?, email = ?, role = ?, active = ? WHERE id = ?', [name, email, role, active, u['id']])
         changes = []
         if role != u['role']:
@@ -130,6 +160,7 @@ def reset(user_id: int):
         set_password(u['id'], temp, must_change=True)  # also signs the account out everywhere
         db.run('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = ?', [u['id']])
         db.audit(uid(), 'user_password_reset', u['email'])
+    _clear_sign_in_limits(u['email'])
     flash(f'Issued a temporary password for {u["name"]}. Their other sessions were signed out.', 'success')
     return _render(issued={'name': u['name'], 'email': u['email'], 'password': temp, 'id': u['id'], 'kind': 'reset'})
 
@@ -140,6 +171,7 @@ def unlock(user_id: int):
     if u:
         db.run('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = ?', [u['id']])
         db.audit(uid(), 'user_updated', f'{u["email"]}: sign-in unlocked')
+        _clear_sign_in_limits(u['email'])
         flash(f'{u["name"]} can sign in again.', 'success')
     return redirect(url_for('admin_users.index') + f'#user-{user_id}')
 
@@ -154,13 +186,11 @@ def delete(user_id: int):
     if u['id'] == current_user()['id']:
         flash('You cannot delete your own account. Ask another administrator.', 'error')
         return redirect(url_for('admin_users.index') + f'#user-{user_id}')
-    if u['role'] == 'admin' and u['active']:
-        others = db.scalar("SELECT COUNT(*) FROM users WHERE role = 'admin' AND active = 1 AND id <> ?",
-                           [u['id']], default=0)
-        if not others:
-            flash('This is the last active administrator. Make someone else an administrator first.', 'error')
-            return redirect(url_for('admin_users.index') + f'#user-{user_id}')
     with db.transaction():
+        u = db.get('SELECT * FROM users WHERE id = ?', [user_id]) or u
+        if u['role'] == 'admin' and u['active'] and not _other_admins(u['id']):
+            flash(LAST_ADMIN, 'error')
+            return redirect(url_for('admin_users.index') + f'#user-{user_id}')
         db.run('DELETE FROM users WHERE id = ?', [u['id']])
         db.audit(uid(), 'user_deleted', f'{u["email"]} ({u["role"]})')
     flash(f'Deleted the account for {u["name"]}.', 'success')

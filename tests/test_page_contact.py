@@ -87,7 +87,7 @@ def test_posting_stores_and_shows_the_sent_state_once(app, client, monkeypatch):
     monkeypatch.setattr('app.routes.contact.notify_contact', lambda *a, **k: sent.append(a) or True)
     token = get_csrf(client)
     r = client.post('/contact', data=_form(token))
-    assert r.status_code == 302 and r.headers['Location'].endswith('/contact#message')
+    assert r.status_code == 302 and r.headers['Location'].endswith('/contact#form-sent')
     html = _page(client)
     assert 'class="form-sent"' in html and 'Message sent' in html and 'Send another message' in html
     assert 'id="contact-form"' in html                      # the form is still there, inside the disclosure

@@ -20,7 +20,7 @@ from ..content_store import get_blocks
 from ..data.conference_data import pacific_today
 from ..queries import past_events, upcoming_events
 from ..sanitize import safe_url
-from ..views import _parse_date, pacific_iso
+from ..views import _parse_date, event_countdown
 
 bp = Blueprint('calendar_ics', __name__)
 
@@ -103,8 +103,7 @@ def calendar_context() -> dict:
     next_event = dated[0] if dated else next((e for e in upcoming if not e['cancelled']), None)
     countdown = None
     if next_event and next_event['dated']:
-        start, end = _span(next_event)
-        countdown = {'start': pacific_iso(start, '00:00:00'), 'end': pacific_iso(end, '23:59:59')}  # California time
+        countdown = event_countdown(next_event)  # California time, the same instants as Home and CalGames
         if next_event.get('kind_key') == 'conference':
             # a Workshop Series day has a start time: count to it, as the Conference page and Home do
             from ..data import conference_data as cd

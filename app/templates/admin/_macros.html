@@ -99,19 +99,20 @@
 {%- endmacro %}
 
 {# A file input inside a dropzone. #}
-{% macro dropzone(name, label, accept, note, errors={}, key=None, required=False, hint='', required_msg=None) -%}
+{% macro dropzone(name, label, accept, note, errors={}, key=None, required=False, hint='', required_msg=None, max_mb=None) -%}
 {% set k = key or name %}{% set fid = 'f-' ~ k|replace('.', '-') %}{% set has_err = errors and errors.get(k) %}
 <div class="field field--full">
   <span class="label-text field-label" id="l-{{ fid }}">{{ label }}{% if required %} {{ req() }}{% endif %}</span>
-  <div class="dropzone" data-dropzone>
+  <div class="dropzone" data-dropzone{% if max_mb %} data-max-mb="{{ max_mb }}"{% endif %}>
     <input type="file" id="{{ fid }}" name="{{ name }}" accept="{{ accept }}"{% if required %} required{% endif %} aria-labelledby="l-{{ fid }}"
       {%- if required_msg %} data-error-required="{{ required_msg }}" data-error-plain{% endif %}
-      {%- if has_err %} aria-invalid="true" aria-describedby="e-{{ k|replace('.', '-') }}"{% endif %}>
+      {%- if has_err %} aria-invalid="true"{% endif %}
+      {%- if has_err or hint %} aria-describedby="{% if has_err %}e-{{ k|replace('.', '-') }}{% endif %}{% if hint %} h-{{ fid }}{% endif %}"{% endif %}>
     <label for="{{ fid }}" class="dropzone-prompt"><strong>Choose a file</strong> or drop it here <span class="caption">{{ note }}</span></label>
   </div>
   {#- with required_msg an empty error line waits under the drop zone, so the browser check writes there (not inside it) -#}
   {% if has_err %}{{ field_error(errors, k, label) }}{% elif required_msg %}<p class="field-error" id="e-{{ k|replace('.', '-') }}"></p>{% endif %}
-  {% if hint %}<p class="field-hint">{{ hint }}</p>{% endif %}
+  {% if hint %}<p class="field-hint" id="h-{{ fid }}">{{ hint }}</p>{% endif %}
 </div>
 {%- endmacro %}
 

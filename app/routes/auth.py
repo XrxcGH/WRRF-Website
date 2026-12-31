@@ -12,7 +12,7 @@ from ..sanitize import safe_redirect_target
 from ..security import (RateLimited, authenticate, bump_session_version, check_rate, client_ip, current_user,
                         login_email_check, login_required, login_user, logout_user, password_problems, set_password,
                         verify_password)
-from ..views import render_page
+from ..views import render_page, valid_email
 
 bp = Blueprint('auth', __name__, url_prefix='/staff')
 
@@ -55,7 +55,9 @@ def login():
     user, reason = authenticate(email, password)
     if not user:
         row = db.get('SELECT id FROM users WHERE email = ?', [email]) if email else None
-        db.audit(row['id'] if row else None, 'login_failed', f'{email[:120]} ({reason}) from {client_ip()}')
+        # anything can be typed in the box, a password too: only an email address is written to the log
+        typed = email[:120] if valid_email(email) else 'not an email address'
+        db.audit(row['id'] if row else None, 'login_failed', f'{typed} ({reason}) from {client_ip()}')
         ctx['error'] = GENERIC_FAILURE
         return render_page('auth/login.html', title_key='staff_login', fallback_title='Staff sign in', **ctx), 401
 
