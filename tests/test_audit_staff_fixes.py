@@ -216,38 +216,54 @@ def test_older_safety_messages_are_flagged_once(rapp):  # noqa: F811
         assert [r['safety'] for r in db.all('SELECT safety FROM contact_messages ORDER BY id DESC LIMIT 3')] == [0, 1, 1]
 
 
-def test_only_administrators_change_who_receives_safety_messages(ac, rapp):  # noqa: F811
-    import json
+def _safety_setting_forms():
     from app import content
+    topics = {'l.contact_form_topics.present': '1'}
+    for i, row in enumerate(content.default_list('contact_form_topics')):
+        topics[f'l.contact_form_topics._row.{i}'] = '1'
+        for name, value in dict(row, key='general' if row['key'] == 'safety' else row['key']).items():
+            topics.setdefault(f'l.contact_form_topics.{name}', []).append(value)
+    return {
+        'contact_safety_email': {'b.contact_safety_email': 'other@example.test'},
+        'safety_address_live': {'b.safety_address_live': 'on', 'b.safety_address_live.present': '1'},
+        'contact_email': {'b.contact_email': 'other@example.test'},
+        'emails_live': {'b.emails_live': 'on', 'b.emails_live.present': '1'},
+        'contact_form_topics': topics,
+    }
+
+
+def test_only_administrators_change_the_contact_settings(ac, rapp):  # noqa: F811
+    from app import cms_store
     ed = editor_client(rapp)
-    topics = [dict(r, key='general') if r['key'] == 'safety' else dict(r) for r in content.default_list('contact_form_topics')]
-    rows = {'l.contact_form_topics.present': '1'}
-    for i, row in enumerate(topics):
-        rows[f'l.contact_form_topics._row.{i}'] = '1'
-        for name, value in row.items():
-            rows[f'l.contact_form_topics.{name}'] = [*rows.get(f'l.contact_form_topics.{name}', []), value]
-    before = {k: _one(rapp, 'SELECT value FROM content_blocks WHERE key = ?', [k])['value']
-              for k in ('contact_safety_email', 'safety_address_live', 'contact_email', 'contact_form_topics')}
-    for data in ({'b.contact_safety_email': 'me@example.test'}, {'b.contact_email': 'me@example.test'},
-                 {'b.safety_address_live': 'on', 'b.safety_address_live.present': '1'}, rows,
-                 {'b.contact_safety_email': 'me@example.test', 'b.contact_sent_title': 'Mixed with an allowed field'}):
-        r = post(ed, '/staff/content', {'_action': 'save', **data}, page='/staff/content')
-        assert r.status_code == 400 and 'only administrators can change this' in text(r), data
-    assert not _one(rapp, "SELECT 1 AS x FROM content_blocks WHERE value = 'Mixed with an allowed field'")
-    _run(rapp, "UPDATE content_blocks SET value = 'on' WHERE key = 'safety_address_live'")
-    post(ed, '/staff/content', {'_action': 'reset:safety_address_live'}, page='/staff/content')
-    assert _one(rapp, "SELECT value FROM content_blocks WHERE key = 'safety_address_live'")['value'] == 'on'
-    _run(rapp, 'UPDATE content_blocks SET value = ? WHERE key = ?', [before['safety_address_live'], 'safety_address_live'])
-    assert before == {k: _one(rapp, 'SELECT value FROM content_blocks WHERE key = ?', [k])['value'] for k in before}
-    assert any(r['key'] == 'safety' for r in json.loads(before['contact_form_topics']))
-    assert post(ac, '/staff/content', {'_action': 'save', **rows}, page='/staff/content').status_code == 302
-    after = json.loads(_one(rapp, "SELECT value FROM content_blocks WHERE key = 'contact_form_topics'")['value'])
-    assert len(after) == len(topics) and not any(r['key'] == 'safety' for r in after)     # the same form works for an administrator
-    for group in ('global', 'contact'):
-        page = text(ed.get(f'/staff/content?group={group}'))
-        assert 'Only administrators can change this' in page and 'name="b.contact_safety_email"' not in page
-        assert 'l.contact_form_topics.' not in page
+    forms = _safety_setting_forms()
+    assert set(forms) == set(cms_store.SAFETY_SETTINGS)
+
+    def stored(key):
+        return _one(rapp, 'SELECT value FROM content_blocks WHERE key = ?', [key])['value']
+
+    def logged(action, key):
+        return _one(rapp, 'SELECT COUNT(*) AS n FROM audit_log WHERE action = ? AND detail = ?', [action, key])['n']
+
+    for key, data in forms.items():
+        before = stored(key)
+        r = post(ed, '/staff/content', {'_action': 'save', 'b.contact_sent_title': 'Mixed in', **data}, page='/staff/content')
+        assert r.status_code == 400 and 'only administrators can change this' in text(r), key
+        assert stored(key) == before and stored('contact_sent_title') != 'Mixed in', key
+        assert logged('content_updated', key) == 0, key
+        assert post(ac, '/staff/content', {'_action': 'save', **data}, page='/staff/content').status_code == 302, key
+        changed = stored(key)
+        assert changed != before and logged('content_updated', key) == 1, key
+        post(ed, '/staff/content', {'_action': f'reset:{key}'}, page='/staff/content')
+        assert stored(key) == changed and logged('content_reset', key) == 0, key
+        post(ac, '/staff/content', {'_action': f'reset:{key}'}, page='/staff/content')
+        assert stored(key) == before and logged('content_reset', key) == 1, key
+
+
+def test_editors_see_the_contact_settings_without_fields(ac, rapp):  # noqa: F811
+    ed = editor_client(rapp)
+    pages = ''.join(text(ed.get(f'/staff/content?group={g}')) for g in ('global', 'contact'))
+    assert pages.count('Only administrators can change this') == 5
+    for name in ('b.contact_safety_email', 'b.safety_address_live', 'b.contact_email', 'b.emails_live', 'l.contact_form_topics.'):
+        assert f'name="{name}' not in pages, name
     assert post(ed, '/staff/content', {'_action': 'save', 'b.contact_sent_title': 'Sent'}, page='/staff/content').status_code == 302
     assert 'name="b.contact_safety_email"' in text(ac.get('/staff/content?group=global'))
-    assert post(ac, '/staff/content', {'_action': 'save', 'b.contact_safety_email': 'safety@example.test'},
-                page='/staff/content').status_code == 302

@@ -392,9 +392,9 @@ def _current_raw(key: str) -> str | None:
     return row['value'] if row else None
 
 
-# Content that decides who receives safety messages and which messages count as one: the safety address and its
-# switch, the primary address (used until the safety address is live), and the topics of the contact form.
-SAFETY_SETTINGS = ('contact_safety_email', 'safety_address_live', 'contact_email', 'contact_form_topics')
+# Content that decides where safety messages go and which messages count as one: the safety address and its switch,
+# the primary address and its switch (used until the safety address is live), and the topics of the contact form.
+SAFETY_SETTINGS = ('contact_safety_email', 'safety_address_live', 'contact_email', 'emails_live', 'contact_form_topics')
 
 
 def can_edit_block(key: str, role: str | None) -> bool:

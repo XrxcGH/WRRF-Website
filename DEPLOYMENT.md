@@ -348,6 +348,8 @@ account, rotate the SMTP app password (the credential most likely to sit in an o
 - [ ] Staff sign-in, password change, and sign-out work; one account per person; no shared login.
 - [ ] A Website Content edit shows on the public page at once.
 - [ ] Contact and volunteer forms: message stored under Staff > Messages and received by email (`mail-test --send`).
+- [ ] Safety messages: the safety address is set up and a test message reached every member, or only administrators can
+      open the contact mailbox.
 - [ ] Document upload, public download, and a staff-only document refused when signed out.
 - [ ] calgames.org, www.calgames.org, and three old WordPress CalGames links land on the right wrrf.org pages.
 - [ ] `python -m app backup` verified, a copy off the server, and a restore test done.
