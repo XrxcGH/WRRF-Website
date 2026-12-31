@@ -50,8 +50,8 @@
       <ul class="admin-feed">
         {% for m in recent_messages %}
         <li class="admin-feed-item">
-          <a href="{{ url_for('admin_messages.index') }}#msg-{{ m.id }}"><strong>{{ m.subject or m.topic or 'No subject' }}</strong></a>
-          {% if not m.is_read %} {{ chip('New', 'soon') }}{% endif %}
+          <a href="{{ url_for('admin_messages.index') }}#msg-{{ m.id }}"><strong>{{ m.title or 'No subject' }}</strong></a>
+          {% if m.topic %} {{ chip(m.topic, 'info') }}{% endif %}{% if not m.is_read %} {{ chip('New', 'soon') }}{% endif %}
           <p class="caption">From {{ m.name or 'someone' }}, {{ stamp(m.created_at) }}</p>
         </li>
         {% endfor %}

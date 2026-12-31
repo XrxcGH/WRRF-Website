@@ -20,8 +20,9 @@ def index():
     today = pacific_today()
     for ev in events:
         ev['ended'] = ev['status'] != 'past' and event_is_past({**ev, 'status': 'upcoming'}, today)
-    upcoming = [e for e in events if e['status'] != 'past']
-    past = [e for e in events if e['status'] == 'past']
+    # an event whose last day has passed is listed with the past ones, as the Dashboard and the public pages count it
+    upcoming = [e for e in events if e['status'] != 'past' and not e['ended']]
+    past = [e for e in reversed(events) if e['ended']] + [e for e in events if e['status'] == 'past']
     return render_staff('admin/events.html', 'Events', upcoming=upcoming, past=past, kinds=EVENT_KINDS)
 
 

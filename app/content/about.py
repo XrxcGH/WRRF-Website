@@ -148,6 +148,7 @@ BLOCKS = [
      'See the internship',
      'The card links to a page with no roster then, so the link names the program. Leave empty to reuse the text above.'),
     ('about_interns_card_count', PAGE, 'Leadership: word after the number of interns', 'text', 'interns'),
+    ('about_interns_card_count_one', PAGE, 'Leadership: that word when there is one intern', 'text', 'intern'),
 
     # ------------------------------------------------------------------ About: ways to give or partner
     ('about_give_show', PAGE, 'Show the give and partner band', 'toggle', 'on'),

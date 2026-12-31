@@ -309,6 +309,8 @@ BLOCKS = [
     ('documents_hero_image_alt', PAGE, 'Document Library head: picture description (alt text)', 'text', ''),
     ('documents_stat_files', PAGE, 'Head figures: label for the file count', 'text', 'Files'),
     ('documents_stat_folders', PAGE, 'Head figures: label for the folder count', 'text', 'Folders'),
+    ('documents_stat_file', PAGE, 'Head figures: label for one file', 'text', 'File'),
+    ('documents_stat_folder', PAGE, 'Head figures: label for one folder', 'text', 'Folder'),
     ('documents_stat_updated', PAGE, 'Head figures: label for the latest date', 'text', 'Latest file'),
     ('documents_filter_label', PAGE, 'Filter box: label', 'text', 'Filter documents'),
     ('documents_filter_placeholder', PAGE, 'Filter box: placeholder', 'text', 'Search by title or topic'),

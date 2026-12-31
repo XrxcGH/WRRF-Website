@@ -24,7 +24,7 @@
         <h1 class="sheet-title">{{ blocks.sponsor_title }}</h1>
         {%- if blocks.sponsor_summary %}<p class="sheet-lead">{{ blocks.sponsor_summary }}</p>{% endif %}
         {%- set sheet_uses = (lists.sponsor_uses or [])|selectattr('label')|list %}
-        {%- if sheet_uses %}<p class="sheet-lead">{% for u in sheet_uses %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+        {%- if sheet_uses %}<p class="sheet-lead">{% for u in sheet_uses %}{{ u.label }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
       </header>
 
       {%- if blocks.onepager_show_stats == 'on' and sheet.stats %}

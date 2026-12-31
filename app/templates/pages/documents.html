@@ -23,8 +23,8 @@
       {% if staff and blocks.documents_staff_note %}<p class="caption documents-staff-note">{{ icon('lock', 16) }} {{ blocks.documents_staff_note }}</p>{% endif %}
       {% if rows %}
       <div class="grid grid--min-sm stats stats--band documents-head-stats">
-        {{ stat(rows|length, blocks.documents_stat_files, note=((blocks.documents_updated_prefix ~ ' ' ~ latest_label)|hold) if latest_label else '', plain=true) }}
-        {{ stat(groups|length, blocks.documents_stat_folders, plain=true) }}
+        {{ stat(rows|length, blocks.documents_stat_file if rows|length == 1 else blocks.documents_stat_files, note=((blocks.documents_updated_prefix ~ ' ' ~ latest_label)|hold) if latest_label else '', plain=true) }}
+        {{ stat(groups|length, blocks.documents_stat_folder if groups|length == 1 else blocks.documents_stat_folders, plain=true) }}
       </div>
       {% endif %}
     </div>

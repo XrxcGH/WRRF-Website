@@ -117,7 +117,7 @@
     <div class="grid grid--max-2 about-people-cards">
       {%- for kind, rows, t, x, l, n, u, blank in [
           ('board', board, blocks.about_board_card_title, blocks.about_board_card_text, blocks.about_board_card_link, blocks.about_board_card_count, url_for('about.board'), ['users', 'team', 'star']),
-          ('interns', interns, blocks.about_interns_card_title, blocks.about_interns_card_text, interns_link, blocks.about_interns_card_count, url_for('about.interns'), ['school', 'users', 'bulb'])] %}
+          ('interns', interns, blocks.about_interns_card_title, blocks.about_interns_card_text, interns_link, blocks.about_interns_card_count_one if interns|length == 1 else blocks.about_interns_card_count, url_for('about.interns'), ['school', 'users', 'bulb'])] %}
       <article class="card about-people-card">
         <div class="about-people-card-in">
           <div class="about-avatars" aria-hidden="true">

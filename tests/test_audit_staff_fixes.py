@@ -161,3 +161,17 @@ def test_failed_save_of_a_list_picture_restores_the_row(ac, rapp):  # noqa: F811
     assert r.status_code == 400 and 'choose the picture again' in body
     assert f'id="e-f-l-{key}-image-file-0"' in body
     assert not re.search(r'value="/media/[0-9a-f]{32}', body)
+
+
+def test_one_is_singular(rapp):  # noqa: F811
+    _run(rapp, "DELETE FROM people WHERE kind = 'intern'")
+    _run(rapp, "INSERT INTO people (kind, name, role) VALUES ('intern', 'Test Person', 'Intern')")
+    assert '<strong class="about-count">1</strong> intern.' in text(rapp.test_client().get('/about'))
+
+
+def test_an_ended_event_is_listed_with_the_past_ones(ac, rapp):  # noqa: F811
+    _run(rapp, "INSERT INTO events (title, starts_on, status) VALUES ('Ended workshop day', '2020-02-01', 'upcoming')")
+    html = text(ac.get('/staff/events'))
+    upcoming, past = html.split('<summary class="admin-panel-head">', 1)
+    assert 'Ended workshop day' not in upcoming and 'Ended workshop day' in past
+    assert 'Mark as past' in past                                    # staff can still settle it

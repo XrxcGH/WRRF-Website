@@ -204,6 +204,9 @@ def dashboard():
     counts = cms_store.dashboard_counts()
     recent_messages = db.all('SELECT id, name, subject, topic, created_at, is_read FROM contact_messages '
                              'WHERE is_archived = 0 ORDER BY created_at DESC LIMIT 5')
+    from .admin_messages import typed_subject   # the same title as in Messages
+    for m in recent_messages:
+        m['title'] = typed_subject(m)
     activity = _dashboard_activity()
     mail_failure = db.get('SELECT value, updated_at FROM wrrf_meta WHERE key = ?', [MAIL_FAILURE_KEY])
     # the public rule (app/queries.py): an event whose last day has passed is over, even before staff mark it past
