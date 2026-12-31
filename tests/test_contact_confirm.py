@@ -181,6 +181,8 @@ def test_nothing_the_sender_wrote_is_echoed_back(mail_app):
     turn_on(mail_app)
     send(mail_app.test_client(), message='Please call 555-0147 about the parts we owe, from Zephyrine.')
     m = confirmations()[0]
+    del m['Message-ID']                                                       # random digits here and in the boundary can hold 9931
+    m.set_boundary('part')
     whole = m.as_string() + ''.join(p.get_content() for p in m.iter_parts())
     for secret in ('Quillfeather', 'Zephyrine', 'Gearbox', '9931', '555-0147', 'gearboxes', 'parts we owe', 'General question'):
         assert secret not in whole, secret
