@@ -32,9 +32,10 @@ ul.admin-group-links { margin: var(--space-5) 0 0; padding: 0; list-style: none;
    follow the sidebar, browser zoom and a large text size (the steps used to be 40, 62 and 96rem, which the growing
    text outran: a 322px column broke "Printable volunteer flyer and sponsor one-pager", the longest switch name,
    which is 37.5ch). The list packs by column, so a short item never leaves a hole beside a long one; every item
-   keeps its rule and the space under it, so the columns end alike. */
-.admin-feed.admin-feed--columns { display: block; columns: 4 38ch; column-gap: clamp(24px, 3vw, 56px); }
-.admin-feed--columns > .admin-feed-item, .admin-feed--columns > .admin-feed-item:first-child, .admin-feed--columns > .admin-feed-item:last-child { break-inside: avoid; margin: 0 0 var(--space-3); padding: 0 0 var(--space-3); border-bottom: 1px solid var(--line); }
+   keeps its rule and the space around it, so the columns start and end alike. The space is padding: WebKit carries a
+   margin at the end of one column over to the top of the next. */
+.admin-feed.admin-feed--columns { display: block; columns: 4 38ch; column-gap: clamp(24px, 3vw, 56px); margin-block-start: calc(-1 * var(--space-3)); }
+.admin-feed--columns > .admin-feed-item, .admin-feed--columns > .admin-feed-item:first-child, .admin-feed--columns > .admin-feed-item:last-child { break-inside: avoid; margin: 0; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
 
 /* The count tiles: a tile row on the fluid engine. A tile promises 17ch of text, so a typical note ("From the Field
    gallery") reads on one line, and it is never narrower than a four-digit count ("1374") in the count's own size.

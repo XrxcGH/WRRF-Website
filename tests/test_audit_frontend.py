@@ -19,6 +19,9 @@ def test_layout_fixes_are_in_the_stylesheets():
     assert '.custom-page-prose table { display: block; overflow-x: auto; padding-bottom: var(--space-2); }' in _page('cms.css')
     assert '.vol-step:not(:first-child)::before' not in _page('volunteer.css')
     assert '.table tbody tr:where(:last-child) th { border-bottom: 0; }' in CSS   # weaker than the stacked card rules
+    # Firefox: a lone card in shared rows let its foot cover its tags; WebKit: a margin moved into the next column
+    assert '.conference-day:last-child:nth-child(odd) { display: flex; grid-row: auto; }' in _page('conference.css')
+    assert 'break-inside: avoid; margin: 0; padding: var(--space-3) 0;' in _page('staff.css')
 
 
 def test_green_and_red_buttons_keep_a_faint_hover_glow():
@@ -33,6 +36,7 @@ def test_script_fixes():
     assert 'tg.click(); tg.focus();' in JS
     assert "node.contains(doc.activeElement)) return;" in JS            # a focused toast stays
     assert 'input.setCustomValidity(msg)' in JS
+    assert "doc.fonts.ready.then(safe('autogrow', growAll))" in JS         # boxes fit their text once the web font is there
 
 
 def test_bio_toggle_names_both_states(client):

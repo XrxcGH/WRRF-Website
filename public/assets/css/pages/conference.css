@@ -107,10 +107,12 @@
     .conference-days:not(:has(> :nth-child(4))) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .conference-days:not(:has(> :nth-child(4))) > .conference-day { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--space-3); }
     .conference-days:not(:has(> :nth-child(4))) > .conference-day:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; inline-size: calc((100% - var(--grid-gap)) / 2); }
+    /* alone in its row it shares no rows: Firefox sizes shared rows for the two columns it spans, not for its own width */
+    .conference-days:not(:has(> :nth-child(4))) > .conference-day:last-child:nth-child(odd) { display: flex; grid-row: auto; }
   }
   @container conference-days (min-width: 113ch) {
     .conference-days:not(:has(> :nth-child(4))) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-    .conference-days:not(:has(> :nth-child(4))) > .conference-day:last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; inline-size: auto; }
+    .conference-days:not(:has(> :nth-child(4))) > .conference-day:last-child:nth-child(odd) { display: grid; grid-row: span 2; grid-column: auto; justify-self: stretch; inline-size: auto; }
   }
 }
 .conference-day-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }

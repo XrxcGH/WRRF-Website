@@ -1350,12 +1350,26 @@
 
   /* ---------------------------------------------------------------- forms: small helpers */
   feature('autogrow', function () {
-    $$('textarea[data-autogrow]').forEach(function (ta) {
-      var grow = function () { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };
-      on(ta, 'input', grow);
-      on(win, 'resize', debounce(grow, 150));
-      grow();
-    });
+    var areas = $$('textarea[data-autogrow]');
+    if (!areas.length) return;
+    var grow = function (ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };
+    var width;
+    /* all boxes at once: one layout for the page, not one per box (a staff search shows hundreds). The first box in
+       view keeps its place: WebKit scrolls along when the boxes above it shrink, and does not come back. */
+    var growAll = function () {
+      width = win.innerWidth;
+      var seen = areas.filter(function (ta) { return ta.getBoundingClientRect().bottom > 0; })[0];
+      var top = seen && seen.getBoundingClientRect().top;
+      areas.forEach(function (ta) { ta.style.height = 'auto'; });
+      var heights = areas.map(function (ta) { return ta.scrollHeight; });
+      areas.forEach(function (ta, i) { ta.style.height = (heights[i] + 2) + 'px'; });
+      var moved = seen && win.scrollY ? Math.round(seen.getBoundingClientRect().top - top) : 0;
+      if (moved) win.scrollBy({ top: moved, behavior: 'instant' });
+    };
+    areas.forEach(function (ta) { on(ta, 'input', function () { grow(ta); }); });
+    on(win, 'resize', debounce(function () { if (win.innerWidth !== width) growAll(); }, 150));   /* a phone's toolbar changes only the height */
+    growAll();
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(safe('autogrow', growAll));   /* the web font wraps the text differently */
   });
 
   feature('char-count', function () {
