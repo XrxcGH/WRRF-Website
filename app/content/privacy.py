@@ -31,7 +31,7 @@ BLOCKS = [
                 {'name': 'text', 'label': 'Value', 'type': 'text'}],
      'value': [
          {'term': 'Version', 'text': '1.0 (draft)'},
-         {'term': 'Dated', 'text': 'August 10, 2026'},
+         {'term': 'Dated', 'text': 'December 30, 2026'},
          {'term': 'Covers', 'text': 'wrrf.org, CalGames, and the WRRF Conference'},
      ]},
     ('privacy_draft_toggle', PAGE, 'Show the draft notice', 'toggle', 'on',
@@ -410,7 +410,9 @@ SUPERSEDED = {
     'meta_privacy_description': ['What personal information WRRF collects, why, and how to see, change or remove it.'],
     'privacy_summary': ['What WRRF collects, why, and how you can see, change or remove it.'],
     'privacy_facts': [[{'term': 'Version', 'text': '1.0 (draft)'}, {'term': 'Dated', 'text': 'August 10, 2026'},
-                       {'term': 'Covers', 'text': 'wrrf.org, CalGames and the WRRF Conference'}]],
+                       {'term': 'Covers', 'text': 'wrrf.org, CalGames and the WRRF Conference'}],
+                      [{'term': 'Version', 'text': '1.0 (draft)'}, {'term': 'Dated', 'text': 'August 10, 2026'},
+                       {'term': 'Covers', 'text': 'wrrf.org, CalGames, and the WRRF Conference'}]],
     **{b[0]: [b[4].replace('YouTube, and other', 'YouTube and other')] for b in BLOCKS
        if isinstance(b, tuple) and b[0] in ('privacy_feeds_click', 'privacy_feeds_auto')},   # before the serial comma
     'privacy_short_items': [[{**i, 'text': i['text'].replace('see, fix, or delete', 'see, fix or delete')}
