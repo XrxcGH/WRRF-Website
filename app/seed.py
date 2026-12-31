@@ -38,8 +38,8 @@ EVENTS = [
     *SERIES_EVENTS,   # the three WRRF Workshop Series 2026 days (app/data/conference_data.py)
     ('CalGames 2026', '2026-10-16', '2026-10-18', 'October 16 to 18, 2026',
      'Woodside High School, Woodside, CA',
-     'CalGames 2026 was presented by WRRF and hosted by Woodside High School. Friday was load-in and inspection, '
-     'Saturday practice and qualification matches, Sunday the last qualification matches, playoffs, and awards.',
+     'CalGames 2026 was presented by WRRF and hosted by Woodside High School. Friday was load-in and practice '
+     'matches, Saturday qualification matches, Sunday the last qualification matches, playoffs, and awards.',
      '/calgames/2026', 'past', 0, 2, 'calgames'),
     ('CalGames 2025', '2025-10-03', '2025-10-05', 'October 3 to 5, 2025', 'Woodside High School, Woodside, CA',
      'Held at Woodside High School.', '/calgames/2025', 'past', 0, 3, 'calgames'),

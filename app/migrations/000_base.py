@@ -113,7 +113,7 @@ def fix_unchanged_saves(db) -> None:
 
 # ------------------------------------------------------------------------ events
 CALGAMES_2026_DESC = ('CalGames 2026 was presented by WRRF and hosted by Woodside High School. Friday was load-in and '
-                      'inspection, Saturday practice and qualification matches, Sunday the last qualification matches, '
+                      'practice matches, Saturday qualification matches, Sunday the last qualification matches, '
                       'playoffs, and awards.')
 CALGAMES_2027_DESC = ('Our flagship FIRST® Robotics Competition off-season event. Team registration opens once the '
                       'dates and venue are set.')

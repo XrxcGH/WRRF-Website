@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib
 
 M = importlib.import_module('app.migrations.193_review_row_text')
+M194 = importlib.import_module('app.migrations.194_calgames_2026_days')
 
 
 def _rerun(conn):
@@ -50,4 +51,4 @@ def test_a_new_database_is_seeded_with_the_current_event_text(make_app):
     with app.app_context():
         conn = db.get_db()
         assert conn.scalar("SELECT description FROM events WHERE title = 'CalGames 2027'") == M.NEW_CALGAMES_2027
-        assert conn.scalar("SELECT description FROM events WHERE title = 'CalGames 2026'") == M.NEW_CALGAMES_2026
+        assert conn.scalar("SELECT description FROM events WHERE title = 'CalGames 2026'") == M194.NEW

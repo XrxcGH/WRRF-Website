@@ -168,7 +168,7 @@ def test_every_other_mention_agrees_with_the_list_and_none_restates_it():
     texts += [(f'seed event {e[0]}', str(e[5])) for e in EVENTS]
     checked = 0
     for where, text in texts:
-        for clause in re.split(r'[.,;:]\s', text):      # "Friday was load-in and inspection, Saturday practice ..."
+        for clause in re.split(r'[.,;:]\s', text):      # "Friday was load-in and practice matches, Saturday ..."
             if LOAD.search(clause) and _days(clause):
                 assert _days(clause) <= allowed, (where, clause)
                 checked += 1
