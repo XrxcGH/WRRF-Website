@@ -104,8 +104,8 @@ BLOCKS = [
                 {'name': 'title', 'label': 'Title', 'type': 'text'},
                 {'name': 'text', 'label': 'One or two short sentences', 'type': 'textarea'}],
      'value': [
-         {'icon': 'clipboard', 'title': 'Screened and Trained',
-          'text': 'Adults with youth contact meet California AB 506 training and screening rules.'},
+         {'icon': 'clipboard', 'title': 'Screening and Training',
+          'text': 'Adults with youth contact must meet California AB 506 training and screening rules.'},
          {'icon': 'users', 'title': 'Two Adults Present',
           'text': 'Adults work with students in pairs, in person and online.'},
          {'icon': 'lock', 'title': 'No Private Messages',
@@ -155,6 +155,16 @@ SUPERSEDED = {
     # that fits on one line; how most adults meet the rule (through their own robotics program) stays on the
     # Volunteer page, the one place that explains it.
     'safety_standards': [[
+        # the card states the rule, not how many adults have met it (2026-12-31)
+        {'icon': 'clipboard', 'title': 'Screened and Trained',
+         'text': 'Adults with youth contact meet California AB 506 training and screening rules.'},
+        {'icon': 'users', 'title': 'Two Adults Present',
+         'text': 'Adults work with students in pairs, in person and online.'},
+        {'icon': 'lock', 'title': 'No Private Messages',
+         'text': 'Adults do not message a student privately. Group chats include two adults.'},
+        {'icon': 'camera', 'title': 'Photos With Permission',
+         'text': 'A student appears in published photos only with a signed release. Opt-outs are honored.'},
+    ], [
         {'icon': 'clipboard', 'title': 'Screened, Trained Adults',
          'text': 'Adults with youth contact meet the California AB 506 training and screening rules, most through '
                  'their own robotics program.'},

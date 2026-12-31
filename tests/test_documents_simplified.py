@@ -222,7 +222,7 @@ def test_donate_staff_checklist_is_a_heading_and_one_step_per_line(app):
 # ============================================================ other leftovers on the hidden pages
 def test_first_safety_standard_is_as_short_as_its_neighbors():
     rows = content.LISTS['safety_standards']
-    assert [r['title'] for r in rows] == ['Screened and Trained', 'Two Adults Present', 'No Private Messages',
+    assert [r['title'] for r in rows] == ['Screening and Training', 'Two Adults Present', 'No Private Messages',
                                           'Photos With Permission']
     assert all(copycheck.is_title_case(r['title']) and len(r['title']) <= 22 for r in rows)
     assert max(len(r['text']) for r in rows) <= 90 and 'AB 506' in rows[0]['text']

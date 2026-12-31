@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from clock_support import freeze_today
-from cms_support import admin_id, file, make_editor, png_bytes, post, text
+from cms_support import admin_id, editor_client, file, make_editor, png_bytes, post, text
 from test_cms_routes import ac, rapp  # noqa: F401  (fixtures)
 from test_cms_store import test_blocks  # noqa: F401  (fixture used by rapp)
 
@@ -175,3 +175,42 @@ def test_an_ended_event_is_listed_with_the_past_ones(ac, rapp):  # noqa: F811
     upcoming, past = html.split('<summary class="admin-panel-head">', 1)
     assert 'Ended workshop day' not in upcoming and 'Ended workshop day' in past
     assert 'Mark as past' in past                                    # staff can still settle it
+
+
+def test_editors_cannot_open_safety_messages(ac, rapp, monkeypatch):  # noqa: F811
+    from app import cms_store
+    visitor = rapp.test_client()
+    for topic, subject in (('Safety concern', 'A private report'), ('Media and press', 'Safety at load-in'), ('Sponsorship', 'A gift')):
+        assert post(visitor, '/contact', {'name': 'Pat Sender', 'email': 'pat@example.test', 'topic': topic,
+                                          'subject': subject, 'message': f'Made-up text: {subject}.'},
+                    page='/contact').status_code == 302
+    private = [_one(rapp, 'SELECT id FROM contact_messages WHERE subject = ?', [s])['id']
+               for s in ('A private report', 'Safety at load-in')]
+    ed = editor_client(rapp)
+    for view in ('', '?view=unread', '?view=archived'):
+        page = text(ed.get('/staff/messages' + view))
+        assert 'A private report' not in page and 'Safety at load-in' not in page
+    assert 'A gift' in text(ed.get('/staff/messages')) and 'administrators only' in text(ed.get('/staff/messages'))
+    home = text(ed.get('/staff'))
+    assert 'A private report' not in home and 'Safety at load-in' not in home and 'A gift' in home
+    with rapp.app_context():
+        assert cms_store.message_counts(True)['unread'] - cms_store.message_counts()['unread'] == 2
+    for mid in private:
+        for action in ('read', 'unread', 'archive', 'restore', 'delete'):
+            assert post(ed, f'/staff/messages/{mid}/{action}', {}, page='/staff/messages').status_code == 403
+        assert _one(rapp, 'SELECT is_read, is_archived FROM contact_messages WHERE id = ?', [mid]) == {'is_read': 0, 'is_archived': 0}
+    assert 'A private report' in text(ac.get('/staff/messages')) and 'A private report' in text(ac.get('/staff'))
+    monkeypatch.setattr(cms_store, 'SAFETY_READERS', ('admin', 'editor'))     # the one place to change it
+    assert 'A private report' in text(ed.get('/staff/messages'))
+
+
+def test_older_safety_messages_are_flagged_once(rapp):  # noqa: F811
+    import importlib
+    from app import db
+    with rapp.app_context():
+        for topic, subject in (('Safety concern', 'x1'), ('General', 'About SAFETY'), ('General', 'x3')):
+            db.run('INSERT INTO contact_messages (name, email, topic, subject, message, created_at) '
+                   "VALUES ('A', 'a@x.test', ?, ?, 'm', ?)", [topic, subject, db.now_iso()])
+        db.run("DELETE FROM wrrf_meta WHERE key LIKE '%safety-messages-v1%'")
+        importlib.import_module('app.migrations.195_safety_messages').run(db.get_db())
+        assert [r['safety'] for r in db.all('SELECT safety FROM contact_messages ORDER BY id DESC LIMIT 3')] == [0, 1, 1]

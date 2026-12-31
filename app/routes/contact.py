@@ -157,13 +157,21 @@ def _too_many(error):
     return _reshow(text, 429, {'Retry-After': str(error.retry_after)})
 
 
+def is_safety_topic(topic: str) -> bool:
+    return any(row.get('label') == topic and (row.get('key') or topic).strip().lower() in ('safety', 'safety concern')
+               for row in get_lists().get('contact_form_topics', []))
+
+
+def is_safety_message(values: dict) -> bool:
+    """Whether staff access is limited (cms_store.SAFETY_READERS): the Safety topic, or "safety" in the topic or
+    subject, because the site has told people to put it there."""
+    return is_safety_topic(values['topic']) or 'safety' in f"{values['topic']} {values['subject']}".lower()
+
+
 def safety_recipient(topic: str) -> str:
     """The dedicated safety address for a message with the Safety topic while it is live, else ''."""
-    for row in get_lists().get('contact_form_topics', []):
-        if row.get('label') == topic and (row.get('key') or topic).strip().lower() in ('safety', 'safety concern'):
-            contact = safety_contact()
-            return contact['email'] if contact['dedicated'] else ''
-    return ''
+    contact = safety_contact() if is_safety_topic(topic) else None
+    return contact['email'] if contact and contact['dedicated'] else ''
 
 
 @bp.get('/contact')
@@ -208,10 +216,11 @@ def submit():
                        [values['email'], values['message'], values['name'], values['team'], values['topic'],
                         values['subject'], since])
     if not duplicate:
-        db.run('INSERT INTO contact_messages (name, email, team, topic, subject, message, ip, user_agent, created_at) '
-               'VALUES (?,?,?,?,?,?,?,?,?)',
+        db.run('INSERT INTO contact_messages (name, email, team, topic, subject, message, ip, user_agent, created_at, safety) '
+               'VALUES (?,?,?,?,?,?,?,?,?,?)',
                [values['name'], values['email'], values['team'], values['topic'], values['subject'], values['message'],
-                client_ip(), clean(request.headers.get('User-Agent', ''), False)[:300], now_iso()])
+                client_ip(), clean(request.headers.get('User-Agent', ''), False)[:300], now_iso(),
+                int(is_safety_message(values))])
         try:
             notify_contact(current_app.config['WRRF_SETTINGS'], values, fallback_to=get_blocks().get('contact_email', ''),
                            to=safety_recipient(values['topic']))

@@ -55,7 +55,7 @@ BLOCKS = [
             'volunteer', 'Owner decision, 2026-11-11 (minimum ages follow the robotics program standards)'),
          _q('What is AB 506?',
             '<p>AB 506 is a California law that sets child-safety requirements for youth organizations. All WRRF '
-            'volunteers follow it. Adults with youth contact meet its training and screening rules. WRRF does not '
+            'volunteers follow it. Adults with youth contact must meet its training and screening rules. WRRF does not '
             'cover expenses or training.</p>',
             'volunteer', 'Owner decision, 2026-11-11 (AB 506 wording)'),
          _q('Can I volunteer without a team?',

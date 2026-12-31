@@ -119,7 +119,7 @@ def test_the_policy_text_before_the_accuracy_pass_moves_forward():
     from app import content
     current = {r['slug']: r['body'] for r in content.LISTS['privacy_sections']}
     assert "website's own database" in current['how-we-protect-it']
-    assert 'WRRF Google Workspace account' in current['how-we-protect-it']
+    assert '2-Step' not in current['how-we-protect-it']          # not until the owner confirms it
     assert 'sign-in attempts' in current['how-long-we-keep-it'] and 'backup copies' in current['how-long-we-keep-it']
     last = {r['slug']: r['body'] for r in json.loads(content.SUPERSEDED['privacy_sections'][-1])}
     assert 'on every WRRF account.' in last['how-we-protect-it'] and 'backup' not in last['how-long-we-keep-it']

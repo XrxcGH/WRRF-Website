@@ -1622,11 +1622,17 @@ def delete_page(page_id, user_id) -> dict:
 
 # ------------------------------------------------------------------------ messages
 MESSAGES_PER_PAGE = 20
+# Roles that may open safety messages. To let editors read them too, add 'editor'.
+SAFETY_READERS = ('admin',)
 
 
-def list_messages(view: str = 'inbox', page: int = 1) -> tuple[list[dict], int]:
+def _message_scope(include_safety: bool) -> str:
+    return '' if include_safety else ' AND safety = 0'
+
+
+def list_messages(view: str = 'inbox', page: int = 1, include_safety: bool = False) -> tuple[list[dict], int]:
     where = {'inbox': 'is_archived = 0', 'unread': 'is_archived = 0 AND is_read = 0',
-             'archived': 'is_archived = 1'}.get(view, 'is_archived = 0')
+             'archived': 'is_archived = 1'}.get(view, 'is_archived = 0') + _message_scope(include_safety)
     total = int(db.scalar(f'SELECT COUNT(*) FROM contact_messages WHERE {where}', default=0) or 0)
     page = max(1, page)
     rows = db.all(f'SELECT * FROM contact_messages WHERE {where} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?',
@@ -1634,10 +1640,11 @@ def list_messages(view: str = 'inbox', page: int = 1) -> tuple[list[dict], int]:
     return rows, total
 
 
-def message_counts() -> dict:
+def message_counts(include_safety: bool = False) -> dict:
     row = db.get('SELECT SUM(CASE WHEN is_archived = 0 THEN 1 ELSE 0 END) AS inbox, '
                  'SUM(CASE WHEN is_archived = 0 AND is_read = 0 THEN 1 ELSE 0 END) AS unread, '
-                 'SUM(CASE WHEN is_archived = 1 THEN 1 ELSE 0 END) AS archived FROM contact_messages') or {}
+                 'SUM(CASE WHEN is_archived = 1 THEN 1 ELSE 0 END) AS archived FROM contact_messages WHERE 1 = 1'
+                 + _message_scope(include_safety)) or {}
     return {k: int(row.get(k) or 0) for k in ('inbox', 'unread', 'archived')}
 
 
@@ -1680,7 +1687,8 @@ def delete_message(msg_id, user_id) -> dict:
 
 
 # ----------------------------------------------------------------- dashboard data
-def dashboard_counts() -> dict:
+def dashboard_counts(include_safety: bool = False) -> dict:
+    messages = message_counts(include_safety)
     q = lambda sql: int(db.scalar(sql, default=0) or 0)  # noqa: E731
     return {
         'blocks': len(content.CONTENT_BLOCKS), 'blocks_edited': edited_block_count(),
@@ -1698,8 +1706,8 @@ def dashboard_counts() -> dict:
         'sponsors': q('SELECT COUNT(*) FROM sponsors WHERE active = 1'),
         'pages': q('SELECT COUNT(*) FROM pages'),
         'pages_published': q('SELECT COUNT(*) FROM pages WHERE published = 1'),
-        'unread': q('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0 AND is_archived = 0'),
-        'inbox': q('SELECT COUNT(*) FROM contact_messages WHERE is_archived = 0'),
+        'unread': messages['unread'],
+        'inbox': messages['inbox'],
         'users': q('SELECT COUNT(*) FROM users WHERE active = 1'),
     }
 

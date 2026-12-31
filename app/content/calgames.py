@@ -40,7 +40,7 @@ BLOCKS = [
     ('meta_calgames_title', PAGE, 'Overview: browser tab title', 'text', 'CalGames'),
     ('meta_calgames_description', PAGE, 'Overview: description for search engines', 'textarea',
      'CalGames is the off-season robotics competition WRRF runs in the San Francisco Bay Area: status, what to '
-     'expect, team registration, rules, free spectator access, volunteering, and every year since 2008.'),
+     'expect, team registration, rules, free spectator access, volunteering, and results back to 2008.'),
     ('calgames_crumb_home', PAGE, 'Breadcrumb: home label', 'text', 'Home'),
     ('calgames_crumb', PAGE, 'Breadcrumb: CalGames label', 'text', 'CalGames'),
     ('calgames_external_note', PAGE, 'Links to other websites: words read by screen readers', 'text', 'external site',
@@ -379,9 +379,9 @@ BLOCKS = [
     # ================================================================== archive
     ('meta_calgames_archive_title', PAGE, 'Archive: browser tab title', 'text', 'CalGames Archive'),
     ('meta_calgames_archive_description', PAGE, 'Archive: description for search engines', 'textarea',
-     'Every CalGames since 2008: dates, venues, games, winning alliances, and team awards, year by year.'),
+     'CalGames results back to 2008: dates, venues, games, winning alliances, and team awards, year by year.'),
     ('calgames_archive_crumb', PAGE, 'Archive: breadcrumb label', 'text', 'Archive'),
-    ('calgames_archive_eyebrow', PAGE, 'Archive: label above the heading', 'text', 'On record since 2008'),
+    ('calgames_archive_eyebrow', PAGE, 'Archive: label above the heading', 'text', 'Our results go back to 2008'),
     ('calgames_archive_title', PAGE, 'Archive: page heading', 'text', 'CalGames Archive'),
     ('calgames_archive_summary', PAGE, 'Archive: one line under the heading', 'textarea',
      'Every year on record: where it was played, the game, who won, and the team awards.'),
@@ -395,7 +395,7 @@ BLOCKS = [
      'value': archive_rows()},
     # the stat style sets this label in capitals: "First CalGames" then read as the name of the robotics program
     # (RC1-07), so the label uses the words of the Home figure and never starts with that word
-    ('calgames_archive_stat_first', PAGE, 'Archive: figures, first year label', 'text', 'CalGames on Record',
+    ('calgames_archive_stat_first', PAGE, 'Archive: figures, first year label', 'text', 'Earliest Results',
      'Shown in capitals under the first year on record. Do not start it with the word "First": in capitals it '
      'reads as the name of the robotics program.'),
     ('calgames_archive_stat_held', PAGE, 'Archive: figures, events held label', 'text', 'Events since 2008'),
@@ -559,7 +559,9 @@ SUPERSEDED = {
     'meta_calgames_2026_description': ['CalGames 2026 recap: dates, venue, results and photos.',
                                        'CalGames 2026 recap: dates, venue and results.'],
     'meta_calgames_2025_description': ['CalGames 2025 recap: dates, venue and results.'],
-    'meta_calgames_archive_description': ['Every CalGames since 2008: dates, venues, cancellations and notes, year by year.'],
+    'meta_calgames_archive_description': ['Every CalGames since 2008: dates, venues, cancellations and notes, year by year.',
+                                          'Every CalGames since 2008: dates, venues, games, winning alliances, and team '
+                                          'awards, year by year.'],
     'calgames_archive_summary': ['Every year on record: when, where and what happened.'],
     # quality pass 2026-11-29: the label of the old "Canceled" figure; the block is now the note under "Events held"
     'calgames_archive_stat_cancelled': ['Cancelled', 'Canceled'],
@@ -597,6 +599,8 @@ SUPERSEDED = {
     ],
     # ---- overview: the defaults before the owner's CalGames facts (2026-11-11): spectators, 2027, calgames.org
     'meta_calgames_description': [
+        'CalGames is the off-season robotics competition WRRF runs in the San Francisco Bay Area: status, what to '
+        'expect, team registration, rules, free spectator access, volunteering, and every year since 2008.',
         'CalGames is the off-season robotics competition WRRF runs in the San Francisco Bay Area: status, '
         'how it works, team registration, rules, volunteering and every year since 2008.'],
     'calgames_head_actions': [[{'label': 'Team registration', 'url': '#registration'},

@@ -245,7 +245,7 @@ def test_c1_card_has_a_picture_beside_it_and_says_who_does_what(app, client):
     row = body[body.index('class="vol-trust-row"'):body.index('</section>', body.index('class="vol-trust-row"'))]
     assert '/assets/img/art/card-12.svg' in row and 'alt="" aria-hidden="true"' in row      # decorative brand artwork
     text = visible_text(row)
-    assert 'Adults with youth contact meet its training and screening rules.' in text
+    assert 'Adults with youth contact must meet its training and screening rules.' in text
     assert 'takes care of their own requirements' not in text      # a clause the owner did not write
     assert text.count('WRRF does not cover expenses or training.') == 1
     for wrong in ('WRRF covers', 'WRRF pays', 'WRRF provides', 'we cover', 'we pay'):

@@ -188,7 +188,7 @@ def test_the_2008_stat_cannot_be_read_as_the_first_organization():
     from app import content
     from app.content import home
     row = next(r for r in content.default_list('home_stats') if r['number'] == '2008')
-    assert row['label'] == 'CalGames on Record' and row['note'] == 'our off-season competition'
+    assert row['label'] == 'Earliest Results' and row['note'] == 'in our CalGames archive'
     assert not any('first' in r['label'].lower() for r in content.default_list('home_stats'))
     # (the retired default also had the sentence-case "Conference sessions" label that VB-11 retired)
     old = [dict(r, label='First CalGames') if r['number'] == '2008' else
@@ -205,7 +205,7 @@ def test_every_stat_label_is_title_case_and_existing_databases_follow(make_app):
     from app.content import home
     from app.migrations import run_all
     labels = [r['label'] for r in content.default_list('home_stats')]
-    assert labels == ['Incorporated', 'CalGames on Record', 'Teams at CalGames', 'Conference Sessions']
+    assert labels == ['Incorporated', 'Earliest Results', 'Teams at CalGames', 'Conference Sessions']
     retired = [dict(r, label='First CalGames') if r['number'] == '2008' else
                dict(r, label='Conference sessions') if r['label'] == 'Conference Sessions' else dict(r)
                for r in content.default_list('home_stats')]
@@ -237,7 +237,7 @@ def test_four_numbers_read_two_and_two_on_a_tablet():
 
 def test_home_shows_the_new_stat_label(client):
     about = section(page(client), 'about')
-    assert '<span class="stat-label">CalGames on Record</span>' in about and 'First CalGames' not in about
+    assert '<span class="stat-label">Earliest Results</span>' in about and 'First CalGames' not in about
 
 
 # ----------------------------------------------------------------------------- HS-14: hyphenated terms stay whole
@@ -438,7 +438,7 @@ def test_a_row_saved_with_the_retired_stat_default_moves_to_the_new_one(make_app
         run_all(db.get_db())
         get = lambda k: db.scalar('SELECT value FROM content_blocks WHERE key = ?', [k])
         assert get('home_stats') == content.stored_default('home_stats')
-        assert 'CalGames on Record' in get('home_stats') and 'First CalGames' not in get('home_stats')
+        assert 'Earliest Results' in get('home_stats') and 'First CalGames' not in get('home_stats')
         # a list staff really changed keeps its rows, old label included
         mine = [{'number': '2008', 'label': 'First CalGames', 'note': 'staff note'}]
         db.run('UPDATE content_blocks SET value = ?, updated_by = 1 WHERE key = ?', [json.dumps(mine), 'home_stats'])

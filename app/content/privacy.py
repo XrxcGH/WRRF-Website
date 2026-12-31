@@ -170,7 +170,6 @@ BLOCKS = [
           '<ul>'
           '<li>Records about students and minors are in a <strong>restricted drive</strong> with external sharing '
           'and downloading <strong>disabled</strong>.</li>'
-          '<li><strong>2-Step Verification is required</strong> on every WRRF Google Workspace account.</li>'
           '<li>Internal documents on the website are served only to signed-in staff, through an access-checked '
           'route, never a public path.</li>'
           '<li>Website passwords are hashed. Forms are protected against cross-site request forgery (CSRF). Sign-in '
@@ -329,12 +328,14 @@ _CONFIRM_PASS = [
 ]
 
 
-# The accuracy pass (2026-12-31): where form messages are stored, which accounts require 2-Step Verification, the
+# The accuracy pass (2026-12-31): where form messages are stored, no 2-Step Verification claim until the owner
+# confirms it, the
 # staff sign-in log, and backup copies. (new text, the text it replaced): every older default had the old words.
 _ACCURACY_PASS = [
     ('<p>Messages sent through the forms on this website are stored in the website\'s own database. Other '
      'personal information is held', '<p>Personal information is held'),
-    ('on every WRRF Google Workspace account.', 'on every WRRF account.'),
+    ('<li>Internal documents on the website', '<li><strong>2-Step Verification is required</strong> on every WRRF account.</li>'
+     '<li>Internal documents on the website'),
     ('<tr><td>Staff sign-in and activity log, including sign-in attempts</td><td>3 years</td></tr>', ''),
     ('<p>Deleted messages stay in backup copies until those copies are replaced.</p>', ''),
 ]

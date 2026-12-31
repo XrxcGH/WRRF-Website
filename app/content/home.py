@@ -6,7 +6,7 @@ resource quick links, volunteer call to action, calendar preview, merch strip, s
 and the join band. Each optional section has a toggle.
 
 Facts here come from the WRRF library and the previous site: incorporated 2003 as a California 501(c)(3),
-CalGames on record since 2008, the typical CalGames field (the median of the years held, worked out from the archive), 29 sessions at the 2025 Conference, a Friday
+CalGames results on this site from 2008, the typical CalGames field (the median of the years held, worked out from the archive), 29 sessions at the 2025 Conference, a Friday
 to Sunday CalGames weekend, events run by volunteers. Dates, venues, the mission in full and contact details are
 NOT retyped here: dates come from the events table, the mission lives on the About page, contact details in the
 Global group, and the join buttons are the mailing lists (list block maillists, Global group, app/content/lists.py).
@@ -95,7 +95,7 @@ BLOCKS = [
                  'staff_only': True, 'hint': 'Staff only: never shown on the website.'}],
      'hint': 'Four tiles. Only numbers WRRF can back up. Leave the list empty to hide the tiles.',
      'value': [{'number': '2003', 'label': 'Incorporated', 'note': 'California 501(c)(3)'},
-               {'number': '2008', 'label': 'CalGames on Record', 'note': 'our off-season competition'},
+               {'number': '2008', 'label': 'Earliest Results', 'note': 'in our CalGames archive'},
                {'number': str(team_counts()['typical']), 'label': 'Teams at CalGames', 'note': 'in a typical season'},
                {'number': str(SESSIONS_2025_COUNT), 'label': 'Conference Sessions', 'note': 'at the 2025 Conference'}]},
     ('home_about_link_label', PAGE, 'About: button text', 'text', 'More about WRRF'),

@@ -7,7 +7,7 @@ from flask import Blueprint, abort, flash, redirect, request, url_for
 
 from .. import cms_store
 from ..cms_store import NotFound
-from .admin import guard, is_admin, render_staff, uid
+from .admin import guard, is_admin, reads_safety, render_staff, uid
 
 bp = Blueprint('admin_messages', __name__, url_prefix='/staff/messages')
 guard(bp)
@@ -62,7 +62,7 @@ def _back(msg_id: int | None = None) -> str:
 def index():
     view = _view()
     page = max(1, request.args.get('page', type=int) or 1)
-    rows, total = cms_store.list_messages(view, page)
+    rows, total = cms_store.list_messages(view, page, reads_safety())
     pages = max(1, (total + cms_store.MESSAGES_PER_PAGE - 1) // cms_store.MESSAGES_PER_PAGE)
     base = url_for('admin_messages.index', **({'view': view} if view != 'inbox' else {}))
     if page > pages:
@@ -73,12 +73,15 @@ def index():
         m['reply'] = reply_href(m)
         m['title'] = typed_subject(m)
     return render_staff('admin/messages.html', 'Messages', messages=rows, view=view, views=VIEWS,
-                        counts=cms_store.message_counts(), page=page, pages=pages, total=total,
-                        page_url=lambda n: base + ('&' if '?' in base else '?') + f'page={n}', can_delete=is_admin())
+                        counts=cms_store.message_counts(reads_safety()), page=page, pages=pages, total=total,
+                        page_url=lambda n: base + ('&' if '?' in base else '?') + f'page={n}', can_delete=is_admin(),
+                        safety_hidden=not reads_safety())
 
 
 def _flags(msg_id: int, **kw):
     try:
+        if cms_store.get_message(msg_id)['safety'] and not reads_safety():
+            abort(403, description='Only administrators can open safety messages.')
         cms_store.set_message_flags(msg_id, uid(), **kw)
     except NotFound as exc:
         flash(str(exc), 'error')

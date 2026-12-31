@@ -119,7 +119,8 @@ def nav_items() -> list[dict]:
     if not user:
         return []
     try:
-        unread = int(db.scalar('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0 AND is_archived = 0', default=0) or 0)
+        from .. import cms_store
+        unread = cms_store.message_counts(reads_safety())['unread']
     except Exception:
         unread = 0
     current = SECTION_OF.get(request.blueprint or '', None)
@@ -168,6 +169,13 @@ def is_admin() -> bool:
     return bool(user and user['role'] == 'admin')
 
 
+def reads_safety() -> bool:
+    """True when this account may open safety messages (cms_store.SAFETY_READERS)."""
+    from .. import cms_store
+    user = current_user()
+    return bool(user and user['role'] in cms_store.SAFETY_READERS)
+
+
 guard(bp)
 
 
@@ -201,9 +209,8 @@ def _dashboard_activity() -> list[dict]:
 @bp.get('/')
 @bp.get('')
 def dashboard():
-    counts = cms_store.dashboard_counts()
-    recent_messages = db.all('SELECT id, name, subject, topic, created_at, is_read FROM contact_messages '
-                             'WHERE is_archived = 0 ORDER BY created_at DESC LIMIT 5')
+    counts = cms_store.dashboard_counts(reads_safety())
+    recent_messages = cms_store.list_messages(include_safety=reads_safety())[0][:5]
     from .admin_messages import typed_subject   # the same title as in Messages
     for m in recent_messages:
         m['title'] = typed_subject(m)

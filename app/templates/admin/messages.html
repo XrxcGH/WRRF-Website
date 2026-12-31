@@ -1,7 +1,7 @@
 {% extends "admin/_base.html" %}
 {% from "partials/ui.html" import icon, chip %}
 {% from "admin/_macros.html" import csrf, delete_button %}
-{% block caption %}<p class="caption">Messages sent through the contact form. Reply from your own email; archive a message when it is handled.</p>{% endblock %}
+{% block caption %}<p class="caption">Messages sent through the contact form. Reply from your own email; archive a message when it is handled.{% if safety_hidden %} Safety messages go to administrators only.{% endif %}</p>{% endblock %}
 {% block admin %}
 <nav class="admin-toolbar" aria-label="Message folders">
   <div class="chip-group">

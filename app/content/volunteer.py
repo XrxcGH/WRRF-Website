@@ -176,8 +176,8 @@ BLOCKS = [
     # ---- working with students, and safety (one card each; the safety card shows once the Safety page exists)
     ('volunteer_screening_title', PAGE, 'Students: heading', 'text', 'Youth Protection and AB 506'),
     ('volunteer_screening_text', PAGE, 'Students: text', 'html',
-     '<p>All WRRF volunteers follow AB 506, California\'s child-safety law. Adults with youth contact meet '
-     'its training and screening rules. WRRF does not cover expenses or training.</p>',
+     '<p>All WRRF volunteers follow AB 506, California\'s child-safety law. Adults with youth contact must '
+     'meet its training and screening rules. WRRF does not cover expenses or training.</p>',
      'Who does what, in three short sentences: the law, the volunteer, and WRRF. Plain words, no legal advice. Keep '
      'the sentence "WRRF does not cover expenses or training." Do not say WRRF pays for screening or that counsel '
      'reviewed this.'),

@@ -2409,6 +2409,8 @@ p.breadcrumb a { text-decoration: underline; }
   .nav-link[aria-current="page"], .subbrand-nav a[aria-current], .tab[aria-selected="true"], .chip-filter[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
   .btn--arrow::after, .link-arrow::after, .accordion > summary::after, .breadcrumb li:not(:last-child)::after, .th-sort::after, .flash::before, .toast-icon { forced-color-adjust: none; background: CanvasText; }
   .scroll-progress span, .toast-progress { background: Highlight; }
+  /* the white logo keeps a dark plate: the band behind it can turn white here */
+  .site-logo, .footer-logo { forced-color-adjust: none; background: var(--purple); }
 }
 
 @media print {
