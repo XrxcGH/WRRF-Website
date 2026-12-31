@@ -16,7 +16,7 @@ def test_layout_fixes_are_in_the_stylesheets():
     assert re.search(r'@media \(forced-colors: active\) \{\s*\.switch-track \{[^}]*border: 1px solid ButtonText', CSS)
     assert 'html:not(.js) button[data-copy] { display: none; }' in CSS
     assert '.stats--band > .stat { -webkit-print-color-adjust: exact; print-color-adjust: exact; }' in CSS
-    assert '.custom-page-prose table { display: block; overflow-x: auto; }' in _page('cms.css')
+    assert '.custom-page-prose table { display: block; overflow-x: auto; padding-bottom: var(--space-2); }' in _page('cms.css')
     assert '.vol-step:not(:first-child)::before' not in _page('volunteer.css')
 
 
