@@ -11,6 +11,7 @@ import time
 import pytest
 
 from cms_support import admin_client, post
+from test_staff_content_editor import _multipart
 
 GROUP = '/staff/content?group=merch'
 
@@ -40,7 +41,10 @@ def open_form(client, url=GROUP) -> dict:
 def send(client, data, **changes):
     data = {**data, **{k.replace('__', '.', 1): v for k, v in changes.items()}}
     data['_action'] = data.get('_action') if isinstance(data.get('_action'), str) else 'save'
-    return client.post('/staff/content', data=data, content_type='multipart/form-data')
+    # Built the way a browser does: the test client leaves out a line break after an empty field, and a long form is then
+    # misread when that field sits at a 64 KB read edge.
+    body, ctype = _multipart([(k, x) for k, v in data.items() for x in (v if isinstance(v, list) else [v])])
+    return client.post('/staff/content', data=body, content_type=ctype)
 
 
 def value(app, key):
