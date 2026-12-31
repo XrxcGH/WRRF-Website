@@ -1902,7 +1902,7 @@ input[type="search"]::-webkit-search-cancel-button:hover { opacity: 1; }
 /* a row header lines up with its cells (top, like td; the head row's "bottom" is for the column heads only) and
    takes the row's zebra and hover fills */
 .table tbody th { background: none; color: var(--purple); font-size: inherit; text-transform: none; font-weight: 700; border-bottom: 1px solid var(--hairline); white-space: normal; vertical-align: top; }
-.table tbody tr:last-child th { border-bottom: 0; }
+.table tbody tr:where(:last-child) th { border-bottom: 0; }   /* :where keeps it weaker than the stacked card rules, whose last card keeps this line */
 .table--zebra tbody tr:nth-child(even) td, .table--zebra tbody tr:nth-child(even) th, table.data-table tbody tr:nth-child(even) td { background: var(--lavender); }
 .table tbody tr, table.data-table tbody tr { transition: background-color var(--dur-fast) var(--ease-out); }
 .table tbody tr:hover td, .table tbody tr:hover th, table.data-table tbody tr:hover td { background: var(--gold-tint); }

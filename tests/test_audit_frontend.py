@@ -18,6 +18,7 @@ def test_layout_fixes_are_in_the_stylesheets():
     assert '.stats--band > .stat { -webkit-print-color-adjust: exact; print-color-adjust: exact; }' in CSS
     assert '.custom-page-prose table { display: block; overflow-x: auto; padding-bottom: var(--space-2); }' in _page('cms.css')
     assert '.vol-step:not(:first-child)::before' not in _page('volunteer.css')
+    assert '.table tbody tr:where(:last-child) th { border-bottom: 0; }' in CSS   # weaker than the stacked card rules
 
 
 def test_green_and_red_buttons_keep_a_faint_hover_glow():
