@@ -82,7 +82,7 @@
     {% set bad %}{% if err %} aria-invalid="true" aria-describedby="e-{{ fid }}{% if b.hint %} h-{{ fid }}{% endif %}"{% elif b.hint %} aria-describedby="h-{{ fid }}"{% endif %}{% endset %}
     <div class="admin-block{% if b.half %} admin-block--half{% endif %}{% if err or errors.get('b.' ~ b.key ~ '.file') or errors.get('b.' ~ (b.alt_key or '')) %} is-error{% endif %}" id="block-{{ b.key }}" data-filter-text="{{ section }} {{ b.label }} {{ b.key }} {{ b.page }} {{ b.hint or '' }}">
       <div class="admin-block-head">
-        {% if b.type in ('list', 'image') or b.locked %}<h3 class="admin-block-title h4" id="t-{{ b.key }}">{{ b.label }}</h3>{% else %}<label for="{{ fid }}">{{ b.label }}</label>{% endif %}
+        {% if b.type in ('list', 'image') %}<h3 class="admin-block-title h4" id="t-{{ b.key }}">{{ b.label }}</h3>{% elif b.locked %}<span class="field-label">{{ b.label }}</span>{% else %}<label for="{{ fid }}">{{ b.label }}</label>{% endif %}
         <span class="admin-key">{{ b.type_label }}</span>
         {% if q %}{{ chip(b.page|group_title, 'info') }}{% endif %}
         {% if saved == b.key %}{{ chip('Saved', 'open') }}{% elif b.edited %}{{ chip('Edited', 'staff') }}{% endif %}
@@ -90,7 +90,7 @@
       {% if b.hint %}<p class="field-hint" id="h-{{ fid }}">{{ b.hint }}</p>{% endif %}
 
       {% if b.locked %}
-      {% if b.type == 'text' %}<p>{{ b.value }}</p>{% elif b.type == 'toggle' %}<p>{{ 'On' if b.value == 'on' else 'Off' }}</p>{% endif %}
+      {% if b.type == 'text' %}<p>{{ b.value }}</p>{% elif b.type == 'toggle' %}<p>{{ 'On' if b.value == 'on' else 'Off' }}</p>{% elif b.type == 'list' %}<ul>{% for row in b.rows %}<li>{{ row.label }}</li>{% endfor %}</ul>{% endif %}
       <p class="admin-note">Only administrators can change this, because it decides who receives safety messages.</p>
       {% else %}
       <input type="hidden" name="base.{{ b.key }}" value="{{ b.base }}">
@@ -270,7 +270,7 @@
     {% endfor %}
   </ul>
   {% if hidden_off|selectattr('key', 'equalto', 'emails_live')|list %}
-  <p><strong>One switch for every WRRF email address.</strong> No address delivers mail yet: each one is a proposal while WRRF moves to Google Workspace. While "WRRF email addresses are live" is off, addresses show as plain text and every email button opens the contact form. Change any address in this group at any time; switch it on only after a test message reaches each one. The safety address has its own switch.</p>
+  <p><strong>One switch for every WRRF email address.</strong> No address delivers mail yet: each one is a proposal while WRRF moves to Google Workspace. While "WRRF email addresses are live" is off, addresses show as plain text and every email button opens the contact form. {% if current_user.role == 'admin' %}Change any address in this group at any time; switch it on only after a test message reaches each one.{% else %}Only administrators can use this switch or change the primary and safety addresses. You can change any other address in this group.{% endif %} The safety address has its own switch.</p>
   {% endif %}
 </div>
 {% endif %}

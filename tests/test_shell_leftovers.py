@@ -214,7 +214,7 @@ def test_subbrand_strip_starts_on_a_whole_label():
     fn = js.split('function centreInStrip(link, smooth) {', 1)[1].split('\n  }', 1)[0]
     assert 'cs.scrollPaddingLeft' in fn, 'the script reads the same line the snap uses'
     assert 'Array.prototype.forEach.call(strip.children' in fn and 'best = pos' in fn
-    assert 'linkStart < pos + pad - 1 || linkEnd > pos + sr.width - 1' in fn, 'the current tab stays whole'
+    assert 'linkStart < pos + pad - 1 || linkEnd > pos + sr.width - end' in fn, 'the current tab stays whole and clear of the end fade'
 
 
 # ================================================================================ second recheck (RC2), round 2

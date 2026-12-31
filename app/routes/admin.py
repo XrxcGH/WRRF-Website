@@ -228,7 +228,8 @@ def dashboard():
 def _hidden_features() -> list[dict]:
     try:
         from .. import hidden_features
-        return hidden_features.all_status()
+        role = (current_user() or {}).get('role')
+        return [{**f, 'locked': not cms_store.can_edit_block(f['key'], role)} for f in hidden_features.all_status()]
     except Exception:
         return []
 

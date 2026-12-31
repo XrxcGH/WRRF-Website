@@ -2322,11 +2322,12 @@
       var cs = win.getComputedStyle(strip);
       var pad = parseFloat(cs.scrollPaddingLeft) || parseFloat(cs.paddingLeft) || 0;
       var linkStart = strip.scrollLeft + lr.left - sr.left, linkEnd = linkStart + lr.width;
+      var end = Math.max(parseFloat(cs.paddingRight) || 0, 40);             /* the widest end fade (styles.css) */
       var best = null;
       Array.prototype.forEach.call(strip.children, function (item) {
         var pos = strip.scrollLeft + item.getBoundingClientRect().left - sr.left - pad;
         if (pos <= 0 || pos > max) return;                                  /* the two ends are whole already */
-        if (linkStart < pos + pad - 1 || linkEnd > pos + sr.width - 1) return;   /* would hide part of the current item */
+        if (linkStart < pos + pad - 1 || linkEnd > pos + sr.width - end) return;   /* would hide or fade part of the current item */
         if (best === null || Math.abs(pos - left) < Math.abs(best - left)) best = pos;
       });
       if (best !== null) left = best;
@@ -2476,7 +2477,10 @@
         if (!current && before) { base.setAttribute('aria-current', 'page'); if (!wasOn) changed = true; }
         else base.removeAttribute('aria-current');
       }
+      var atTop = !current && before;
       if (changed) centreInStrip(current ? current.link : base, true);
+      else if (atTop && !base && !nav._atTop) centreInStrip(nav._pairs[0].link, true);   /* back above the first section: the strip returns to its start */
+      nav._atTop = atTop;
     }
     var update = rafThrottle(function () {
       var line = (chromeLine || 120) + 48;

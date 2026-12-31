@@ -96,7 +96,7 @@
           {% if f.declared %}
           <p class="caption cluster admin-hidden-actions">
             {% if f.preview_url %}<a href="{{ f.preview_url }}" data-prefetch="off">{{ icon('external', 16) }}<span>Preview<span class="visually-hidden"> {{ f.label }}</span></span></a>{% endif %}
-            <a href="{{ f.toggle_url }}">{{ icon('edit', 16) }}<span>{{ f.action or ('Switch it off' if f.on else 'Switch it on') }}<span class="visually-hidden">: {{ f.label }}{% if not f.action %}, in {{ f.group|group_title }}{% endif %}</span></span></a>
+            <a href="{{ f.toggle_url }}">{{ icon('edit', 16) }}<span>{{ f.action or ('See the setting' if f.locked else 'Switch it off' if f.on else 'Switch it on') }}<span class="visually-hidden">: {{ f.label }}{% if not f.action %}, in {{ f.group|group_title }}{% endif %}</span></span></a>
           </p>
           {% endif %}
         </li>

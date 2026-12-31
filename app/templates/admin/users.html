@@ -1,7 +1,7 @@
 {% extends "admin/_base.html" %}
 {% from "partials/ui.html" import icon, chip %}
 {% from "admin/_macros.html" import csrf, version, error_summary, input, select, check, stamp %}
-{% block caption %}<p class="caption">Who can sign in to the staff area. Editors change content and collections; administrators also manage accounts, folders, and the activity log.</p>
+{% block caption %}<p class="caption">Who can sign in to the staff area. Editors change content and collections; administrators also manage accounts, folders, and the contact and safety settings, and they read the activity log and safety messages.</p>
 <p class="admin-note" id="first-sign-in">Every new account and every password reset gets a temporary password. The first sign-in with it forces a password change before anything else in the staff area opens. Accounts live only here, never in the site's code.</p>{% endblock %}
 {% block actions %}<a class="btn btn--purple" href="#new-user">{{ icon('plus') }} New account</a>{% endblock %}
 {% block admin %}
@@ -89,7 +89,7 @@
             cms_store.clean_email), so the same mistake reads the same whichever of the two catches it -#}
         {{ input('name', 'Name', values.name, errors=errors, key='new.name', required=True, maxlength=120, autocomplete='off', required_msg="Enter the person's name.") }}
         {{ input('email', 'Email', values.email, type='email', errors=errors, key='new.email', required=True, maxlength=254, autocomplete='off', hint='The address they sign in with.', required_msg='Email is required.', format_msg='Enter a full email address, like name@example.org.') }}
-        {{ select('role', 'Role', roles, values.role or 'editor', key='new.role', hint='Give administrator only to people who manage accounts.') }}
+        {{ select('role', 'Role', roles, values.role or 'editor', key='new.role', hint='Give administrator only to people who manage accounts or safety messages.') }}
       </div>
       <p class="caption">The site makes a temporary password and shows it once. They choose their own at first sign-in.</p>
     </div>

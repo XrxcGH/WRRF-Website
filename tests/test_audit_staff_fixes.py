@@ -265,5 +265,11 @@ def test_editors_see_the_contact_settings_without_fields(ac, rapp):  # noqa: F81
     assert pages.count('Only administrators can change this') == 5
     for name in ('b.contact_safety_email', 'b.safety_address_live', 'b.contact_email', 'b.emails_live', 'l.contact_form_topics.'):
         assert f'name="{name}' not in pages, name
+    assert '<li>Safety concern</li>' in pages and 'You can change any other address in this group.' in pages
+    assert 'You can change any other address' not in text(ac.get('/staff/content?group=global'))
+    for client, words in ((ed, 'See the setting'), (ac, 'Switch it on')):
+        dash = text(client.get('/staff'))
+        for key in ('emails_live', 'safety_address_live'):
+            assert words in dash.split(f'id="hidden-{key}"', 1)[1].split('</li>', 1)[0], (words, key)
     assert post(ed, '/staff/content', {'_action': 'save', 'b.contact_sent_title': 'Sent'}, page='/staff/content').status_code == 302
     assert 'name="b.contact_safety_email"' in text(ac.get('/staff/content?group=global'))

@@ -49,8 +49,8 @@ belongs in source code, tests, or documentation.
   password that must be changed at first sign-in.
 - **Everyone else:** an admin creates and removes accounts in **Staff > Staff Accounts** (`/staff/users`):
   one account per person, never a shared login. Two roles: **editor** (editing content, events, people, photos,
-  sponsors, documents, and messages) and **admin** (everything, including accounts, document folders, and the
-  Google connection check). Deactivating an account, resetting its password, or changing its role
+  sponsors, documents, and messages) and **admin** (everything, including accounts, document folders, the activity
+  log, safety messages, the contact and safety settings, and the Google connection check). Deactivating an account, resetting its password, or changing its role
   signs that person out everywhere at once.
 - When a maintainer leaves: deactivate their account, and rotate the SMTP app password they may hold in a local
   `.env` (see DEPLOYMENT.md, Handover).
