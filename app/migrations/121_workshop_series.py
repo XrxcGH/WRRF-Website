@@ -17,6 +17,7 @@ Both parts run once per database (`once`), so later staff edits are never fought
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -33,6 +34,7 @@ OLD_NEXT_LINKS = [{'label': 'Present a session', 'url': '/conference#present'},
 def run(db) -> None:
     _events(db)
     _content(db)
+    _set_aside(db)
 
 
 # ------------------------------------------------------------------------------------------- events
@@ -78,8 +80,13 @@ def _same(stored: list, old: list[dict]) -> bool:
     for s, o in zip(stored, old):
         if not isinstance(s, dict):
             return False
-        if any(_norm(str(s.get(k) or '')) != _norm(v) for k, v in o.items()):
+        if any(v is not None and _norm(str(s.get(k) or '')) != _norm(v) for k, v in o.items()):
             return False
+    for column, digest in cd.OLD_COLUMN_SHA256.items():
+        if old and column in old[0]:
+            text = '\n'.join(str(s.get(column) or '') for s in stored)
+            if hashlib.sha256(text.encode('utf-8')).hexdigest() != digest:
+                return False
     return True
 
 
@@ -215,3 +222,33 @@ def _content(db) -> None:
                 new = reshape(stored)
             if new != stored:
                 db.run('UPDATE content_blocks SET value = ? WHERE key = ?', [json.dumps(new, ensure_ascii=False), key])
+
+
+# ------------------------------------------------------------------------------------------- texts to check
+SET_ASIDE = {'conference_2025_thanks': None, 'conference_2025_sessions': 'presenter_names',
+             'conference_2025_committee': 'name_staff'}
+
+
+def _set_aside(db) -> None:
+    """Once: keep a full copy of these texts as staff saved them in wrrf_meta (no page or staff screen reads it), then
+    empty the line, or that one field of the list. Everything else staff wrote stays, and later saves are kept."""
+    if not db.table_exists('content_blocks') or not once(db, 'conference-2025-set-aside'):
+        return
+    for key, field in SET_ASIDE.items():
+        row = db.get('SELECT value FROM content_blocks WHERE key = ? AND updated_by IS NOT NULL', [key])
+        if not row or not row['value']:
+            continue
+        value = ''
+        if field:
+            try:
+                rows = json.loads(row['value'])
+            except ValueError:
+                continue
+            if not isinstance(rows, list) or not any(isinstance(r, dict) and r.get(field) for r in rows):
+                continue
+            value = json.dumps([dict(r, **{field: ''}) if isinstance(r, dict) else r for r in rows], ensure_ascii=False)
+        db.run('INSERT OR IGNORE INTO wrrf_meta (key, value, updated_at) VALUES (?,?,?)',
+               ['set-aside:' + key, json.dumps({'note': 'Check for names, then save again or delete.',
+                                                'value': row['value']}, ensure_ascii=False), now_iso()])
+        db.run('UPDATE content_blocks SET value = ? WHERE key = ?', [value, key])
+        db.audit(None, 'migration_workshop_series', f'{key}: saved text set aside to be checked')

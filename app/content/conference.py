@@ -439,6 +439,8 @@ SUPERSEDED = {
     'conference_status_none': ['The 2026 workshop days are over.'],
     'conference_present_text': [
         'Lead a hands-on workshop or a talk: choose Workshop Instructor on the form. Each day lists its proposal deadline.'],
+    'conference_2025_sessions': ['sha256:760134fa6013f5a654e158d9aedd4f3ff51dee6b9be0bda52559cffb680b44d2'],
+    'conference_2025_committee': ['sha256:d0c39503ae95c609166210c2981ecf02d6c8fa96bf42a40f288e8605d7cc98c1'],
     'conference_2025_sessions_lead': [
         'Six blocks ran through the day, plus a lunch Q&A. Sessions were not recorded or livestreamed.',
         '{sessions} sessions ran in six blocks, plus a lunch Q&A. Nothing was recorded or livestreamed.'],

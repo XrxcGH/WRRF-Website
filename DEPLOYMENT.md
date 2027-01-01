@@ -77,6 +77,27 @@ October 25 (Workspace Admin Runbooks, section 4).
    anyone but administrators can, limit the mailbox to them or set up the safety address (see
    [Launch Checklist](#launch-checklist)).
 
+### Texts an Upgrade Set Aside
+
+An upgrade can keep a copy of a text that staff saved, so somebody can check it. The Activity Log then says "saved text
+set aside to be checked" and names the text. The copy is only in the database, so checking it takes access to the
+server. If `DATA_DIR` is not set in your terminal, write the folder's full path in place of `$DATA_DIR`.
+
+1. Read the kept texts. An empty result means there is nothing to check.
+
+   ```bash
+   python -c "import sqlite3, sys; [print(*row, sep='\n', end='\n\n') for row in sqlite3.connect(sys.argv[1]).execute('SELECT key, value FROM wrrf_meta WHERE key LIKE ?', ['set-aside:%'])]" "$DATA_DIR/wrrf.db"
+   ```
+
+2. Check each text as its note says. Then check the other fields of the same list under Staff > Website Content in the
+   same way, such as session titles and summaries. Save there whatever should be on the site.
+3. Run `python -m app backup`, then delete the copy. Put the key from step 1 at the end. It must print 1. The text
+   stays in backups made before this.
+
+   ```bash
+   python -c "import sqlite3, sys; db = sqlite3.connect(sys.argv[1]); print(db.execute('DELETE FROM wrrf_meta WHERE key = ? AND key LIKE ?', [sys.argv[2], 'set-aside:%']).rowcount); db.commit()" "$DATA_DIR/wrrf.db" "set-aside:conference_2025_thanks"
+   ```
+
 ## Rollback
 
 1. Redeploy the previous commit (the platform's "rollback" button, or `git checkout <previous commit>` on a server)

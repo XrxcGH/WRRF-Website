@@ -2,10 +2,12 @@
 
 Safe to run on every boot and on the Node-era database. It never overwrites content that staff
 edited: a block row is "untouched" while updated_by IS NULL (seed and migrations never set it,
-staff saves always do), or while its value equals one of the block's SUPERSEDED old defaults.
+staff saves always do), or while its value equals one of the block's SUPERSEDED old defaults
+(the text itself, or 'sha256:' and its hash).
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -61,7 +63,9 @@ def sync_content(db) -> dict:
         db.run('UPDATE content_blocks SET page = ?, label = ?, type = ?, hint = ?, sort = ? WHERE key = ?',
                [b['page'], b['label'], b['type'], b['hint'], b['sort'], key])
         value = row['value'] if row['value'] is not None else ''
-        untouched = row['updated_by'] is None or value in content.SUPERSEDED.get(key, ())
+        olds = content.SUPERSEDED.get(key, ())
+        untouched = (row['updated_by'] is None or value in olds
+                     or 'sha256:' + hashlib.sha256(value.encode('utf-8')).hexdigest() in olds)
         if untouched:
             if value != default:
                 db.run('UPDATE content_blocks SET value = ?, updated_at = ?, updated_by = NULL WHERE key = ?',

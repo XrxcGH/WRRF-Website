@@ -6,6 +6,7 @@ set derived from the real sessions; 2024 shows date and venue only; staff-only y
 """
 from __future__ import annotations
 
+import hashlib
 import html as _html
 import json
 import re
@@ -70,6 +71,8 @@ def staff_names():
                 names.add(part)
     names |= {r['name_staff'] for r in cd.COMMITTEE_2025}
     for old in cd.OLD_SESSIONS_2025:
+        if old[2] is None:
+            continue
         speaker = re.sub(r'^Moderated by ', '', old[2])
         lead = speaker.split(',')[0]
         if not re.search(r'\b(FRC|FTC|SJSU|Team)\b', lead):
@@ -190,12 +193,12 @@ def test_no_winter_prebuild_anywhere(client):
 # ------------------------------------------------------------------ presenter names
 def test_no_presenter_or_committee_names_on_public_pages_or_search(client):
     names = staff_names()
-    assert len(names) >= 20                        # the check really covers the people the data knows about
+    assert len(names) >= 4                        # the check really covers the people the data knows about
     for path in PUBLIC:
         page = text_of(main_of(client, path))
         for name in names:
             assert name not in page, (path, name)
-    for name in ('Amirtharajan',):
+    for name in ('Amirtharajan', 'Heimlich'):
         assert '/conference' not in results(client, name), name
 
 
@@ -206,7 +209,7 @@ def test_shown_presenter_fields_hold_teams_organizations_or_roles():
         for name in names:
             assert name not in s['presenter'] and name not in s['title'] and name not in s.get('summary', ''), s['title']
     for r in cd.COMMITTEE_2025:
-        assert r['name_staff'] not in r['detail']
+        assert not r['name_staff'] or r['name_staff'] not in r['detail']
 
 
 def test_thanks_line_no_longer_names_a_person(client):
@@ -249,6 +252,57 @@ def test_titles_are_exactly_as_published():
 
 
 # ------------------------------------------------------------------ no placeholders
+def test_a_saved_earlier_default_known_by_its_hash_moves_on(make_app, monkeypatch):
+    from app import content, db
+    from app.data import conference_data as cd
+    app = make_app()
+    for key, rows in (('conference_2025_sessions', cd.SESSIONS_2025), ('conference_2025_committee', cd.COMMITTEE_2025)):
+        field = 'presenter_names' if 'sessions' in key else 'name_staff'
+        old = [dict(r, **{field: f'Test Person {n}'}) for n, r in enumerate(rows)]
+        edited = [dict(old[0], **{field: 'Added by staff'}), *old[1:]]
+        monkeypatch.setitem(content.SUPERSEDED, key,
+                            ['sha256:' + hashlib.sha256(json.dumps(old, ensure_ascii=False).encode()).hexdigest()])
+        for saved, by, after in ((old, None, rows), (edited, 1, edited)):
+            _set_rows(app, {key: saved}, forget_seeded=False)
+            _rerun(app)
+            with app.app_context():
+                row = db.get('SELECT value, updated_by FROM content_blocks WHERE key = ?', [key])
+            assert json.loads(row['value']) == after and row['updated_by'] == by, key
+
+
+def test_saved_2025_texts_are_set_aside_once_and_never_deleted(make_app):
+    from app import db
+    from app.data import conference_data as cd
+    app = make_app()
+    line = 'Thanks to Test Person, our helper.'
+    lists = {'conference_2025_sessions': [dict(cd.SESSIONS_2025[0], title='Staff Title', presenter_names='Test Person')],
+             'conference_2025_committee': [dict(cd.COMMITTEE_2025[0], detail='Staff detail', name_staff='Test Person')]}
+
+    def save_and_restart(thanks):
+        with app.app_context():
+            db.run("UPDATE content_blocks SET value = ?, updated_by = 1 WHERE key = 'conference_2025_thanks'", [thanks])
+        _set_rows(app, lists, forget_seeded=False)
+        _rerun(app)
+        with app.app_context():
+            return {r['key']: r['value'] for r in db.all("SELECT key, value FROM content_blocks WHERE key LIKE 'conference_2025_%'")}
+
+    with app.app_context():
+        db.run("DELETE FROM wrrf_meta WHERE key = 'once:conference-2025-set-aside'")      # a database from before
+    after = save_and_restart(line)
+    assert after['conference_2025_thanks'] == '' and 'Test Person' not in ''.join(after.values())
+    assert 'Staff Title' in after['conference_2025_sessions'] and 'Staff detail' in after['conference_2025_committee']
+    with app.app_context():
+        kept = db.all("SELECT value FROM wrrf_meta WHERE key LIKE 'set-aside:%'")
+        assert len(kept) == 3 and all('Test Person' in r['value'] and 'Check for names' in r['value'] for r in kept)
+        assert line in ''.join(r['value'] for r in kept)
+        assert not db.get("SELECT 1 AS x FROM audit_log WHERE detail LIKE '%Test Person%'")
+    client = app.test_client()
+    for path in PUBLIC:
+        assert 'Test Person' not in client.get(path).get_data(as_text=True), path
+    again = save_and_restart('Thanks to every volunteer.')                  # saved afterwards: kept
+    assert again['conference_2025_thanks'] == 'Thanks to every volunteer.' and 'Test Person' in again['conference_2025_sessions']
+
+
 @pytest.mark.parametrize('path', ['/conference', '/conference/2025', '/conference/archive'])
 def test_no_none_or_unknown_on_public_pages(client, path):
     text = text_of(main_of(client, path))
@@ -266,6 +320,7 @@ def _set_rows(app, values: dict, edited=True, forget_seeded=True):
         db.run("DELETE FROM wrrf_meta WHERE key = 'once:conference-archive-load-v1'")
         if forget_seeded:     # a database from before the migration knew nothing about the years it would add
             db.run("DELETE FROM wrrf_meta WHERE key = 'seeded:conference_archive_years'")
+            db.run("DELETE FROM wrrf_meta WHERE key = 'once:conference-2025-set-aside'")
         content_store.invalidate()
 
 
@@ -282,11 +337,16 @@ def _old_stored(rows, html_fields=('title', 'summary')):
     return [{k: (normalise_html(v) if k in html_fields else v) for k, v in r.items()} for r in rows]
 
 
-def test_old_defaults_saved_unchanged_move_to_the_new_data(make_app):
+def test_old_defaults_saved_unchanged_move_to_the_new_data(make_app, monkeypatch):
     from app.data import conference_data as cd
+    sessions, committee = _old_stored(cd.OLD_SESSIONS_2025_ROWS), [dict(r) for r in cd.OLD_COMMITTEE_ROWS]
+    for rows, column in ((sessions, 'speaker'), (committee, 'name')):
+        for n, row in enumerate(rows):
+            row[column] = row[column] or f'Test Person {n}'      # made-up people for the values the data leaves out
+        digest = hashlib.sha256('\n'.join(r[column] for r in rows).encode()).hexdigest()
+        monkeypatch.setitem(cd.OLD_COLUMN_SHA256, column, digest)
     app = make_app()
-    _set_rows(app, {'conference_2025_sessions': _old_stored(cd.OLD_SESSIONS_2025_ROWS),
-                    'conference_2025_committee': cd.OLD_COMMITTEE_ROWS,
+    _set_rows(app, {'conference_2025_sessions': sessions, 'conference_2025_committee': committee,
                     'conference_archive_years': cd.OLD_ARCHIVE_YEARS})
     _rerun(app)
     client = app.test_client()
@@ -297,15 +357,16 @@ def test_old_defaults_saved_unchanged_move_to_the_new_data(make_app):
         assert name not in page, name
     from app import db
     with app.app_context():
-        assert db.scalar("SELECT updated_by FROM content_blocks WHERE key = 'conference_2025_sessions'") is None
+        for key in ('conference_2025_sessions', 'conference_2025_committee'):
+            assert db.scalar('SELECT updated_by FROM content_blocks WHERE key = ?', [key]) is None, key
 
 
 def test_edited_lists_keep_staff_values_and_lose_public_names(make_app):
     from app.data import conference_data as cd
     app = make_app()
     sessions = _old_stored(cd.OLD_SESSIONS_2025_ROWS)
-    sessions[1]['summary'] = 'Edited by staff.'
-    committee = [dict(r) for r in cd.OLD_COMMITTEE_ROWS[:3]]
+    sessions[1].update(summary='Edited by staff.', speaker='Test Person, FRC 1967 mentor')
+    committee = [dict(r, name=f'Test Person {n}') for n, r in enumerate(cd.OLD_COMMITTEE_ROWS[:3])]
     years = [dict(r) for r in cd.OLD_ARCHIVE_YEARS]
     years[1]['venue'] = 'Staff venue'
     _set_rows(app, {'conference_2025_sessions': sessions, 'conference_2025_committee': committee,
@@ -315,7 +376,7 @@ def test_edited_lists_keep_staff_values_and_lose_public_names(make_app):
     page = main_of(client, '/conference/2025')
     assert 'Edited by staff.' in page                           # staff words kept
     assert 'FRC 1967 mentor' in page and 'data-topic="design-and-cad"' in page   # filled from the defaults by title
-    for name in staff_names():
+    for name in staff_names() + ['Test Person']:
         assert name not in text_of(page), name
     archive = main_of(client, '/conference/archive')
     assert 'Staff venue' in year_card(archive, 2024)           # never overwritten
@@ -324,7 +385,9 @@ def test_edited_lists_keep_staff_values_and_lose_public_names(make_app):
     from app import db
     with app.app_context():
         stored = json.loads(db.scalar("SELECT value FROM content_blocks WHERE key = 'conference_2025_sessions'"))
-        assert stored[1]['presenter_names'] == 'FRC 1967 mentor' and 'speaker' not in stored[1]
+        assert stored[1]['presenter_names'] == '' and 'speaker' not in stored[1]
+        kept = db.scalar("SELECT value FROM wrrf_meta WHERE key = 'set-aside:conference_2025_sessions'")
+        assert 'Test Person, FRC 1967 mentor' in kept and 'Check for names' in kept
         assert db.scalar("SELECT updated_by FROM content_blocks WHERE key = 'conference_2025_sessions'") == 1
 
 
